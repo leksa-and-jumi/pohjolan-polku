@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!--
+  Mallistudio: avaa repon juuresta paikallisella palvelimella:
+    python3 -m http.server 8123
+    http://localhost:8123/tools/mallistudio/
+  Lukee (jos on) ../../assets/manifest.json ja ../../tools/putki/luukartat.json.
+  Ilman niitä toimii raahaa ja pudota -tilassa ja testimallilla.
+  testi/testi.glb on GLTFExporterilla (r128) viety testimalli, testi-meshopt.glb ja
+  testi-draco.glb samat gltf-transformilla pakattuina (meshopt --level medium, draco).
+-->
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mallistudio · Pohjolan polku</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="app">
+
+<!-- VASEN: mallit -->
+<aside id="vasen" class="sivu">
+  <h1>Mallistudio</h1>
+  <p class="pieni">Katso jokainen malli pelin valossa ennen kuin se menee peliin.</p>
+
+  <section>
+    <h2>Mallit</h2>
+    <div id="mallilista" class="lista"><p class="pieni">Ladataan manifestia…</p></div>
+  </section>
+
+  <section>
+    <h2>Oma tiedosto</h2>
+    <label id="pudotus" class="pudotus" for="tiedosto">
+      Raahaa <b>.glb</b> tähän<br><span class="pieni">tai klikkaa ja valitse</span>
+      <input id="tiedosto" type="file" accept=".glb,model/gltf-binary" hidden>
+    </label>
+  </section>
+
+  <section>
+    <h2>Testit</h2>
+    <div class="napit">
+      <button id="testimalli" class="kulta">Testimalli</button>
+      <button id="vieglb" class="toissijainen" title="Tallentaa nykyisen testimallin .glb-tiedostoksi">Vie .glb</button>
+    </div>
+    <div class="napit">
+      <button class="toissijainen testitiedosto" data-polku="testi/testi.glb">testi.glb</button>
+      <button class="toissijainen testitiedosto" data-polku="testi/testi-meshopt.glb">meshopt</button>
+      <button class="toissijainen testitiedosto" data-polku="testi/testi-draco.glb">draco</button>
+    </div>
+    <p id="dekooderit" class="pieni"></p>
+  </section>
+</aside>
+
+<!-- KESKI: 3D-näkymä -->
+<main id="keski">
+  <div id="nakyma"></div>
+  <div id="ylapalkki">
+    <span id="mallinimi">Ei mallia</span>
+    <span id="tila" class="pieni"></span>
+  </div>
+  <div id="kamerapalkki">
+    <button data-kamera="taka" title="Pelin kolmannen persoonan kamera: etäisyys 6,5, kallistus 0,32 rad, katse 1,65 u korkeudella">Pelikamera (takaa)</button>
+    <button data-kamera="etu" title="Sama etäisyys, mutta edestä: näin vihollinen näkyy pelaajalle">Pelikamera (edestä)</button>
+    <button data-kamera="sivu">Sivulta</button>
+    <button data-kamera="sovita">Sovita malliin</button>
+  </div>
+  <div id="vihje" class="pieni">Vasen hiiri: pyöritä · oikea: siirrä · rulla: zoomaa</div>
+</main>
+
+<!-- OIKEA: työkalut -->
+<aside id="oikea" class="sivu">
+
+  <section>
+    <h2>Näkymä</h2>
+    <div class="rivi">
+      <span>Valo</span>
+      <div class="valinta" id="valovalinta">
+        <button data-valo="paiva" class="on">Päivä</button>
+        <button data-valo="ilta">Ilta</button>
+        <button data-valo="yo">Yö</button>
+        <button data-valo="neutraali">Neutraali</button>
+      </div>
+    </div>
+    <label class="rivi"><span>Kellonaika</span><input id="tod" type="range" min="0" max="1" step="0.005" value="0.2"><output id="todo"></output></label>
+    <div class="rivi">
+      <span>Tila</span>
+      <div class="valinta" id="tilavalinta">
+        <button data-tila="normaali" class="on">Normaali</button>
+        <button data-tila="rautalanka">Rautalanka</button>
+        <button data-tila="normaalit" title="Pinnan normaalit väreinä: näyttää käännetyt ja rikkinäiset pinnat">Normaalit</button>
+      </div>
+    </div>
+    <div class="ruksit">
+      <label><input type="checkbox" id="varjot" checked> Varjot</label>
+      <label><input type="checkbox" id="ruudukko" checked> Ruudukko</label>
+      <label><input type="checkbox" id="mittakaava" checked> Mittakaava</label>
+      <label><input type="checkbox" id="luuranko"> Luuranko</label>
+    </div>
+    <p id="mitat" class="pieni"></p>
+  </section>
+
+  <section>
+    <h2>Animaatiot</h2>
+    <div id="klipit" class="lista"><p class="pieni">Ei animaatioita.</p></div>
+    <div class="napit">
+      <button id="toista" class="toissijainen">⏸ Tauko</button>
+    </div>
+    <label class="rivi"><span>Nopeus</span><input id="nopeus" type="range" min="0" max="2" step="0.05" value="1"><output id="nopeuso">1,00×</output></label>
+    <label class="rivi"><span>Häivytys</span><input id="haivytys" type="range" min="0" max="1.5" step="0.05" value="0.3"><output id="haivytyso">0,30 s</output></label>
+    <div id="aikajana"><i></i></div>
+  </section>
+
+  <section>
+    <h2>Tilastot</h2>
+    <label class="rivi"><span>Budjetti</span><select id="budjettivalinta"></select></label>
+    <table id="tilastot"></table>
+    <details><summary class="pieni">Tekstuurit ja laajennukset</summary><div id="lisatiedot" class="pieni"></div></details>
+  </section>
+
+  <section>
+    <h2>Luukartta</h2>
+    <label class="rivi"><span>Kartta</span><select id="karttavalinta"></select></label>
+    <p id="karttalahde" class="pieni"></p>
+    <table id="luutaulu"></table>
+    <details><summary class="pieni">Kaikki mallin luut</summary><div id="luulista" class="pieni mono"></div></details>
+  </section>
+
+  <section id="hyvaksynta">
+    <h2>Hyväksyntä</h2>
+    <label class="rivi"><span>Mallin id</span><input id="malliid" type="text" spellcheck="false" placeholder="esim. viikinki"></label>
+    <ul id="tarkistus"></ul>
+    <p id="hyvaksyntatila" class="pieni"></p>
+    <div class="komento">
+      <code id="komento">node tools/putki/hyvaksy.mjs …</code>
+      <button id="kopioi" class="toissijainen">Kopioi</button>
+    </div>
+    <p class="pieni">Studio ei voi siirtää tiedostoja itse. Aja komento repon juuressa, niin malli siirtyy kansioon <code>assets/models/</code>.</p>
+  </section>
+</aside>
+</div>
+
+<!-- three.js r128 samoin kuin pelissä: tavalliset script-tagit, ei ES-moduuleja -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+<!-- Meshopt-dekooderi: meshoptimizerin oma UMD-versio (ei moduuli), toimii r128:n setMeshoptDecoderin kanssa -->
+<script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js"></script>
+<script src="testimalli.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

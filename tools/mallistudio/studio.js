@@ -1,0 +1,692 @@
+/* Mallistudio: Pohjolan polun 3D-mallien katselin ja hyväksyntätyökalu.
+ * three.js r128 + GLTFLoader/OrbitControls examples/js:stä (ei ES-moduuleja), samoin kuin pelissä.
+ * Valaistus, sumu, taivas ja kamera on kopioitu pelin index.html:stä (updSky, updCam). */
+(function () {
+  'use strict';
+  const T = THREE, PI = Math.PI, TAU = PI * 2;
+  const $ = id => document.getElementById(id);
+  const col = h => new T.Color(h).convertSRGBToLinear();          // sama kuin pelissä
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const fi = (n, d = 0) => n.toLocaleString('fi-FI', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  /* ---------- polut ja oletukset ---------- */
+  const JUURI = '../../';
+  const MANIFESTI = JUURI + 'assets/manifest.json';
+  const LUUKARTAT = JUURI + 'tools/putki/luukartat.json';
+  const DRACO_POLKU = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/';
+
+  // Pelin pivotit (makeViking / makeHumanoid)
+  const PIVOTIT = ['hips', 'spine', 'head', 'shL', 'shR', 'elL', 'elR', 'wrL', 'wrR', 'thL', 'thR', 'knL', 'knR'];
+  const PIVOTSELITE = { hips: 'lantio', spine: 'selkä', head: 'pää', shL: 'olka V', shR: 'olka O', elL: 'kyynärpää V', elR: 'kyynärpää O',
+    wrL: 'ranne V', wrR: 'ranne O', thL: 'reisi V', thR: 'reisi O', knL: 'polvi V', knR: 'polvi O' };
+  // Varakartta, jos tools/putki/luukartat.json puuttuu (Mixamo-nimet, docs/3d-assettisuunnitelma.md kohta 5.1)
+  const OLETUSKARTAT = {
+    humanoidi: { hips: 'Hips', spine: 'Spine1', head: 'Head', shL: 'LeftArm', shR: 'RightArm', elL: 'LeftForeArm', elR: 'RightForeArm',
+      wrL: 'LeftHand', wrR: 'RightHand', thL: 'LeftUpLeg', thR: 'RightUpLeg', knL: 'LeftLeg', knR: 'RightLeg' },
+  };
+  // Budjetit docs/3d-assettisuunnitelma.md kohta 4.2 (kt = GLB-koko pakattuna)
+  const BUDJETIT = {
+    viikinki: { nimi: 'Pelaajan viikinki', kolmiot: 15000, kt: 2000, tekstuuri: 1024 },
+    panssari: { nimi: 'Panssaritaso', kolmiot: 5000, kt: 600, tekstuuri: 1024 },
+    vihollinen: { nimi: 'Tavallinen vihollinen', kolmiot: 8000, kt: 1500, tekstuuri: 1024 },
+    pieni: { nimi: 'Pieni vihollinen', kolmiot: 3000, kt: 500, tekstuuri: 512 },
+    pomo: { nimi: 'Pomo', kolmiot: 30000, kt: 4000, tekstuuri: 2048 },
+    ase: { nimi: 'Ase, kilpi, soihtu', kolmiot: 1500, kt: 300, tekstuuri: 1024 },
+    puu: { nimi: 'Puu', kolmiot: 3000, kt: 500, tekstuuri: 1024 },
+    kivi: { nimi: 'Kivi tai malmi', kolmiot: 1000, kt: 200, tekstuuri: 1024 },
+    rakennus: { nimi: 'Arkku, uuni, rakennuspala', kolmiot: 3000, kt: 400, tekstuuri: 1024 },
+  };
+  // Pelin viikingin mitat (makeViking): lantio 0,95 u, kypärän huippu noin 2,0 u, katse +Z
+  const VIIKINKI_KORKEUS = 2.0;
+  // Pelin kamera (cam = {pitch:.32, dist:6.5}, katse P.y + 1.65, fov 60)
+  const PELIKAMERA = { pitch: 0.32, dist: 6.5, katse: 1.65, fov: 60 };
+
+  /* ---------- tila ---------- */
+  const S = {
+    manifesti: null, kartat: null, karttaLahde: '',
+    malli: null,        // { id, nimi, tyyppi, tila, budjetti, luukartta, root, animations, tavut, glbInfo, lahde }
+    mixer: null, toiminnot: [], nykyinen: null, tauko: false, nopeus: 1, haivytys: 0.3,
+    tila: 'normaali', luuranko: null, budjettiAvain: 'manifesti',
+  };
+
+  /* ---------- renderöijä: samat asetukset kuin pelissä ---------- */
+  const nakyma = $('nakyma');
+  const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+  nakyma.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(PELIKAMERA.fov, 1, 0.05, 1000);
+  scene.fog = new T.FogExp2(0xffffff, 0.008);
+  const hemi = new T.HemisphereLight(0xffffff, col('#3a2f1e'), 0.6); scene.add(hemi);
+  const sun = new T.DirectionalLight(0xffffff, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 260 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
+
+  // taivas: pelin sky-shader
+  const skyU = { top: { value: new T.Color() }, hor: { value: new T.Color() }, sunD: { value: new T.Vector3() }, sunC: { value: new T.Color() }, moonC: { value: new T.Color() } };
+  const post = '\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}';
+  const sky = new T.Mesh(new T.SphereGeometry(520, 32, 16), new T.ShaderMaterial({
+    uniforms: skyU, side: T.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform vec3 top,hor,sunC,moonC;uniform vec3 sunD;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(hor,top,pow(h,.45));float s=max(dot(vP,sunD),0.);c+=sunC*(pow(s,700.)*9.+pow(s,12.)*.4+pow(s,3.)*.08);float m=max(dot(vP,-sunD),0.);c+=moonC*(pow(m,1400.)*5.+pow(m,40.)*.1);gl_FragColor=vec4(c,1.);' + post,
+  }));
+  sky.renderOrder = -2; scene.add(sky);
+
+  const D = { top: col('#2f6bb5'), hor: col('#aecbdc'), dusk: col('#e08848'), ntop: col('#03060d'), nhor: col('#0d1726'), sun: col('#fff1d6'), sunset: col('#ffae66'), moon: col('#9db4ff') };
+  const sd = new T.Vector3(), hor = new T.Color(), white = new T.Color(1, 1, 1);
+  const NEUTRAALI = col('#5a5f66');
+  let valo = 'paiva', tod = 0.2;
+
+  // Pelin updSky(dt) ilman maailma- ja Musta metsä -lisiä (zf = 0)
+  function paivitaValo() {
+    if (valo === 'neutraali') {
+      sky.visible = false; scene.background = NEUTRAALI; scene.fog.density = 0;
+      hemi.color.set(0xffffff); hemi.groundColor.copy(col('#3a2f1e')); hemi.intensity = 0.9;
+      sun.color.set(0xffffff); sun.intensity = 2.2; sd.set(0.5, 0.8, 0.6).normalize();
+      sun.position.copy(sd).multiplyScalar(120); maa.material.color.copy(col('#6b6f73'));
+      return;
+    }
+    sky.visible = true; scene.background = null; maa.material.color.copy(col('#5f8034'));
+    const a = tod * TAU, el = Math.sin(a); sd.set(Math.cos(a) * 0.85, el, 0.42).normalize();
+    const day = clamp(el * 3.5 + 0.3), dusk = clamp(1 - Math.abs(el) * 3.5);
+    skyU.top.value.copy(D.ntop).lerp(D.top, day);
+    hor.copy(D.nhor).lerp(D.hor, day).lerp(D.dusk, dusk * 0.65 * clamp(el * 5 + 1));
+    skyU.hor.value.copy(hor); skyU.sunD.value.copy(sd);
+    skyU.sunC.value.copy(D.sunset).lerp(D.sun, clamp(el * 3)).multiplyScalar(clamp(el * 6 + 0.6));
+    skyU.moonC.value.copy(D.moon).multiplyScalar(1 - day);
+    scene.fog.color.copy(hor); scene.fog.density = 0.0068 + (1 - day) * 0.009;
+    const ld = el > -0.05 ? sd : sd.clone().negate();
+    sun.position.copy(ld).multiplyScalar(120); sun.target.position.set(0, 0, 0);
+    if (el > -0.05) { sun.intensity = 2.7 * clamp(el * 4 + 0.15); sun.color.copy(D.sunset).lerp(D.sun, clamp(el * 3)); }
+    else { sun.intensity = 0.45 * clamp(-el * 4); sun.color.copy(D.moon); }
+    hemi.intensity = 0.2 + 0.55 * day; hemi.color.copy(skyU.top.value).lerp(white, 0.45); hemi.groundColor.copy(col('#3a2f1e'));
+  }
+
+  /* ---------- maa, ruudukko, mittakaava, suunta ---------- */
+  const maa = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color: col('#5f8034'), roughness: 0.96 }));
+  maa.rotation.x = -PI / 2; maa.receiveShadow = true; scene.add(maa);
+  const ruudukko = new T.GridHelper(20, 20, 0xffffff, 0xffffff);
+  ruudukko.material.transparent = true; ruudukko.material.opacity = 0.18; ruudukko.material.depthWrite = false;
+  ruudukko.position.y = 0.003; scene.add(ruudukko);
+
+  function teksti(txt, koko = 0.12, vari = '#ffffff') {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    g.font = 'bold 48px system-ui,sans-serif'; const w = Math.ceil(g.measureText(txt).width) + 24;
+    c.width = w; c.height = 64; g.font = 'bold 48px system-ui,sans-serif';
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 4, w, 56);
+    g.fillStyle = vari; g.textBaseline = 'middle'; g.fillText(txt, 12, 34);
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding;
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false, toneMapped: false }));
+    sp.scale.set(koko * w / 64, koko, 1); sp.renderOrder = 10; return sp;
+  }
+
+  const mittakaava = new T.Group(); scene.add(mittakaava);
+  {
+    // Läpinäkyvä pelin viikingin siluetti: samat pivot-korkeudet kuin makeViking()
+    const hm = new T.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.22, depthWrite: false, fog: false });
+    const h = new T.Group(); h.position.x = -1.2; mittakaava.add(h);
+    const osa = (geo, x, y, z) => { const m = new T.Mesh(geo, hm); m.position.set(x, y, z); h.add(m); return m; };
+    for (const s of [-1, 1]) {
+      osa(new T.CylinderGeometry(0.088, 0.065, 0.9, 10), s * 0.105, 0.5, 0);           // jalka
+      osa(new T.BoxGeometry(0.13, 0.1, 0.27), s * 0.105, 0.05, 0.05);                  // saapas (kärki +Z)
+      osa(new T.CylinderGeometry(0.068, 0.05, 0.6, 9), s * 0.27, 1.25, 0);             // käsi
+    }
+    osa(new T.CylinderGeometry(0.21, 0.24, 0.45, 12), 0, 1.0, 0);                       // lantio
+    const r = osa(new T.SphereGeometry(0.26, 14, 10), 0, 1.47, 0); r.scale.set(1, 0.9, 0.78); // rinta
+    osa(new T.SphereGeometry(0.125, 14, 10), 0, 1.85, 0);                                // pää
+    osa(new T.SphereGeometry(0.135, 16, 8, 0, TAU, 0, PI / 2), 0, 1.87, 0);              // kypärä
+    osa(new T.ConeGeometry(0.03, 0.08, 6), 0, 1.85, 0.14).rotation.x = PI / 2;          // nenä
+    const lbl = teksti('pelin viikinki ≈ 2,0 u', 0.11, '#bfe4ff'); lbl.position.set(-1.2, 2.2, 0); mittakaava.add(lbl);
+
+    // Mittatikku 0–2 u (1 u = 1 m), 1,8 m korostettu
+    const tikku = new T.Group(); tikku.position.set(-0.7, 0, 0); mittakaava.add(tikku);
+    const tm = new T.MeshBasicMaterial({ color: 0xffe2a6, fog: false });
+    const pylv = new T.Mesh(new T.BoxGeometry(0.02, 2.0, 0.02), tm); pylv.position.y = 1.0; tikku.add(pylv);
+    for (let i = 0; i <= 20; i++) {
+      const y = i / 10, iso = i % 5 === 0;
+      const v = new T.Mesh(new T.BoxGeometry(iso ? 0.12 : 0.06, 0.008, 0.008), tm); v.position.set(iso ? 0.05 : 0.03, y, 0); tikku.add(v);
+      if (iso && i) { const l = teksti(fi(y, 1) + ' m', 0.07); l.position.set(0.2, y, 0); tikku.add(l); }
+    }
+    const m18 = new T.Mesh(new T.BoxGeometry(0.22, 0.012, 0.012), new T.MeshBasicMaterial({ color: 0xff7a5a, fog: false })); m18.position.set(0.07, 1.8, 0); tikku.add(m18);
+    const l18 = teksti('1,8 m', 0.08, '#ffb09a'); l18.position.set(0.24, 1.8, 0); tikku.add(l18);
+
+    // Suuntanuoli: pelihahmo katsoo +Z
+    const nuoli = new T.ArrowHelper(new T.Vector3(0, 0, 1), new T.Vector3(0, 0.02, 0.35), 1.1, 0xe6b65c, 0.25, 0.14);
+    nuoli.traverse(o => { if (o.material) { o.material.fog = false; o.material.depthTest = false; o.renderOrder = 5; } });
+    mittakaava.add(nuoli);
+    const lN = teksti('eteen (+Z)', 0.09, '#e6b65c'); lN.position.set(0, 0.1, 1.6); mittakaava.add(lN);
+  }
+
+  /* ---------- kamera ja ohjaus ---------- */
+  const ohjaus = new T.OrbitControls(camera, renderer.domElement);
+  ohjaus.enableDamping = true; ohjaus.dampingFactor = 0.1; ohjaus.target.set(0, 0.95, 0);
+  ohjaus.maxDistance = 60; ohjaus.minDistance = 0.2;
+  camera.position.set(2.4, 1.7, 3.4);
+
+  function kamera(tapa) {
+    if (tapa === 'taka' || tapa === 'etu') {
+      // Pelin updCam: cam.yaw = 0 → kamera hahmon takana (-Z) ja katsoo +Z
+      const yaw = tapa === 'taka' ? 0 : PI, cp = Math.cos(PELIKAMERA.pitch), d = PELIKAMERA.dist, ty = PELIKAMERA.katse;
+      camera.position.set(-Math.sin(yaw) * cp * d, ty + Math.sin(PELIKAMERA.pitch) * d, -Math.cos(yaw) * cp * d);
+      ohjaus.target.set(Math.sin(yaw) * 0.6, ty, Math.cos(yaw) * 0.6);
+    } else if (tapa === 'sivu') {
+      const b = mallinLaatikko(), c = b ? b.getCenter(new T.Vector3()) : new T.Vector3(0, 1, 0), k = b ? Math.max(1.5, b.getSize(new T.Vector3()).y) : 2;
+      ohjaus.target.copy(c); camera.position.set(c.x + k * 1.9, c.y + 0.2, c.z);
+    } else {
+      const b = mallinLaatikko(); if (!b) return;
+      const c = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() * 0.5 || 1;
+      ohjaus.target.copy(c);
+      const d = r / Math.sin((camera.fov * PI / 180) / 2) * 1.5;
+      camera.position.copy(c).add(new T.Vector3(0.55, 0.35, 0.95).normalize().multiplyScalar(d));
+    }
+    ohjaus.update();
+  }
+  // Lukee attribuutin komponentin. r128:n getX ei pura normalisoituja kokonaislukuja
+  // (meshopt/KHR_mesh_quantization), joten se tehdään tässä itse.
+  const NORMI = new Map([[Int8Array, 127], [Uint8Array, 255], [Int16Array, 32767], [Uint16Array, 65535]]);
+  function arvo(attr, i, k, raaka) {
+    const x = k === 0 ? attr.getX(i) : k === 1 ? attr.getY(i) : k === 2 ? attr.getZ(i) : attr.getW(i);
+    if (raaka || !attr.normalized) return x;
+    const n = NORMI.get(attr.array.constructor);
+    return n ? Math.max(x / n, -1) : x;
+  }
+  // Rajauslaatikko nykyisessä asennossa. SkinnedMeshille lasketaan luilla siirretyistä
+  // vertekseistä, koska Box3.setFromObject näkee vain raakageometrian: meshopt/KHR_mesh_quantization
+  // -pakatuissa hahmoissa se on kvantisoitu (-1…1) ja purku on luiden inverse bind -matriiseissa.
+  function mallinLaatikko() {
+    if (!S.malli) return null;
+    const root = S.malli.root; root.updateMatrixWorld(true);
+    const b = new T.Box3(), v = new T.Vector3();
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const pos = o.geometry.attributes.position; if (!pos) return;
+      if (o.isSkinnedMesh && o.geometry.attributes.skinIndex) {
+        const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, sk = o.skeleton;
+        const mats = sk.bones.map((bn, j) => new T.Matrix4().multiplyMatrices(bn.matrixWorld, sk.boneInverses[j]));
+        const kanta = new T.Vector3(), u = new T.Vector3(), w = [0, 0, 0, 0], ix = [0, 0, 0, 0];
+        const askel = Math.max(1, Math.floor(pos.count / 40000));
+        for (let i = 0; i < pos.count; i += askel) {
+          kanta.set(arvo(pos, i, 0), arvo(pos, i, 1), arvo(pos, i, 2)).applyMatrix4(o.bindMatrix);
+          let summa = 0;
+          for (let k = 0; k < 4; k++) { ix[k] = arvo(si, i, k, true); w[k] = arvo(sw, i, k); summa += w[k]; }
+          v.set(0, 0, 0);
+          for (let k = 0; k < 4; k++) if (w[k] && mats[ix[k]]) v.addScaledVector(u.copy(kanta).applyMatrix4(mats[ix[k]]), w[k] / (summa || 1));
+          b.expandByPoint(v.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld));
+        }
+      } else {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+      }
+    });
+    return b.isEmpty() ? null : b;
+  }
+
+  /* ---------- lataajat ---------- */
+  const loader = new T.GLTFLoader();
+  const dekooderit = [];
+  if (window.MeshoptDecoder) { loader.setMeshoptDecoder(window.MeshoptDecoder); dekooderit.push('meshopt ✓'); }
+  else dekooderit.push('meshopt ✗');
+  if (T.DRACOLoader) {
+    const draco = new T.DRACOLoader(); draco.setDecoderPath(DRACO_POLKU); loader.setDRACOLoader(draco); dekooderit.push('draco ✓');
+  } else dekooderit.push('draco ✗');
+  $('dekooderit').textContent = 'Purkajat: ' + dekooderit.join(' · ');
+
+  function tila(txt, virhe) { const e = $('tila'); e.textContent = txt || ''; e.classList.toggle('virhe', !!virhe); }
+
+  // Lukee GLB:n JSON-osan: laajennukset ja kuvien koot tavuina
+  function lueGlb(ab) {
+    try {
+      const dv = new DataView(ab);
+      if (dv.getUint32(0, true) !== 0x46546C67) return null;
+      const len = dv.getUint32(12, true);
+      const json = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 20, len)));
+      const kuvat = (json.images || []).map((im, i) => {
+        const bv = im.bufferView != null ? json.bufferViews[im.bufferView] : null;
+        return { nimi: im.name || ('kuva ' + i), tyyppi: im.mimeType || (im.uri ? 'ulkoinen' : '?'), tavut: bv ? bv.byteLength : 0 };
+      });
+      return { laajennukset: json.extensionsUsed || [], vaaditut: json.extensionsRequired || [], kuvat, generator: (json.asset || {}).generator || '' };
+    } catch (e) { return null; }
+  }
+
+  function lataaPuskuri(ab, tiedot) {
+    tila('Ladataan…');
+    const glbInfo = lueGlb(ab);
+    try {
+      loader.parse(ab, '', gltf => {
+        asetaMalli(Object.assign({}, tiedot, { root: gltf.scene, animations: gltf.animations || [], tavut: ab.byteLength, glbInfo }));
+        tila('');
+      }, err => latausvirhe(err, glbInfo));
+    } catch (err) { latausvirhe(err, glbInfo); }
+  }
+  function latausvirhe(err, glbInfo) {
+    console.warn('Mallistudio: lataus epäonnistui', err);
+    let viesti = 'Lataus epäonnistui: ' + ((err && err.message) || err);
+    if (glbInfo && glbInfo.vaaditut.length) viesti += ' (vaaditut laajennukset: ' + glbInfo.vaaditut.join(', ') + ')';
+    tila(viesti, true);
+  }
+  async function lataaUrl(url, tiedot) {
+    tila('Haetaan ' + url + '…');
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      lataaPuskuri(await r.arrayBuffer(), tiedot);
+    } catch (err) { tila('Tiedostoa ei saatu: ' + url + ' (' + err.message + ')', true); }
+  }
+
+  /* ---------- mallin asetus ---------- */
+  const alkuperaiset = new Map();   // materiaalit rautalanka/normaalit-tilaa varten
+
+  function poistaMalli() {
+    if (!S.malli) return;
+    if (S.mixer) { S.mixer.stopAllAction(); S.mixer.uncacheRoot(S.malli.root); }
+    if (S.luuranko) { scene.remove(S.luuranko); S.luuranko = null; }
+    scene.remove(S.malli.root);
+    S.malli.root.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      const mats = alkuperaiset.get(o) || o.material;
+      if (mats) [].concat(mats).forEach(m => { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); });
+    });
+    alkuperaiset.clear();
+    S.malli = null; S.mixer = null; S.toiminnot = []; S.nykyinen = null;
+  }
+
+  function asetaMalli(m) {
+    poistaMalli();
+    S.malli = m;
+    m.root.traverse(o => {
+      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; alkuperaiset.set(o, o.material); }
+    });
+    scene.add(m.root);
+    $('mallinimi').textContent = m.nimi || m.id || 'Malli';
+    $('malliid').value = m.id || '';
+    if (m.budjettiAvain) $('budjettivalinta').value = m.budjettiAvain;
+    else $('budjettivalinta').value = m.budjetti ? 'manifesti' : 'viikinki';
+    if (m.luukartta && $('karttavalinta').querySelector(`option[value="${m.luukartta}"]`)) $('karttavalinta').value = m.luukartta;
+    else if (m.luukartta === 'ei') $('karttavalinta').value = 'ei';
+    korostaLista();
+    asetaAnimaatiot();
+    asetaTila(S.tila);
+    paivitaLuuranko();
+    paivitaTilastot();
+    paivitaLuukartta();
+    paivitaHyvaksynta();
+    kamera('sovita');
+  }
+
+  /* ---------- animaatiot ---------- */
+  function asetaAnimaatiot() {
+    const lista = $('klipit'); lista.innerHTML = '';
+    const anim = S.malli.animations;
+    if (!anim.length) { lista.innerHTML = '<p class="pieni">Mallissa ei ole animaatioita.</p>'; return; }
+    S.mixer = new T.AnimationMixer(S.malli.root);
+    S.toiminnot = anim.map((clip, i) => {
+      const a = S.mixer.clipAction(clip);
+      const b = document.createElement('button'); b.className = 'klippi';
+      b.innerHTML = `<span>${esc(clip.name || 'klippi ' + i)}</span><small>${fi(clip.duration, 2)} s · ${clip.tracks.length} raitaa</small>`;
+      b.onclick = () => soita(i); lista.appendChild(b);
+      return { clip, a, nappi: b };
+    });
+    soita(0, true);
+  }
+  function soita(i, heti) {
+    const uusi = S.toiminnot[i]; if (!uusi) return;
+    const vanha = S.nykyinen;
+    if (vanha === uusi) { uusi.a.reset().play(); return; }
+    uusi.a.reset(); uusi.a.enabled = true; uusi.a.setEffectiveWeight(1); uusi.a.setEffectiveTimeScale(1); uusi.a.play();
+    if (vanha && !heti && S.haivytys > 0) vanha.a.crossFadeTo(uusi.a, S.haivytys, false);
+    else if (vanha) vanha.a.stop();
+    S.nykyinen = uusi;
+    S.toiminnot.forEach(t => t.nappi.classList.toggle('on', t === uusi));
+  }
+  $('toista').onclick = () => { S.tauko = !S.tauko; $('toista').textContent = S.tauko ? '▶ Toista' : '⏸ Tauko'; };
+  $('nopeus').oninput = e => { S.nopeus = +e.target.value; $('nopeuso').textContent = fi(S.nopeus, 2) + '×'; };
+  $('haivytys').oninput = e => { S.haivytys = +e.target.value; $('haivytyso').textContent = fi(S.haivytys, 2) + ' s'; };
+
+  /* ---------- näyttötilat ---------- */
+  function asetaTila(t) {
+    S.tila = t;
+    document.querySelectorAll('#tilavalinta button').forEach(b => b.classList.toggle('on', b.dataset.tila === t));
+    if (!S.malli) return;
+    S.malli.root.traverse(o => {
+      if (!o.isMesh || !alkuperaiset.has(o)) return;
+      const alk = alkuperaiset.get(o);
+      if (t === 'normaali') { o.material = alk; return; }
+      const tee = m => {
+        const opt = { skinning: !!o.isSkinnedMesh, morphTargets: !!o.morphTargetInfluences, side: m.side };
+        return t === 'rautalanka' ? new T.MeshBasicMaterial(Object.assign(opt, { color: 0x9fe8ff, wireframe: true, fog: false }))
+          : new T.MeshNormalMaterial(Object.assign(opt, { morphNormals: !!o.morphTargetInfluences }));
+      };
+      o.material = Array.isArray(alk) ? alk.map(tee) : tee(alk);
+    });
+  }
+  document.querySelectorAll('#tilavalinta button').forEach(b => b.onclick = () => asetaTila(b.dataset.tila));
+
+  function paivitaLuuranko() {
+    if (S.luuranko) { scene.remove(S.luuranko); S.luuranko = null; }
+    if (!$('luuranko').checked || !S.malli) return;
+    const h = new T.SkeletonHelper(S.malli.root);
+    if (!h.bones.length) return;
+    h.material.linewidth = 2; h.material.depthTest = false; h.material.fog = false; h.renderOrder = 6;
+    S.luuranko = h; scene.add(h);
+  }
+  $('luuranko').onchange = paivitaLuuranko;
+  $('varjot').onchange = e => {
+    renderer.shadowMap.enabled = e.target.checked; sun.castShadow = e.target.checked;
+    scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
+  };
+  $('ruudukko').onchange = e => ruudukko.visible = e.target.checked;
+  $('mittakaava').onchange = e => mittakaava.visible = e.target.checked;
+
+  const TOD = { paiva: 0.2, ilta: 0.47, yo: 0.75 };
+  function asetaValo(v) {
+    valo = v;
+    if (TOD[v] != null) { tod = TOD[v]; $('tod').value = tod; }
+    document.querySelectorAll('#valovalinta button').forEach(b => b.classList.toggle('on', b.dataset.valo === v));
+    $('todo').textContent = valo === 'neutraali' ? '–' : kello(tod);
+    paivitaValo();
+  }
+  const kello = t => { const h = (t * 24 + 6) % 24; return String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor(h % 1 * 60)).padStart(2, '0'); };
+  document.querySelectorAll('#valovalinta button').forEach(b => b.onclick = () => asetaValo(b.dataset.valo));
+  $('tod').oninput = e => { tod = +e.target.value; valo = 'oma'; document.querySelectorAll('#valovalinta button').forEach(b => b.classList.remove('on')); $('todo').textContent = kello(tod); paivitaValo(); };
+  document.querySelectorAll('#kamerapalkki button').forEach(b => b.onclick = () => kamera(b.dataset.kamera));
+
+  /* ---------- tilastot ---------- */
+  function budjetti() {
+    const k = $('budjettivalinta').value;
+    if (k === 'manifesti') return (S.malli && S.malli.budjetti) || BUDJETIT.viikinki;
+    return BUDJETIT[k] || BUDJETIT.viikinki;
+  }
+  function analysoi() {
+    const m = S.malli, r = { kolmiot: 0, verteksit: 0, meshit: 0, piirtokutsut: 0, materiaalit: new Set(), tekstuurit: new Map(), luut: new Set(), morf: 0, _pos: new Set() };
+    m.root.traverse(o => {
+      if (o.isBone) r.luut.add(o);
+      if (o.isSkinnedMesh && o.skeleton) o.skeleton.bones.forEach(b => r.luut.add(b));
+      if (!o.isMesh) return;
+      const g = o.geometry, n = o.isInstancedMesh ? o.count : 1;
+      const tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      r.kolmiot += tri * n; r.meshit++;
+      // GLTFLoader jakaa monimateriaaliset primitiivit meshehin, jotka käyttävät samaa verteksipuskuria
+      if (!r._pos.has(g.attributes.position)) { r._pos.add(g.attributes.position); r.verteksit += g.attributes.position.count * n; }
+      const mats = [].concat(alkuperaiset.get(o) || o.material);
+      r.piirtokutsut += Array.isArray(alkuperaiset.get(o) || o.material) && g.groups.length ? g.groups.length : 1;
+      if (g.morphAttributes && g.morphAttributes.position) r.morf += g.morphAttributes.position.length;
+      mats.forEach(mt => {
+        r.materiaalit.add(mt);
+        for (const k in mt) {
+          const t = mt[k];
+          if (t && t.isTexture && t.image) {
+            const im = t.image, w = im.width || im.videoWidth || 0, h = im.height || im.videoHeight || 0;
+            const e = r.tekstuurit.get(t) || { nimi: t.name || '', w, h, paikat: new Set() };
+            e.paikat.add(k); r.tekstuurit.set(t, e);
+          }
+        }
+      });
+    });
+    return r;
+  }
+  function paivitaTilastot() {
+    const taulu = $('tilastot'), lisa = $('lisatiedot');
+    if (!S.malli) { taulu.innerHTML = ''; lisa.innerHTML = ''; return; }
+    const r = analysoi(), b = budjetti(), m = S.malli;
+    const maxTex = [...r.tekstuurit.values()].reduce((a, t) => Math.max(a, t.w, t.h), 0);
+    const texMuisti = [...r.tekstuurit.values()].reduce((a, t) => a + t.w * t.h * 4 * 1.33, 0);
+    const kt = m.tavut != null ? m.tavut / 1024 : null;
+    const rivit = [];
+    const rivi = (nimi, arvo, raja, ok, selite) => rivit.push(`<tr><td>${nimi}</td><td class="arvo ${ok == null ? '' : ok ? 'ok' : 'bad'}">${arvo}</td><td class="raja">${raja || ''}</td></tr>` + (selite ? `<tr><td colspan="3" class="pieni">${selite}</td></tr>` : ''));
+    const vrt = (arvo, raja) => raja == null ? null : arvo <= raja;
+    rivi('Kolmiot', fi(r.kolmiot), b.kolmiot ? '≤ ' + fi(b.kolmiot) : '', vrt(r.kolmiot, b.kolmiot));
+    rivi('Verteksit', fi(r.verteksit), '', null);
+    rivi('Piirtokutsut', fi(r.piirtokutsut), b.piirtokutsut ? '≤ ' + b.piirtokutsut : 'vähemmän = parempi', b.piirtokutsut ? vrt(r.piirtokutsut, b.piirtokutsut) : null);
+    rivi('Materiaalit', fi(r.materiaalit.size), b.materiaalit ? '≤ ' + b.materiaalit : '', b.materiaalit ? vrt(r.materiaalit.size, b.materiaalit) : null);
+    rivi('Tekstuurit', r.tekstuurit.size ? `${r.tekstuurit.size} (suurin ${maxTex}²)` : '0', b.tekstuuri ? '≤ ' + b.tekstuuri + '²' : '', r.tekstuurit.size ? vrt(maxTex, b.tekstuuri) : null);
+    rivi('Tiedosto', kt == null ? '– (ei tiedostoa)' : fi(kt, 0) + ' kt', b.kt ? '≤ ' + fi(b.kt) + ' kt' : '', kt == null ? null : vrt(kt, b.kt));
+    rivi('Luut', fi(r.luut.size), b.luut ? '≤ ' + b.luut : '', b.luut ? vrt(r.luut.size, b.luut) : null);
+    rivi('Animaatiot', fi(m.animations.length), '', m.animations.length ? null : (m.tyyppi === 'hahmo' ? false : null));
+    if (r.morf) rivi('Morph-kohteet', fi(r.morf), '', null);
+    taulu.innerHTML = rivit.join('');
+    // lisätiedot
+    const osat = [];
+    osat.push(`<div>Meshit: ${r.meshit} · Näytönohjaimen muisti tekstuureille ≈ ${fi(texMuisti / 1048576, 1)} Mt</div>`);
+    for (const t of r.tekstuurit.values()) osat.push(`<div>🖼 ${esc(t.nimi || 'nimetön')} · ${t.w}×${t.h} · ${[...t.paikat].join(', ')}</div>`);
+    const gi = m.glbInfo;
+    if (gi) {
+      gi.kuvat.forEach(k => osat.push(`<div>📦 ${esc(k.nimi)} · ${esc(k.tyyppi)} · ${fi(k.tavut / 1024, 0)} kt GLB:ssä</div>`));
+      osat.push(`<div>Laajennukset: ${gi.laajennukset.length ? gi.laajennukset.map(esc).join(', ') : 'ei'}</div>`);
+      if (gi.generator) osat.push(`<div>Tekijä-ohjelma: ${esc(gi.generator)}</div>`);
+    } else osat.push('<div>Ohjelmallinen malli (ei GLB-tiedostoa).</div>');
+    lisa.innerHTML = osat.join('');
+    S.budjettiOk = vrt(r.kolmiot, b.kolmiot) !== false && (!r.tekstuurit.size || vrt(maxTex, b.tekstuuri) !== false) && (kt == null || vrt(kt, b.kt) !== false);
+    S.budjettiTiedostoOk = kt != null;
+    // mitat
+    const bb = mallinLaatikko();
+    if (bb) {
+      const s = bb.getSize(new T.Vector3());
+      const korkeus = s.y, suhde = korkeus / VIIKINKI_KORKEUS;
+      $('mitat').innerHTML = `Mitat ${fi(s.x, 2)} × ${fi(s.y, 2)} × ${fi(s.z, 2)} u (L × K × S) · pohja y = ${fi(bb.min.y, 2)}` +
+        (m.tyyppi === 'hahmo' || !m.tyyppi ? `<br>Korkeus on ${fi(suhde * 100, 0)} % pelin viikingistä (${fi(VIIKINKI_KORKEUS, 1)} u).` : '') +
+        (Math.abs(bb.min.y) > 0.05 ? '<br><span class="warn">Malli ei seiso maassa (y = 0). Tarkista pivot.</span>' : '');
+    }
+  }
+  $('budjettivalinta').onchange = () => { paivitaTilastot(); paivitaHyvaksynta(); };
+
+  /* ---------- luukartta ---------- */
+  function etsiLuu(luut, nimi) {
+    if (!nimi) return null;
+    const puhdas = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const kohde = puhdas(nimi);
+    // 1) täsmälleen, 2) GLTFLoaderin siistimä nimi (esim. "mixamorig:Hips" → "mixamorigHips"), 3) etuliite pois
+    return luut.find(b => b.name === nimi)
+      || luut.find(b => b.name === T.PropertyBinding.sanitizeNodeName(nimi))
+      || luut.find(b => puhdas(b.name) === kohde)
+      || luut.find(b => { const p = puhdas(b.name); return p.endsWith(kohde) && /^(mixamorig\d*|armature|bip\d*|def|rig|character)?$/.test(p.slice(0, p.length - kohde.length)); })
+      || null;
+  }
+  function kaikkiLuut() {
+    const s = new Set();
+    if (S.malli) S.malli.root.traverse(o => { if (o.isBone) s.add(o); if (o.isSkinnedMesh && o.skeleton) o.skeleton.bones.forEach(b => s.add(b)); });
+    return [...s];
+  }
+  // Kartan arvot voivat olla merkkijonoja, listoja tai sisäkkäisiä olioita (nelijalkaiset: legs[i].u…)
+  function litista(obj, et = '', ulos = []) {
+    if (typeof obj === 'string') ulos.push([et, obj]);
+    else if (Array.isArray(obj)) obj.forEach((v, i) => litista(v, et + '[' + i + ']', ulos));
+    else if (obj && typeof obj === 'object') for (const k in obj) { if (k.startsWith('_')) continue; litista(obj[k], et ? et + '.' + k : k, ulos); }
+    return ulos;
+  }
+  function paivitaLuukartta() {
+    const taulu = $('luutaulu'), avain = $('karttavalinta').value, luut = kaikkiLuut();
+    $('luulista').textContent = luut.length ? luut.map(b => b.name).join(', ') : 'Mallissa ei ole luita.';
+    S.karttaOk = null;
+    if (!S.malli) { taulu.innerHTML = ''; return; }
+    if (avain === 'ei') { taulu.innerHTML = '<tr><td colspan="3">Malli ei tarvitse luukarttaa.</td></tr>'; S.karttaOk = true; return; }
+    const kartta = (S.kartat || {})[avain];
+    if (!kartta) { taulu.innerHTML = '<tr><td colspan="3">Valitse kartta.</td></tr>'; return; }
+    let parit = litista(kartta);
+    if (avain === 'humanoidi') {
+      // näytetään aina kaikki pelin pivotit, myös ne, jotka kartasta puuttuvat
+      const m = new Map(parit); parit = PIVOTIT.map(p => [p, m.get(p) || null]).concat(parit.filter(([k]) => !PIVOTIT.includes(k)));
+    }
+    let puuttuu = 0;
+    taulu.innerHTML = parit.map(([pivot, nimi]) => {
+      const b = etsiLuu(luut, nimi); if (!b) puuttuu++;
+      const sel = PIVOTSELITE[pivot] ? ` <span class="pieni">${PIVOTSELITE[pivot]}</span>` : '';
+      const loyt = b ? (b.name === nimi ? esc(b.name) : `${esc(nimi)} <span class="pieni">→ ${esc(b.name)}</span>`) : (nimi ? esc(nimi) : '<span class="pieni">ei kartassa</span>');
+      return `<tr><td>${esc(pivot)}${sel}</td><td>${loyt}</td><td class="arvo ${b ? 'ok' : 'bad'}">${b ? '✓' : '✗'}</td></tr>`;
+    }).join('') + `<tr><td colspan="3" class="${puuttuu ? 'bad' : 'ok'}">${puuttuu ? puuttuu + ' luuta puuttuu' : 'Kaikki luut löytyivät ✓'}</td></tr>`;
+    S.karttaOk = puuttuu === 0;
+  }
+  $('karttavalinta').onchange = () => { paivitaLuukartta(); paivitaHyvaksynta(); };
+
+  /* ---------- hyväksyntä ---------- */
+  const TARKISTUS = [
+    ['valo', 'Näyttää hyvältä pelin valossa', 'Kokeile päivä, ilta ja yö.'],
+    ['mittakaava', 'Mittakaava oikein', 'Vertaa pelin viikinkiin ja mittatikkuun.'],
+    ['suunta', 'Kasvot oikeaan suuntaan', 'Kasvot kohti kultaista nuolta (+Z).'],
+    ['animaatiot', 'Animaatiot toimivat', 'Kokeile jokainen klippi ja häivytys.'],
+    ['budjetti', 'Budjetti vihreä', null, 'auto'],
+    ['luukartta', 'Luukartta kunnossa', null, 'auto'],
+  ];
+  function tarkistusAvain() { const m = S.malli; return m ? 'mallistudio:' + ($('malliid').value || m.id || 'nimeton') + ':' + (m.tavut || 0) : null; }
+  function paivitaHyvaksynta() {
+    const ul = $('tarkistus'), avain = tarkistusAvain();
+    let tallennettu = {};
+    try { tallennettu = JSON.parse(localStorage.getItem(avain) || '{}'); } catch (e) { /* ei localStoragea */ }
+    ul.innerHTML = '';
+    let kaikki = !!S.malli;
+    for (const [k, otsikko, selite, auto] of TARKISTUS) {
+      const li = document.createElement('li'), cb = document.createElement('input'); cb.type = 'checkbox';
+      let autoTxt = '';
+      if (auto) {
+        const v = k === 'budjetti' ? (S.malli ? S.budjettiOk && S.budjettiTiedostoOk : false) : S.karttaOk;
+        cb.checked = !!v; cb.disabled = true;
+        autoTxt = `<span class="auto ${v ? 'ok' : 'bad'}">${v ? 'automaattinen ✓' : k === 'budjetti' && S.malli && S.budjettiOk && !S.budjettiTiedostoOk ? 'ei tiedostoa' : 'automaattinen ✗'}</span>`;
+      } else {
+        cb.checked = !!tallennettu[k]; cb.disabled = !S.malli;
+        cb.onchange = () => { tallennettu[k] = cb.checked; try { localStorage.setItem(avain, JSON.stringify(tallennettu)); } catch (e) { /* ei */ } paivitaHyvaksynta(); };
+      }
+      if (!cb.checked) kaikki = false;
+      const teksti = document.createElement('div'); teksti.innerHTML = esc(otsikko) + (selite ? `<small>${esc(selite)}</small>` : '');
+      li.append(cb, teksti); if (autoTxt) li.insertAdjacentHTML('beforeend', autoTxt);
+      teksti.onclick = () => { if (!cb.disabled) { cb.checked = !cb.checked; cb.onchange(); } };
+      ul.appendChild(li);
+    }
+    const id = ($('malliid').value || '').trim();
+    $('komento').textContent = 'node tools/putki/hyvaksy.mjs ' + (id || '<id>');
+    const e = $('hyvaksyntatila');
+    if (!S.malli) { e.textContent = 'Valitse malli.'; e.className = 'pieni'; }
+    else if (S.malli.tila === 'hyvaksytty') { e.textContent = 'Tämä malli on jo hyväksytty ✓'; e.className = 'pieni valmis'; }
+    else if (!S.malli.tavut) { e.textContent = 'Ohjelmallista testimallia ei voi hyväksyä. Lataa .glb-tiedosto.'; e.className = 'pieni'; }
+    else if (kaikki && id) { e.textContent = 'Kaikki kunnossa! Kopioi komento ja aja se.'; e.className = 'pieni valmis'; }
+    else { e.textContent = 'Käy kaikki kohdat läpi ennen hyväksyntää.'; e.className = 'pieni'; }
+  }
+  $('malliid').oninput = paivitaHyvaksynta;
+  $('kopioi').onclick = async () => {
+    const txt = $('komento').textContent;
+    try { await navigator.clipboard.writeText(txt); $('kopioi').textContent = 'Kopioitu ✓'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('komento')); getSelection().removeAllRanges(); getSelection().addRange(r); $('kopioi').textContent = 'Valittu'; }
+    setTimeout(() => $('kopioi').textContent = 'Kopioi', 1500);
+  };
+
+  /* ---------- mallilista ja tiedostot ---------- */
+  const TILAT = { suunnitteilla: 'suunnitteilla', staging: 'tarkistettavana', hyvaksytty: 'hyväksytty' };
+  function piirraLista() {
+    const el = $('mallilista');
+    if (!S.manifesti) { el.innerHTML = '<p class="pieni">Manifestia (assets/manifest.json) ei löytynyt. Raahaa .glb-tiedosto tai kokeile testimallia.</p>'; return; }
+    const mallit = S.manifesti.mallit || [];
+    if (!mallit.length) { el.innerHTML = '<p class="pieni">Manifestissa ei ole vielä malleja.</p>'; return; }
+    el.innerHTML = '';
+    for (const m of mallit) {
+      const b = document.createElement('button'); b.className = 'malli'; b.dataset.id = m.id;
+      const t = m.tila || 'suunnitteilla';
+      b.innerHTML = `<b>${esc(m.nimi || m.id)}</b><span class="merkki t-${esc(t)}">${esc(TILAT[t] || t)}</span><small>${esc(m.id)}${m.tiedosto ? '' : ' · ei tiedostoa'}</small>`;
+      b.title = m.tiedosto || 'Tiedostoa ei ole vielä';
+      if (!m.tiedosto) b.disabled = true;
+      b.onclick = () => lataaUrl(JUURI + m.tiedosto, { id: m.id, nimi: m.nimi, tyyppi: m.tyyppi, tila: t, budjetti: m.budjetti, luukartta: m.luukartta, lahde: m.tiedosto, budjettiAvain: 'manifesti' });
+      el.appendChild(b);
+    }
+    korostaLista();
+  }
+  function korostaLista() { document.querySelectorAll('.malli').forEach(b => b.classList.toggle('valittu', !!S.malli && b.dataset.id === S.malli.id && !!S.malli.lahde)); }
+
+  function lataaTiedosto(f) {
+    if (!f) return;
+    if (!/\.glb$/i.test(f.name)) { tila('Vain .glb-tiedostot käyvät (yksi tiedosto, jossa kaikki mukana).', true); return; }
+    const id = f.name.replace(/\.glb$/i, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+    const mm = S.manifesti && (S.manifesti.mallit || []).find(m => m.id === id);
+    const r = new FileReader();
+    r.onload = () => lataaPuskuri(r.result, mm ? { id, nimi: mm.nimi + ' (oma tiedosto)', tyyppi: mm.tyyppi, tila: mm.tila, budjetti: mm.budjetti, luukartta: mm.luukartta, budjettiAvain: 'manifesti' }
+      : { id, nimi: f.name, tyyppi: null, tila: null, budjetti: null, luukartta: 'humanoidi', budjettiAvain: $('budjettivalinta').value === 'manifesti' ? 'viikinki' : $('budjettivalinta').value });
+    r.readAsArrayBuffer(f);
+  }
+  $('tiedosto').onchange = e => { lataaTiedosto(e.target.files[0]); e.target.value = ''; };
+  let raahaus = 0;
+  addEventListener('dragenter', e => { e.preventDefault(); raahaus++; document.body.classList.add('raahaus'); });
+  addEventListener('dragleave', () => { if (--raahaus <= 0) { raahaus = 0; document.body.classList.remove('raahaus'); } });
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => { e.preventDefault(); raahaus = 0; document.body.classList.remove('raahaus'); lataaTiedosto(e.dataTransfer.files[0]); });
+
+  $('testimalli').onclick = () => {
+    const t = window.rakennaTestimalli();
+    asetaMalli({ id: 'testimalli', nimi: 'Testimalli (ohjelmallinen)', tyyppi: 'hahmo', tila: null, budjetti: null, luukartta: 'humanoidi',
+      root: t.scene, animations: t.animations, tavut: null, glbInfo: null, budjettiAvain: 'viikinki' });
+  };
+  document.querySelectorAll('.testitiedosto').forEach(b => b.onclick = () =>
+    lataaUrl(b.dataset.polku, { id: 'testi', nimi: 'Testitiedosto: ' + b.dataset.polku.split('/').pop(), tyyppi: 'hahmo', luukartta: 'humanoidi', budjettiAvain: 'viikinki' }));
+
+  // Vie nykyinen testimalli .glb:ksi (GLTFExporter r128)
+  function vieGlb() {
+    return new Promise((ok, virhe) => {
+      const t = window.rakennaTestimalli();
+      try {
+        new T.GLTFExporter().parse(t.scene, ok, { binary: true, animations: t.animations, onlyVisible: true });
+      } catch (e) { virhe(e); }
+    });
+  }
+  $('vieglb').onclick = async () => {
+    try {
+      const ab = await vieGlb();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ab], { type: 'model/gltf-binary' }));
+      a.download = 'testi.glb'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      tila('Testimalli viety (' + fi(ab.byteLength / 1024, 0) + ' kt)');
+    } catch (e) { tila('Vienti epäonnistui: ' + e.message, true); }
+  };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- manifesti ja luukartat (vapaaehtoiset) ---------- */
+  async function haeJson(url) {
+    try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) return null; return await r.json(); }
+    catch (e) { return null; }
+  }
+  function piirraKartat() {
+    const sel = $('karttavalinta'), ennen = sel.value;
+    sel.innerHTML = Object.keys(S.kartat).filter(k => !k.startsWith('_')).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('') + '<option value="ei">ei luita</option>';
+    sel.value = ennen && sel.querySelector(`option[value="${ennen}"]`) ? ennen : 'humanoidi';
+    $('karttalahde').textContent = S.karttaLahde;
+  }
+  function piirraBudjetit() {
+    $('budjettivalinta').innerHTML = '<option value="manifesti">Manifestista (mallin oma)</option>' +
+      Object.entries(BUDJETIT).map(([k, b]) => `<option value="${k}">${esc(b.nimi)}: ${fi(b.kolmiot)} kolm.</option>`).join('');
+    $('budjettivalinta').value = 'viikinki';
+  }
+  async function alusta() {
+    piirraBudjetit();
+    S.kartat = OLETUSKARTAT; S.karttaLahde = 'Sisäänrakennettu Mixamo-kartta (tools/putki/luukartat.json puuttuu).';
+    piirraKartat();
+    piirraLista();
+    paivitaHyvaksynta();
+    const [man, kar] = await Promise.all([haeJson(MANIFESTI), haeJson(LUUKARTAT)]);
+    if (man && Array.isArray(man.mallit)) S.manifesti = man;
+    if (kar && typeof kar === 'object') { S.kartat = Object.assign({}, OLETUSKARTAT, kar); S.karttaLahde = 'Kartat: tools/putki/luukartat.json'; }
+    piirraKartat(); piirraLista();
+    if (S.malli) { paivitaLuukartta(); paivitaHyvaksynta(); }
+  }
+
+  /* ---------- silmukka ---------- */
+  function koko() {
+    const w = nakyma.clientWidth, h = nakyma.clientHeight;
+    renderer.setSize(w, h, true); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(koko).observe(nakyma);
+  const kello2 = new T.Clock();
+  function ruutu() {
+    requestAnimationFrame(ruutu);
+    const dt = Math.min(kello2.getDelta(), 0.1);
+    if (S.mixer && !S.tauko) S.mixer.update(dt * S.nopeus);
+    if (S.nykyinen) {
+      const a = S.nykyinen.a, d = S.nykyinen.clip.duration || 1;
+      $('aikajana').firstChild.style.width = (a.time % d) / d * 100 + '%';
+    }
+    ohjaus.update();
+    sky.position.copy(camera.position);
+    renderer.render(scene, camera);
+  }
+
+  // testauksen apu konsolista
+  window.mallistudio = { S, scene, renderer, camera, vieGlb, lataaPuskuri, lataaUrl, analysoi: () => S.malli && analysoi() };
+
+  koko(); asetaValo('paiva'); alusta(); ruutu();
+})();
