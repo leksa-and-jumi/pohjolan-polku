@@ -758,7 +758,7 @@
       b.innerHTML = `<b><span class="paatos"></span>${esc(m.nimi || m.id)}</b><span class="merkki t-${esc(t)}">${esc(TILAT[t] || t)}</span><small>${esc(m.id)}${m.tiedosto ? '' : ' · ei tiedostoa'}</small>`;
       b.title = m.tiedosto || 'Tiedostoa ei ole vielä';
       if (!m.tiedosto) b.disabled = true;
-      b.onclick = () => lataaUrl((POHJA || '') + m.tiedosto, { id: m.id, nimi: m.nimi, tyyppi: m.tyyppi, tila: t, budjetti: m.budjetti, luukartta: m.luukartta, lahde: m.tiedosto, budjettiAvain: 'manifesti' });
+      b.onclick = () => lataaUrl((S.blobit && typeof S.blobit[m.tiedosto] === 'string' && S.blobit[m.tiedosto].startsWith('/_blob/')) ? S.blobit[m.tiedosto] : (POHJA || '') + m.tiedosto, { id: m.id, nimi: m.nimi, tyyppi: m.tyyppi, tila: t, budjetti: m.budjetti, luukartta: m.luukartta, lahde: m.tiedosto, budjettiAvain: 'manifesti' });
       el.appendChild(b);
     }
     korostaLista(); paivitaPaatosmerkit();
@@ -845,6 +845,9 @@
     // artifaktissa (pohja = juuri) testi-GLB:itä ei julkaista eikä lataus tiedostoksi toimi.
     const artifakti = POHJA === '';
     $('testitiedostot').hidden = artifakti; $('vieglb').hidden = artifakti;
+    // Artifakti ei jaa .glb-tiedostoja suoraan: mallit ladataan sinne assets-tiedostoina (/_blob/<id>),
+    // ja blobit.json kertoo, mikä repopolku vastaa mitäkin blob-osoitetta. Paikallisesti käytetään repopolkua.
+    if (artifakti) { const b = await haeJson('blobit.json'); if (b && typeof b === 'object') S.blobit = b; }
     const [kar] = POHJA != null ? [await haeJson(POHJA + LUUKARTAT)] : await haeEnsimmainen(LUUKARTAT, onKartta);
     if (onKartta(kar)) { S.kartat = Object.assign({}, OLETUSKARTAT, kar); S.karttaLahde = 'Kartat: tools/putki/luukartat.json.'; }
     piirraKartat(); piirraLista();

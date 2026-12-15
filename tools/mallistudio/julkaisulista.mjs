@@ -41,6 +41,10 @@ try { manifesti = JSON.parse(readFileSync(manifestiPolku, 'utf8')); }
 catch (e) { console.error(`Manifesti ei ole kelvollista JSONia: ${e.message}`); process.exit(1); }
 lisaa(MANIFESTI, manifestiPolku);
 
+const blobitPolku = join(STUDIO, 'blobit.json');
+let blobit = {};
+if (onTiedosto(blobitPolku)) { blobit = JSON.parse(readFileSync(blobitPolku, 'utf8')); lisaa('blobit.json', blobitPolku); }
+
 const luukartat = join(JUURI, LUUKARTAT);
 if (onTiedosto(luukartat)) lisaa(LUUKARTAT, luukartat);
 
@@ -50,9 +54,10 @@ for (const m of Array.isArray(manifesti.mallit) ? manifesti.mallit : []) {
   // vain repon sisäiset .glb-tiedostot, ei testi-GLB:itä
   if (as.startsWith('../') || as.startsWith('/') || !/\.glb$/i.test(as)) { console.error(`Ohitetaan ${m.id}: ${m.tiedosto}`); continue; }
   if (as.startsWith('tools/mallistudio/testi/')) continue;
-  const p = join(JUURI, as);
-  if (onTiedosto(p)) lisaa(as, p);
-  else console.error(`Ohitetaan ${m.id}: tiedostoa ${as} ei ole`);
+  // Artifakti ei jaa .glb-tiedostoja tiedostoina: ne ladataan assets-tiedostoiksi (upload_asset),
+  // ja niiden /_blob/-osoitteet kirjataan tiedostoon blobit.json. Tässä vain varoitetaan puuttuvista.
+  const blobi = blobit[as];
+  if (!blobi) console.error(`HUOM: ${as} puuttuu blobit.json:sta. Lataa se upload_assetilla ja lisää osoite.`);
 }
 
 console.log(JSON.stringify(lista, null, 2));
