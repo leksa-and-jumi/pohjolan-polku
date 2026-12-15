@@ -1,0 +1,80 @@
+:root{color-scheme:dark;--ink:#f1e8d4;--dim:#c9bda3;--gold:#e6b65c;--panel:#16120d;--panel2:#1f1912;--edge:#6e5538;--ok:#5fcf6b;--bad:#ff6a55;--warn:#f0c040;--info:#7fb8ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1015;color:var(--ink);font:15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+#app{display:grid;grid-template-columns:250px 1fr 340px;grid-template-rows:minmax(0,1fr);height:100vh}
+.sivu{background:var(--panel);overflow-y:auto;padding:12px 14px 30px}
+#vasen{border-right:1px solid var(--edge)}#oikea{border-left:1px solid var(--edge)}
+h1{font-size:22px;margin:0 0 2px;color:var(--gold);letter-spacing:.02em}
+h2{font-size:13px;margin:0 0 8px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
+section{border-top:1px solid #3a2e20;padding:12px 0 6px}
+.pieni{font-size:12.5px;color:var(--dim);margin:4px 0}
+.mono{font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#ffe2a6}
+button{font:600 13px system-ui,sans-serif;color:#1d140b;background:var(--gold);border:1px solid #f6d999;border-radius:5px;padding:6px 10px;cursor:pointer}
+button.toissijainen,.valinta button,#kamerapalkki button{background:#3a2e20;color:var(--ink);border-color:var(--edge)}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:default;filter:none}
+.valinta{display:flex;flex-wrap:wrap;gap:3px}
+.valinta button.on{background:var(--gold);color:#1d140b;border-color:#f6d999}
+.napit{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.rivi{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.rivi>span{color:var(--dim)}
+.rivi output{font-size:12px;color:var(--dim);min-width:48px;text-align:right}
+select,input[type=text]{background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:4px;padding:5px 6px;font:13px system-ui,sans-serif;width:100%;grid-column:2/4}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.ruksit{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px;margin:6px 0}
+.ruksit input,#tarkistus input{accent-color:var(--gold)}
+
+/* mallilista */
+.lista{display:grid;gap:4px}
+.malli{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1px solid #3a2e20;border-radius:6px;padding:7px 9px;font-weight:400}
+.malli.valittu{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.malli b{font-size:14px}.malli small{grid-column:1/3;color:var(--dim);font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+.merkki{font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.t-suunnitteilla{background:#3b3b3b;color:#cfcfcf}
+.t-staging{background:#5a4510;color:#ffd666}
+.t-hyvaksytty{background:#1d4a24;color:#8af09a}
+.malli:disabled{opacity:.6}
+
+.pudotus{display:block;border:2px dashed var(--edge);border-radius:8px;padding:16px 8px;text-align:center;cursor:pointer;font-size:14px}
+.pudotus.yli,body.raahaus .pudotus{border-color:var(--gold);background:rgba(230,182,92,.1)}
+
+/* keskinäkymä */
+#keski{position:relative;overflow:hidden}
+#nakyma{position:absolute;inset:0}
+#nakyma canvas{display:block}
+#ylapalkki{position:absolute;left:12px;top:10px;right:12px;display:flex;gap:12px;align-items:baseline;pointer-events:none;text-shadow:0 1px 3px #000}
+#mallinimi{font-size:19px;font-weight:700}
+#tila.virhe{color:var(--bad)}
+#kamerapalkki{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
+#vihje{position:absolute;right:12px;bottom:14px;text-shadow:0 1px 3px #000}
+
+/* animaatiot */
+.klippi{display:grid;grid-template-columns:1fr auto;text-align:left;background:var(--panel2);color:var(--ink);border:1px solid #3a2e20;font-weight:400}
+.klippi.on{border-color:var(--gold);color:var(--gold)}
+.klippi small{color:var(--dim)}
+#aikajana{height:5px;background:#2a2219;border-radius:3px;overflow:hidden;margin:6px 0}
+#aikajana i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* taulukot */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+td{padding:3px 4px;border-bottom:1px solid #2a2219;vertical-align:top}
+td:first-child{color:var(--dim)}
+td.arvo{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.raja{text-align:right;color:var(--dim);font-size:11.5px;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.info{color:var(--info)}
+#luutaulu td:nth-child(2){font-family:ui-monospace,Menlo,monospace;font-size:12px}
+#lisatiedot{margin-top:6px}
+#lisatiedot div{border-bottom:1px solid #2a2219;padding:2px 0}
+
+/* hyväksyntä */
+#tarkistus{list-style:none;padding:0;margin:6px 0;font-size:13.5px}
+#tarkistus li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+#tarkistus li small{display:block;color:var(--dim);font-size:11.5px}
+#tarkistus .auto{margin-left:auto;font-size:11px}
+.komento{display:flex;gap:6px;align-items:center;background:#0d0a07;border:1px solid var(--edge);border-radius:5px;padding:6px 8px;margin:8px 0}
+.komento code{flex:1;word-break:break-all}
+#hyvaksyntatila.valmis{color:var(--ok);font-weight:700}
+
+@media (max-width:1000px){#app{grid-template-columns:210px 1fr 290px}}
