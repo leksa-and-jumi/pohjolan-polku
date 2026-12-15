@@ -10,9 +10,13 @@
   const fi = (n, d = 0) => n.toLocaleString('fi-FI', { minimumFractionDigits: d, maximumFractionDigits: d });
 
   /* ---------- polut ja oletukset ---------- */
-  const JUURI = '../../';
-  const MANIFESTI = JUURI + 'assets/manifest.json';
-  const LUUKARTAT = JUURI + 'tools/putki/luukartat.json';
+  // Studio toimii kahdessa paikassa: claude.ai-artifaktin juuressa (polut 'assets/...')
+  // ja paikallisesti osoitteessa /tools/mallistudio/ (polut '../../assets/...').
+  // Kokeillaan pohjat järjestyksessä ja käytetään sitä, josta manifesti löytyi.
+  const POHJAT = ['', '../../'];
+  let POHJA = null;   // null = manifestia ei löytynyt mistään
+  const MANIFESTI = 'assets/manifest.json';
+  const LUUKARTAT = 'tools/putki/luukartat.json';
   const DRACO_POLKU = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/';
 
   // Pelin pivotit (makeViking / makeHumanoid)
@@ -296,6 +300,7 @@
   function asetaMalli(m) {
     poistaMalli();
     S.malli = m;
+    $('tervetuloa').hidden = true;
     m.root.traverse(o => {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; alkuperaiset.set(o, o.material); }
     });
@@ -304,7 +309,7 @@
     $('malliid').value = m.id || '';
     if (m.budjettiAvain) $('budjettivalinta').value = m.budjettiAvain;
     else $('budjettivalinta').value = m.budjetti ? 'manifesti' : 'viikinki';
-    if (m.luukartta && $('karttavalinta').querySelector(`option[value="${m.luukartta}"]`)) $('karttavalinta').value = m.luukartta;
+    if (m.luukartta && $('karttavalinta').querySelector(`option[value="${CSS.escape(String(m.luukartta))}"]`)) $('karttavalinta').value = m.luukartta;
     else if (m.luukartta === 'ei') $('karttavalinta').value = 'ei';
     korostaLista();
     asetaAnimaatiot();
@@ -473,17 +478,26 @@
   $('budjettivalinta').onchange = () => { paivitaTilastot(); paivitaHyvaksynta(); };
 
   /* ---------- luukartta ---------- */
-  function etsiLuu(luut, nimi) {
-    if (!nimi) return null;
-    const puhdas = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const puhdas = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  function etsiLuu(luut, nimi, etuliitteet = []) {
+    if (!nimi || typeof nimi !== 'string') return null;
     const kohde = puhdas(nimi);
+    const pois = etuliitteet.map(puhdas).filter(Boolean);
     // 1) täsmälleen, 2) GLTFLoaderin siistimä nimi (esim. "mixamorig:Hips" → "mixamorigHips"), 3) etuliite pois
     return luut.find(b => b.name === nimi)
       || luut.find(b => b.name === T.PropertyBinding.sanitizeNodeName(nimi))
       || luut.find(b => puhdas(b.name) === kohde)
+      || luut.find(b => { const p = puhdas(b.name); return pois.some(e => p.startsWith(e) && p.slice(e.length) === kohde); })
       || luut.find(b => { const p = puhdas(b.name); return p.endsWith(kohde) && /^(mixamorig\d*|armature|bip\d*|def|rig|character)?$/.test(p.slice(0, p.length - kohde.length)); })
       || null;
   }
+  // Ensimmäinen ehdokasnimi, jolle löytyy luu: [nimi, luu] tai [ensimmäinen nimi, null]
+  function etsiEhdokas(luut, ehdokkaat, etuliitteet) {
+    for (const n of ehdokkaat) { const b = etsiLuu(luut, n, etuliitteet); if (b) return [n, b]; }
+    return [ehdokkaat[0] || null, null];
+  }
+  // luukartat.json: uusi muoto {kartta, vaihtoehdot, etuliitteet, tarkistettu} tai vanha litteä {pivot: luu}
+  const onUusiKartta = k => !!k && typeof k.kartta === 'object' && k.kartta !== null;
   function kaikkiLuut() {
     const s = new Set();
     if (S.malli) S.malli.root.traverse(o => { if (o.isBone) s.add(o); if (o.isSkinnedMesh && o.skeleton) o.skeleton.bones.forEach(b => s.add(b)); });
@@ -504,14 +518,27 @@
     if (avain === 'ei') { taulu.innerHTML = '<tr><td colspan="3">Malli ei tarvitse luukarttaa.</td></tr>'; S.karttaOk = true; return; }
     const kartta = (S.kartat || {})[avain];
     if (!kartta) { taulu.innerHTML = '<tr><td colspan="3">Valitse kartta.</td></tr>'; return; }
-    let parit = litista(kartta);
+    const uusi = onUusiKartta(kartta);
+    const etuliitteet = uusi && Array.isArray(kartta.etuliitteet) ? kartta.etuliitteet.filter(e => typeof e === 'string') : [];
+    // parit: [pivot, [ehdokasnimet]]
+    let parit;
+    if (uusi) {
+      const vaiht = kartta.vaihtoehdot && typeof kartta.vaihtoehdot === 'object' ? kartta.vaihtoehdot : {};
+      parit = Object.keys(kartta.kartta).map(p => [p, [kartta.kartta[p]].concat(Array.isArray(vaiht[p]) ? vaiht[p] : []).filter(n => typeof n === 'string' && n)]);
+      if (!parit.length) {
+        taulu.innerHTML = '<tr><td colspan="3">Luukartta on vielä tyhjä. Se täytetään, kun ensimmäinen tällainen malli tehdään.</td></tr>';
+        return;
+      }
+    } else parit = litista(kartta).map(([p, n]) => [p, [n]]);
     if (avain === 'humanoidi') {
       // näytetään aina kaikki pelin pivotit, myös ne, jotka kartasta puuttuvat
-      const m = new Map(parit); parit = PIVOTIT.map(p => [p, m.get(p) || null]).concat(parit.filter(([k]) => !PIVOTIT.includes(k)));
+      const m = new Map(parit); parit = PIVOTIT.map(p => [p, m.get(p) || []]).concat(parit.filter(([k]) => !PIVOTIT.includes(k)));
     }
+    if (uusi && kartta.tarkistettu === false) $('karttalahde').textContent = S.karttaLahde + ' Tätä karttaa ei ole vielä tarkistettu oikealla mallilla.';
+    else $('karttalahde').textContent = S.karttaLahde;
     let puuttuu = 0;
-    taulu.innerHTML = parit.map(([pivot, nimi]) => {
-      const b = etsiLuu(luut, nimi); if (!b) puuttuu++;
+    taulu.innerHTML = parit.map(([pivot, ehdokkaat]) => {
+      const [nimi, b] = etsiEhdokas(luut, ehdokkaat, etuliitteet); if (!b) puuttuu++;
       const sel = PIVOTSELITE[pivot] ? ` <span class="pieni">${PIVOTSELITE[pivot]}</span>` : '';
       const loyt = b ? (b.name === nimi ? esc(b.name) : `${esc(nimi)} <span class="pieni">→ ${esc(b.name)}</span>`) : (nimi ? esc(nimi) : '<span class="pieni">ei kartassa</span>');
       return `<tr><td>${esc(pivot)}${sel}</td><td>${loyt}</td><td class="arvo ${b ? 'ok' : 'bad'}">${b ? '✓' : '✗'}</td></tr>`;
@@ -529,46 +556,193 @@
     ['budjetti', 'Budjetti vihreä', null, 'auto'],
     ['luukartta', 'Luukartta kunnossa', null, 'auto'],
   ];
+  // Arviodokumentin id: sama kuin db-polun segmentti arviot/<id>
+  const puhdasId = s => String(s || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+  const nykyinenId = () => S.malli ? puhdasId($('malliid').value || S.malli.id) : '';
   function tarkistusAvain() { const m = S.malli; return m ? 'mallistudio:' + ($('malliid').value || m.id || 'nimeton') + ':' + (m.tavut || 0) : null; }
+  function lueRastit() {
+    try { const v = JSON.parse(localStorage.getItem(tarkistusAvain()) || '{}'); return v && typeof v === 'object' ? v : {}; }
+    catch (e) { return {}; }   // ei localStoragea
+  }
+  // Tarkistusten tila: { arvot: {valo: true, ...}, kaikki }
+  function tarkistukset() {
+    const rastit = lueRastit(), arvot = {};
+    for (const [k, , , auto] of TARKISTUS) {
+      arvot[k] = auto ? !!(k === 'budjetti' ? (S.malli && S.budjettiOk && S.budjettiTiedostoOk) : S.karttaOk) : !!rastit[k];
+    }
+    return { arvot, kaikki: !!S.malli && Object.values(arvot).every(Boolean) };
+  }
   function paivitaHyvaksynta() {
-    const ul = $('tarkistus'), avain = tarkistusAvain();
-    let tallennettu = {};
-    try { tallennettu = JSON.parse(localStorage.getItem(avain) || '{}'); } catch (e) { /* ei localStoragea */ }
+    const ul = $('tarkistus'), avain = tarkistusAvain(), rastit = lueRastit();
     ul.innerHTML = '';
-    let kaikki = !!S.malli;
+    const { arvot, kaikki } = tarkistukset();
     for (const [k, otsikko, selite, auto] of TARKISTUS) {
       const li = document.createElement('li'), cb = document.createElement('input'); cb.type = 'checkbox';
       let autoTxt = '';
       if (auto) {
-        const v = k === 'budjetti' ? (S.malli ? S.budjettiOk && S.budjettiTiedostoOk : false) : S.karttaOk;
-        cb.checked = !!v; cb.disabled = true;
-        autoTxt = `<span class="auto ${v ? 'ok' : 'bad'}">${v ? 'automaattinen ✓' : k === 'budjetti' && S.malli && S.budjettiOk && !S.budjettiTiedostoOk ? 'ei tiedostoa' : 'automaattinen ✗'}</span>`;
+        cb.checked = arvot[k]; cb.disabled = true;
+        autoTxt = `<span class="auto ${arvot[k] ? 'ok' : 'bad'}">${arvot[k] ? 'automaattinen ✓' : k === 'budjetti' && S.malli && S.budjettiOk && !S.budjettiTiedostoOk ? 'ei tiedostoa' : 'automaattinen ✗'}</span>`;
       } else {
-        cb.checked = !!tallennettu[k]; cb.disabled = !S.malli;
-        cb.onchange = () => { tallennettu[k] = cb.checked; try { localStorage.setItem(avain, JSON.stringify(tallennettu)); } catch (e) { /* ei */ } paivitaHyvaksynta(); };
+        cb.checked = arvot[k]; cb.disabled = !S.malli;
+        cb.onchange = () => { rastit[k] = cb.checked; try { localStorage.setItem(avain, JSON.stringify(rastit)); } catch (e) { /* ei */ } paivitaHyvaksynta(); };
       }
-      if (!cb.checked) kaikki = false;
       const teksti = document.createElement('div'); teksti.innerHTML = esc(otsikko) + (selite ? `<small>${esc(selite)}</small>` : '');
       li.append(cb, teksti); if (autoTxt) li.insertAdjacentHTML('beforeend', autoTxt);
       teksti.onclick = () => { if (!cb.disabled) { cb.checked = !cb.checked; cb.onchange(); } };
       ul.appendChild(li);
     }
-    const id = ($('malliid').value || '').trim();
-    $('komento').textContent = 'node tools/putki/hyvaksy.mjs ' + (id || '<id>');
+    const id = nykyinenId();
     const e = $('hyvaksyntatila');
     if (!S.malli) { e.textContent = 'Valitse malli.'; e.className = 'pieni'; }
-    else if (S.malli.tila === 'hyvaksytty') { e.textContent = 'Tämä malli on jo hyväksytty ✓'; e.className = 'pieni valmis'; }
-    else if (!S.malli.tavut) { e.textContent = 'Ohjelmallista testimallia ei voi hyväksyä. Lataa .glb-tiedosto.'; e.className = 'pieni'; }
-    else if (kaikki && id) { e.textContent = 'Kaikki kunnossa! Kopioi komento ja aja se.'; e.className = 'pieni valmis'; }
-    else { e.textContent = 'Käy kaikki kohdat läpi ennen hyväksyntää.'; e.className = 'pieni'; }
+    else if (!S.malli.tavut) { e.textContent = 'Ohjelmallista testimallia ei voi arvioida. Valitse malli listasta.'; e.className = 'pieni'; }
+    else if (!id) { e.textContent = 'Anna mallille id.'; e.className = 'pieni'; }
+    else if (S.malli.tila === 'hyvaksytty') { e.textContent = 'Tämä malli on jo hyväksytty peliin ✓'; e.className = 'pieni valmis'; }
+    else if (kaikki) { e.textContent = 'Kaikki kohdat kunnossa! Voit hyväksyä mallin.'; e.className = 'pieni valmis'; }
+    else { e.textContent = 'Rastita kaikki kohdat, niin voit hyväksyä. Korjausta voit pyytää aina.'; e.className = 'pieni'; }
+    paivitaArvio();
   }
   $('malliid').oninput = paivitaHyvaksynta;
-  $('kopioi').onclick = async () => {
-    const txt = $('komento').textContent;
-    try { await navigator.clipboard.writeText(txt); $('kopioi').textContent = 'Kopioitu ✓'; }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('komento')); getSelection().removeAllRanges(); getSelection().addRange(r); $('kopioi').textContent = 'Valittu'; }
-    setTimeout(() => $('kopioi').textContent = 'Kopioi', 1500);
+
+  /* ---------- arviot: claude.ai-artifaktin db tai localStorage ----------
+   * Artifaktissa arvio tallentuu dokumenttiin arviot/<id>, josta Claude lukee sen.
+   * Paikallisesti (db puuttuu) arvio tallentuu vain tämän selaimen localStorageen.
+   * Tallennettuja arvoja ei koskaan laiteta innerHTML:ään. */
+  const A = {
+    tila: 'odottaa',      // 'odottaa' (claude.use kesken) | 'db' | 'paikallinen'
+    db: null, arviot: new Map(), kirjoittaa: new Set(), kuittaus: null, huom: '',
   };
+  const LS_ARVIO = 'mallistudio:arvio:';
+  function lataaPaikallisetArviot() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(LS_ARVIO)) continue;
+        const v = JSON.parse(localStorage.getItem(k));
+        if (v && typeof v === 'object') A.arviot.set(k.slice(LS_ARVIO.length), v);
+      }
+    } catch (e) { /* ei localStoragea */ }
+  }
+  function kaytaPaikallista() {
+    if (A.tila !== 'odottaa') return;
+    A.tila = 'paikallinen'; lataaPaikallisetArviot(); arviotMuuttuivat();
+  }
+  function kaytaDb(db) {
+    if (A.tila === 'db') return;
+    A.tila = 'db'; A.db = db; A.arviot.clear(); A.huom = '';
+    let vahvistettu = false;
+    const ajastin = setTimeout(() => {
+      if (vahvistettu) return;
+      A.huom = 'Tallennettuja arvioita ei saatu vielä haettua. Yritetään taustalla.'; arviotMuuttuivat();
+    }, 10000);
+    // Yksi tilaus koko kokoelmalle: näin jokainen arviot/<id> tilataan vain kerran.
+    try {
+      db.collection('arviot').onSnapshot(snap => {
+        A.arviot.clear();
+        for (const d of snap.docs) if (d.exists) A.arviot.set(d.id, Object.assign({}, d.data()));
+        if (!snap.metadata || !snap.metadata.fromCache) { vahvistettu = true; clearTimeout(ajastin); A.huom = ''; }
+        arviotMuuttuivat();
+      }, err => {
+        clearTimeout(ajastin); console.warn('Mallistudio: arvioiden luku epäonnistui', err);
+        A.huom = 'Tallennettuja arvioita ei voitu lukea.'; arviotMuuttuivat();
+      });
+    } catch (err) {
+      clearTimeout(ajastin); console.warn('Mallistudio: arvioiden tilaus epäonnistui', err);
+      A.huom = 'Tallennettuja arvioita ei voitu lukea.';
+    }
+    arviotMuuttuivat();
+  }
+  // Piirretään sivu heti; napit otetaan käyttöön, kun db saapuu (tai 10 s kuluttua paikallisena).
+  function yhdistaDb() {
+    const c = window.claude;
+    if (!c || typeof c.use !== 'function') { kaytaPaikallista(); return; }
+    const aikaraja = setTimeout(kaytaPaikallista, 10000);
+    let lupaus;
+    try { lupaus = Promise.resolve(c.use('db')); } catch (e) { lupaus = Promise.resolve(null); }
+    lupaus.then(db => { clearTimeout(aikaraja); if (db) kaytaDb(db); else kaytaPaikallista(); },
+      err => { clearTimeout(aikaraja); console.warn('Mallistudio: db ei käytettävissä', err); kaytaPaikallista(); });
+  }
+
+  function arviotMuuttuivat() { paivitaPaatosmerkit(); paivitaArvio(); }
+  function paivitaPaatosmerkit() {
+    document.querySelectorAll('.malli').forEach(b => {
+      const s = b.querySelector('.paatos'); if (!s) return;
+      const a = A.arviot.get(puhdasId(b.dataset.id));
+      s.textContent = !a ? '' : a.paatos === 'hyvaksytty' ? '✅' : a.paatos === 'korjattavaa' ? '🔧' : '';
+      s.title = !a ? '' : a.paatos === 'hyvaksytty' ? 'Hyväksytty peliin' : 'Korjausta pyydetty';
+    });
+  }
+  const PAATOKSET = { hyvaksytty: '✅ Hyväksytty peliin', korjattavaa: '🔧 Korjausta pyydetty' };
+  function aikaTekstina(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleString('fi-FI', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function paivitaArvio() {
+    const id = nykyinenId(), m = S.malli;
+    const voi = !!(m && m.tavut && id) && A.tila !== 'odottaa' && !A.kirjoittaa.has(id);
+    $('korjaus').disabled = !voi;
+    $('hyvaksy').disabled = !voi || !tarkistukset().kaikki;
+    $('hyvaksy').title = $('hyvaksy').disabled && voi ? 'Rastita ensin kaikki kohdat.' : '';
+    // yhteyden tila
+    const y = $('yhteys');
+    if (A.tila === 'odottaa') { y.textContent = 'Yhdistetään tallennukseen…'; y.className = 'pieni'; }
+    else if (A.tila === 'paikallinen') { y.textContent = 'Tallennus Claudelle toimii vain studion linkissä. Täällä arvio tallentuu vain tähän selaimeen.'; y.className = 'pieni warn'; }
+    else { y.textContent = A.huom; y.className = 'pieni warn'; }
+    // kuittaus viimeisimmästä tallennuksesta
+    const k = $('kuittaus'), kt = A.kuittaus && A.kuittaus.id === id ? A.kuittaus : null;
+    k.hidden = !kt; k.textContent = '';
+    if (kt) {
+      k.className = 'kuittaus' + (kt.virhe ? ' virhe' : '');
+      k.append(kt.teksti);
+      if (kt.lisa) { const s = document.createElement('small'); s.textContent = kt.lisa; k.appendChild(s); }
+    }
+    // aiempi tallennettu arvio
+    const a = id ? A.arviot.get(id) : null;
+    $('aiempi').hidden = !a;
+    if (a) {
+      $('aiempipaatos').textContent = PAATOKSET[a.paatos] || String(a.paatos || '?');
+      const aika = aikaTekstina(a.aika);
+      $('aiempiaika').textContent = aika ? 'Tallennettu ' + aika : '';
+      $('aiempipalaute').textContent = typeof a.palaute === 'string' && a.palaute ? a.palaute : '(ei palautetta)';
+      const muuttunut = m && m.tavut && typeof a.koko_kt === 'number' && a.koko_kt !== Math.round(m.tavut / 1024);
+      $('aiempihuom').hidden = !muuttunut;
+      $('aiempihuom').textContent = muuttunut ? 'Malli on muuttunut tämän arvion jälkeen (' + fi(a.koko_kt) + ' kt → ' + fi(Math.round(m.tavut / 1024)) + ' kt).' : '';
+    }
+  }
+
+  async function tallennaArvio(paatos) {
+    const m = S.malli, id = nykyinenId();
+    if (!m || !m.tavut || !id || A.tila === 'odottaa' || A.kirjoittaa.has(id)) return;
+    const palaute = $('palaute').value.trim();
+    if (paatos === 'korjattavaa' && !palaute) {
+      A.kuittaus = { id, teksti: 'Kirjoita ensin laatikkoon, mitä pitäisi korjata.', virhe: true };
+      paivitaArvio(); $('palaute').focus(); return;
+    }
+    const t = tarkistukset();
+    if (paatos === 'hyvaksytty' && !t.kaikki) return;
+    const arvio = {
+      id, paatos, palaute, tarkistukset: t.arvot,
+      tiedosto: m.lahde || m.tiedostonimi || null,
+      koko_kt: Math.round(m.tavut / 1024),
+      aika: new Date().toISOString(),
+    };
+    A.kirjoittaa.add(id); A.kuittaus = null; paivitaArvio();
+    try {
+      if (A.tila === 'db') await A.db.doc('arviot/' + id).set(arvio);
+      else localStorage.setItem(LS_ARVIO + id, JSON.stringify(arvio));
+      A.arviot.set(id, arvio);
+      $('palaute').value = '';
+      A.kuittaus = { id, teksti: 'Tallennettu! Kerro Claudelle chatissa, niin malli viedään peliin tai korjataan.',
+        lisa: A.tila === 'db' ? '' : 'Huom: Tallennus Claudelle toimii vain studion linkissä. Tämä arvio tallentui vain tähän selaimeen.' };
+    } catch (err) {
+      console.warn('Mallistudio: tallennus epäonnistui', err);
+      A.kuittaus = { id, virhe: true, teksti: 'Tallennus ei onnistunut. Yritä hetken päästä uudelleen.',
+        lisa: err && err.code === 'invalid_argument' ? 'Sinulla ei ehkä ole oikeutta tallentaa tähän studioon.' : '' };
+    } finally {
+      A.kirjoittaa.delete(id); arviotMuuttuivat();
+    }
+  }
+  $('hyvaksy').onclick = () => tallennaArvio('hyvaksytty');
+  $('korjaus').onclick = () => tallennaArvio('korjattavaa');
 
   /* ---------- mallilista ja tiedostot ---------- */
   const TILAT = { suunnitteilla: 'suunnitteilla', staging: 'tarkistettavana', hyvaksytty: 'hyväksytty' };
@@ -581,13 +755,13 @@
     for (const m of mallit) {
       const b = document.createElement('button'); b.className = 'malli'; b.dataset.id = m.id;
       const t = m.tila || 'suunnitteilla';
-      b.innerHTML = `<b>${esc(m.nimi || m.id)}</b><span class="merkki t-${esc(t)}">${esc(TILAT[t] || t)}</span><small>${esc(m.id)}${m.tiedosto ? '' : ' · ei tiedostoa'}</small>`;
+      b.innerHTML = `<b><span class="paatos"></span>${esc(m.nimi || m.id)}</b><span class="merkki t-${esc(t)}">${esc(TILAT[t] || t)}</span><small>${esc(m.id)}${m.tiedosto ? '' : ' · ei tiedostoa'}</small>`;
       b.title = m.tiedosto || 'Tiedostoa ei ole vielä';
       if (!m.tiedosto) b.disabled = true;
-      b.onclick = () => lataaUrl(JUURI + m.tiedosto, { id: m.id, nimi: m.nimi, tyyppi: m.tyyppi, tila: t, budjetti: m.budjetti, luukartta: m.luukartta, lahde: m.tiedosto, budjettiAvain: 'manifesti' });
+      b.onclick = () => lataaUrl((POHJA || '') + m.tiedosto, { id: m.id, nimi: m.nimi, tyyppi: m.tyyppi, tila: t, budjetti: m.budjetti, luukartta: m.luukartta, lahde: m.tiedosto, budjettiAvain: 'manifesti' });
       el.appendChild(b);
     }
-    korostaLista();
+    korostaLista(); paivitaPaatosmerkit();
   }
   function korostaLista() { document.querySelectorAll('.malli').forEach(b => b.classList.toggle('valittu', !!S.malli && b.dataset.id === S.malli.id && !!S.malli.lahde)); }
 
@@ -597,8 +771,8 @@
     const id = f.name.replace(/\.glb$/i, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
     const mm = S.manifesti && (S.manifesti.mallit || []).find(m => m.id === id);
     const r = new FileReader();
-    r.onload = () => lataaPuskuri(r.result, mm ? { id, nimi: mm.nimi + ' (oma tiedosto)', tyyppi: mm.tyyppi, tila: mm.tila, budjetti: mm.budjetti, luukartta: mm.luukartta, budjettiAvain: 'manifesti' }
-      : { id, nimi: f.name, tyyppi: null, tila: null, budjetti: null, luukartta: 'humanoidi', budjettiAvain: $('budjettivalinta').value === 'manifesti' ? 'viikinki' : $('budjettivalinta').value });
+    r.onload = () => lataaPuskuri(r.result, mm ? { id, nimi: mm.nimi + ' (oma tiedosto)', tyyppi: mm.tyyppi, tila: mm.tila, budjetti: mm.budjetti, luukartta: mm.luukartta, budjettiAvain: 'manifesti', tiedostonimi: f.name }
+      : { id, nimi: f.name, tiedostonimi: f.name, tyyppi: null, tila: null, budjetti: null, luukartta: 'humanoidi', budjettiAvain: $('budjettivalinta').value === 'manifesti' ? 'viikinki' : $('budjettivalinta').value });
     r.readAsArrayBuffer(f);
   }
   $('tiedosto').onchange = e => { lataaTiedosto(e.target.files[0]); e.target.value = ''; };
@@ -614,7 +788,7 @@
       root: t.scene, animations: t.animations, tavut: null, glbInfo: null, budjettiAvain: 'viikinki' });
   };
   document.querySelectorAll('.testitiedosto').forEach(b => b.onclick = () =>
-    lataaUrl(b.dataset.polku, { id: 'testi', nimi: 'Testitiedosto: ' + b.dataset.polku.split('/').pop(), tyyppi: 'hahmo', luukartta: 'humanoidi', budjettiAvain: 'viikinki' }));
+    lataaUrl(b.dataset.polku, { id: 'testi', nimi: 'Testitiedosto: ' + b.dataset.polku.split('/').pop(), tiedostonimi: 'tools/mallistudio/' + b.dataset.polku, tyyppi: 'hahmo', luukartta: 'humanoidi', budjettiAvain: 'viikinki' }));
 
   // Vie nykyinen testimalli .glb:ksi (GLTFExporter r128)
   function vieGlb() {
@@ -641,10 +815,16 @@
     try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) return null; return await r.json(); }
     catch (e) { return null; }
   }
+  // Kokeilee pohjat järjestyksessä: [json, pohja] tai [null, null]
+  async function haeEnsimmainen(polku, kelpaa) {
+    for (const p of POHJAT) { const j = await haeJson(p + polku); if (j && kelpaa(j)) return [j, p]; }
+    return [null, null];
+  }
+  const onKartta = v => !!v && typeof v === 'object' && !Array.isArray(v);
   function piirraKartat() {
     const sel = $('karttavalinta'), ennen = sel.value;
-    sel.innerHTML = Object.keys(S.kartat).filter(k => !k.startsWith('_')).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('') + '<option value="ei">ei luita</option>';
-    sel.value = ennen && sel.querySelector(`option[value="${ennen}"]`) ? ennen : 'humanoidi';
+    sel.innerHTML = Object.keys(S.kartat).filter(k => !k.startsWith('_') && onKartta(S.kartat[k])).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('') + '<option value="ei">ei luita</option>';
+    sel.value = ennen && sel.querySelector(`option[value="${CSS.escape(ennen)}"]`) ? ennen : 'humanoidi';
     $('karttalahde').textContent = S.karttaLahde;
   }
   function piirraBudjetit() {
@@ -658,9 +838,15 @@
     piirraKartat();
     piirraLista();
     paivitaHyvaksynta();
-    const [man, kar] = await Promise.all([haeJson(MANIFESTI), haeJson(LUUKARTAT)]);
-    if (man && Array.isArray(man.mallit)) S.manifesti = man;
-    if (kar && typeof kar === 'object') { S.kartat = Object.assign({}, OLETUSKARTAT, kar); S.karttaLahde = 'Kartat: tools/putki/luukartat.json'; }
+    const [man, pohja] = await haeEnsimmainen(MANIFESTI, j => Array.isArray(j.mallit));
+    POHJA = pohja;
+    if (man) S.manifesti = man;
+    // Testitiedostot (testi/*.glb) ja .glb-vienti ovat vain paikallista kehitystä varten:
+    // artifaktissa (pohja = juuri) testi-GLB:itä ei julkaista eikä lataus tiedostoksi toimi.
+    const artifakti = POHJA === '';
+    $('testitiedostot').hidden = artifakti; $('vieglb').hidden = artifakti;
+    const [kar] = POHJA != null ? [await haeJson(POHJA + LUUKARTAT)] : await haeEnsimmainen(LUUKARTAT, onKartta);
+    if (onKartta(kar)) { S.kartat = Object.assign({}, OLETUSKARTAT, kar); S.karttaLahde = 'Kartat: tools/putki/luukartat.json.'; }
     piirraKartat(); piirraLista();
     if (S.malli) { paivitaLuukartta(); paivitaHyvaksynta(); }
   }
@@ -686,7 +872,7 @@
   }
 
   // testauksen apu konsolista
-  window.mallistudio = { S, scene, renderer, camera, vieGlb, lataaPuskuri, lataaUrl, analysoi: () => S.malli && analysoi() };
+  window.mallistudio = { S, A, scene, renderer, camera, vieGlb, lataaPuskuri, lataaUrl, analysoi: () => S.malli && analysoi() };
 
-  koko(); asetaValo('paiva'); alusta(); ruutu();
+  koko(); asetaValo('paiva'); alusta(); yhdistaDb(); ruutu();
 })();
