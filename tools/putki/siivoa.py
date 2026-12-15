@@ -899,6 +899,12 @@ def main():
         viesti("Tyhjät vanhemmat poistettu leipomisen jälkeen.")
     tarkista_mitat(korkeus, pituus)
     alku_t, loppu_t = karsi_kolmiot(tavoite)
+    if loppu_t < alku_t:
+        # Karsinta voi siirtää alinta kohtaa tai korkeutta hieman (esim. LOD-versiot, ~1–3 cm):
+        # mitoitetaan ja asetetaan pohja uudelleen nollaan.
+        skaalaa_ja_keskita(korkeus, pituus)
+        sovella_muunnokset_jos_staattinen()
+        leivo_luurankoihin()
     pien, suur = tarkista_mitat(korkeus, pituus)
     loppu_k = suur.z - pien.z
     viesti("Lopullinen mitta lepoasennossa: korkeus %.4f m, vaakapituus %.4f m, alin kohta z=%.4f."
