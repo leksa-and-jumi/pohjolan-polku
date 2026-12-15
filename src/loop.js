@@ -83,7 +83,7 @@ function update(dt){
   V.g.position.set(P.x,P.y,P.z);V.g.rotation.y=P.ry;
   // trees
   for(const t of trees){
-    if(t.shake>0&&!t.fall){t.shake=Math.max(0,t.shake-dt);const s=Math.sin(t.shake*60)*t.shake*.08;(t.type?birchMs:pineMs).forEach((m,k)=>{setI(m,t.i,t.x,t.y,t.z,(t.zn&&t.type===1&&k>0)?0:t.s,t.ry,s);m.instanceMatrix.needsUpdate=true})}
+    if(t.shake>0&&!t.fall){t.shake=Math.max(0,t.shake-dt);const s=Math.sin(t.shake*60)*t.shake*.08;setTree(t,t.s,t.ry,s)}
     if(!t.fall||!t.alive)continue;t.fall+=dt;const k=Math.min(t.fall/1.6,1);
     if(k<1)drawTree(t,k*k*k*(t.fallMax||1.52));
     else if(!t.landed){t.landed=true;thud(.5);cam.shake=Math.max(cam.shake,.15*clamp(1-Math.hypot(t.x-P.x,t.z-P.z)/30));const fx=Math.sin(t.fallDir),fz=Math.cos(t.fallDir);

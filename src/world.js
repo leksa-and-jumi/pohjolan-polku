@@ -27,13 +27,18 @@ const bCrownG=new T.IcosahedronGeometry(1.5,1);{const p=bCrownG.attributes.posit
 const bCrown2=bCrownG.clone();bCrown2.scale(.7,.7,.7);bCrown2.translate(.6,1.4,.3);
 const leafM=windify(M('#ffffff',{map:rep(leafTex,2,2),flatShading:true,roughness:.85}),.014);
 const birchMs=[inst(bTrunkG,M('#ffffff',{map:birchTex,roughness:.7}),birches.length),inst(bCrownG,leafM,birches.length),inst(bCrown2,leafM,birches.length)];
+// lehva = latvusosa, joka piilotetaan Mustan metsän kuolleista koivuista (GLB-malleilla osien määrä vaihtelee)
+pineMs.forEach((m,k)=>m.lehva=k>0);birchMs.forEach((m,k)=>m.lehva=k>0);
 const pineCols=['#3e6a42','#486f44','#355f3c','#52783f'].map(col),birchCols=['#7f9a3c','#8fa440','#c49a34','#6f8d36'].map(col),darkCols=['#16241c','#1b2a24','#202a2a','#141d18'].map(col),snowCols=['#c4d2d6','#aebfbb','#d6e0e4','#9aaea6'].map(col);
 const stumpM=inst((()=>{const g=new T.CylinderGeometry(.27,.33,.5,9);g.translate(0,.2,0);return g})(),M('#ffffff',{map:barkTex}),trees.length);
 trees.forEach(t=>setI(stumpM,t.gi,0,-80,0,0,0));
-function drawTree(t,tilt=0,hide=false){
-  const ms=t.type===0?pineMs:birchMs,s=hide?0:t.s;
-  ms.forEach((m,k)=>{setI(m,t.i,t.x,t.y,t.z,(t.zn&&t.type===1&&k>0)?0:s,t.fallDir!==undefined?t.fallDir:t.ry,tilt);m.instanceMatrix.needsUpdate=true});
-}
+// Kanto näkyviin kaatuneelle puulle: stumpM indeksillä t.gi, tai GLB-kannot (kanto-a kuuselle, kanto-b koivulle) sarjassa t.km indeksillä t.ki
+function setStump(t){if(t.km){for(const m of t.km){setI(m,t.ki,t.x,t.y,t.z,t.s,t.ry);m.instanceMatrix.needsUpdate=true}return}
+  setI(stumpM,t.gi,t.x,t.y,t.z,t.s,t.ry);stumpM.instanceMatrix.needsUpdate=true}
+// Puun instanssit: GLB-muunnelman sarja t.ms indeksillä t.mi, kun mallit on ladattu, muuten proseduraalinen indeksillä t.i
+function setTree(t,s,ry,tilt){const ms=t.ms||(t.type===0?pineMs:birchMs),i=t.ms?t.mi:t.i;
+  ms.forEach(m=>{setI(m,i,t.x,t.y,t.z,(t.zn&&t.type===1&&m.lehva)?0:s,ry,tilt);m.instanceMatrix.needsUpdate=true})}
+function drawTree(t,tilt=0,hide=false){setTree(t,hide?0:t.s,t.fallDir!==undefined?t.fallDir:t.ry,tilt)}
 for(const t of trees){drawTree(t);const ms=t.type===0?pineMs:birchMs,cs=t.w2?snowCols:t.zn?darkCols:t.type===0?pineCols:birchCols,cc=cs[Math.floor(rnd()*cs.length)];
   for(let k=1;k<ms.length;k++)ms[k].setColorAt(t.i,cc);ms[0].setColorAt(t.i,new T.Color(1,1,1).multiplyScalar(t.zn?.35:.85+rnd()*.3));}
 [...pineMs,...birchMs].forEach(m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true});
@@ -75,9 +80,115 @@ const kideM=inst(rGeos[0],M('#7a6a9a',{map:rep(rockTex,2,2),emissiveMap:rep(vein
 for(let tries=0;kiN<48&&tries<8000;tries++){const x=OFF5+(rnd()*2-1)*440,z=(rnd()*2-1)*440,h=H(x,z);if(h<1.5||h>32||Math.hypot(x-W5SP.x,z-W5SP.z)<12||onPad(x,z))continue;const sx=.8+rnd()*.9;rocks.push({x,z,y:h-.2,s:[sx,.6+rnd()*.4,sx],ry:rnd()*TAU,r:sx*.85,hp:14,max:14,alive:true,ore:'crys',zn:false,mesh:kideM,i:kiN++})}
 kideM.count=kiN;
 rockMs.forEach((m,k)=>m.count=rCount[k]);oreMs[0].count=oreN;
-function drawRock(r){const k=r.alive?.55+.45*r.hp/r.max:0;setI(r.mesh,r.i,r.x,r.y,r.z,[r.s[0]*k,r.s[1]*k,r.s[2]*k],r.ry);r.mesh.instanceMatrix.needsUpdate=true}
+function drawRock(r){const k=r.alive?.55+.45*r.hp/r.max:0,m0=r.gm||r.mesh,i=r.gm?r.gj:r.i;for(const m of m0.osat||[m0]){setI(m,i,r.x,r.y,r.z,[r.s[0]*k,r.s[1]*k,r.s[2]*k],r.ry);m.instanceMatrix.needsUpdate=true}}
 rocks.forEach(r=>{drawRock(r);r.mesh.setColorAt(r.i,new T.Color(1,1,1).multiplyScalar(r.zn&&!r.ore?.45:.8+rnd()*.35))});
 [...rockMs,...oreMs,frostM,crysM,bogM,fireM,kideM].forEach(m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true});
+
+/* GLB-mallit (src/assets.js): Meshyn kuuset, koivut ja kivet korvaavat koodilla piirretyt mallit, kun tiedostot saapuvat.
+ * Peli alkaa heti proseduraalisilla malleilla, eikä mitään odoteta. Jos mallia ei ole, kaikki pysyy ennallaan.
+ * Muunnelmat: <tyyppi>.glb ja <tyyppi>-a ... -d.glb. Puu tai kivi saa muunnelman paikkansa hashista (glbHash),
+ * ei rnd():stä eikä latausjärjestyksestä, joten moninpelissä kaikki näkevät saman puun samassa paikassa.
+ * Puiden ja kivien indeksit (t.i, t.gi, r.i), hp:t ja verkkoviestit eivät muutu: GLB-sarja ja sen indeksi ovat
+ * erillisissä kentissä (t.ms/t.mi, t.km/t.ki, r.gm/r.gj). Instanssien matriisit ja värit kopioidaan proseduraalisista
+ * InstancedMesheistä, joten rnd()-kutsuja ei tehdä ja kaatuneet puut ja louhitut kivet pysyvät sellaisinaan.
+ * Jokaisesta muunnelman mesh-osasta tulee yksi InstancedMesh per maailma (piirtokutsut per osa, ei per puu);
+ * muiden maailmojen sarjat karsitaan rajauspallolla, joten näkyvissä on vain oman maailman sarjat.
+ * Malmit (oreMs, frostM, bogM, fireM, kideM) pitävät vanhan rGeos-geometrian, koska hehkuva veinTex tarvitsee
+ * pallomaiset UV:t; Meshyn UV-atlaksessa suonikuvio pirstoutuisi saarekkeiksi. */
+const glbHash=(x,z,n)=>((Math.imul(Math.round(x*64),73856093)^Math.imul(Math.round(z*64),19349663))>>>0)%n;
+const GLB_LEHVA=/lehv|lehti|havu|neula|latv|leaf|leaves|foliage|needle|crown|canopy/i,GLB_RUNKO=/runko|kaarna|trunk|bark|stem|wood/i;
+// Meshopt-pakattujen mallien attribuutit ovat kvantisoituja (normalisoidut kokonaisluvut, KHR_mesh_quantization).
+// r128:n applyMatrix4/scale eivät osaa niitä, joten muutetaan ne ensin tavallisiksi Float32-attribuuteiksi.
+function glbFloat(geo){for(const k in geo.attributes){const a=geo.attributes[k];if(!a.isInterleavedBufferAttribute&&a.array instanceof Float32Array&&!a.normalized)continue;
+    const s=a.itemSize,f=new Float32Array(a.count*s),hae=[a.getX,a.getY,a.getZ,a.getW],arr=a.isInterleavedBufferAttribute?a.data.array:a.array,
+      jako=!a.normalized?1:arr instanceof Int8Array?127:arr instanceof Uint8Array?255:arr instanceof Int16Array?32767:arr instanceof Uint16Array?65535:1;
+    for(let i=0;i<a.count;i++)for(let c=0;c<s;c++)f[i*s+c]=jako===1?hae[c].call(a,i):Math.max(hae[c].call(a,i)/jako,-1);
+    geo.setAttribute(k,new T.BufferAttribute(f,s))}return geo}
+function glbOsat(g){const root=g&&(g.scene||(g.scenes&&g.scenes[0]));if(!root)return[];root.updateMatrixWorld(true);const osat=[];
+  root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||!o.geometry.attributes.position)return;const geo=glbFloat(o.geometry.clone());geo.applyMatrix4(o.matrixWorld);
+    if(!geo.attributes.normal)geo.computeVertexNormals();const mat=Array.isArray(o.material)?o.material[0]:o.material;osat.push({geo,mat,nimi:((mat&&mat.name)||'')+' '+o.name})});
+  return osat}
+function glbLaatikko(geos){const b=new T.Box3();geos.forEach(g=>{g.computeBoundingBox();b.union(g.boundingBox)});return b}
+// Onko mallilla oma väri (tekstuuri tai värillinen materiaali)? Silloin sävytetään hillitysti, muuten kuten ennen.
+const glbOmaVari=m=>!!(m&&(m.map||(m.color&&Math.min(m.color.r,m.color.g,m.color.b)<.85)));
+function glbMat(src,tuuli,lumi){const m=src.clone();m.metalness=0;m.metalnessMap=null;if(m.roughness!==undefined)m.roughness=Math.max(m.roughness,.7);if(m.map)m.map.anisotropy=ANI;
+  if(tuuli)windify(m,tuuli);const ennen=m.onBeforeCompile;
+  // Huurremaan kuusille lunta ylöspäin osoittaville pinnoille (instanssikohtainen aLumi 0/1)
+  if(lumi)m.onBeforeCompile=s=>{ennen(s);s.vertexShader='attribute float aLumi;\nvarying float vLumi;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',
+`#include <beginnormal_vertex>
+#ifdef USE_INSTANCING
+vLumi=aLumi*smoothstep(.15,.6,normalize(mat3(modelMatrix)*mat3(instanceMatrix)*objectNormal).y);
+#else
+vLumi=0.;
+#endif`);s.fragmentShader='varying float vLumi;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.84,.9),vLumi*.8);')};
+  m.customProgramCacheKey=()=>'glb'+tuuli+(lumi?'L':'');return m}
+function glbInst(geo,mat,n){const m=new T.InstancedMesh(geo,mat,Math.max(1,n));m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(!n)m.count=0;return m}
+// Värisävy, jonka maksimikanava on L (vanhan instanssivärin sävy ilman sen tummuutta)
+function glbSavy(c,L){const mx=Math.max(c.r,c.g,c.b,1e-4);return new T.Color(c.r/mx*L,c.g/mx*L,c.b/mx*L)}
+const VALKO=new T.Color(1,1,1);
+// Puun instanssiväri GLB-mallille. Vanha väri c on maailman sävy (pineCols/birchCols/darkCols/snowCols) tai rungon harmaa.
+function puuSavy(c,t,lehva,oma){if(!oma)return c.clone();
+  if(!lehva)return new T.Color().setScalar(lerp(1,c.g,.6));       // runko: tumma Musta metsä .61, muuten noin 1
+  if(t.w2)return VALKO.clone().lerp(glbSavy(c,1),.35);             // Huurremaa: vaalea sinertävä (+ lumi varjostimessa)
+  if(t.zn)return glbSavy(c,.42);                                   // Musta metsä ja muut tummat: sävy säilyy, ei mustaksi
+  return VALKO.clone().lerp(glbSavy(c,1),.3)}                      // tavallinen: lähellä valkoista, vähän vaihtelua ja syksyn keltaa
+// Puumallin osat: runko vai lehvästö (ensin materiaalin/meshin nimestä, muuten kapein osa on runko) ja mittakaava
+function puuOsat(g,kork){const osat=glbOsat(g);if(!osat.length)return osat;
+  let lehvaNimi=false,runkoNimi=false;osat.forEach(o=>{if(GLB_LEHVA.test(o.nimi)){o.lehva=true;lehvaNimi=true}else if(GLB_RUNKO.test(o.nimi)){o.lehva=false;runkoNimi=true}});
+  if(lehvaNimi||runkoNimi)osat.forEach(o=>{if(o.lehva===undefined)o.lehva=!lehvaNimi});
+  else if(osat.length>1){const lev=o=>{o.geo.computeBoundingBox();const b=o.geo.boundingBox;return(b.max.x-b.min.x)+(b.max.z-b.min.z)};let kapein=osat[0];osat.forEach(o=>{o.lehva=true;if(lev(o)<lev(kapein))kapein=o});kapein.lehva=false}
+  else osat[0].lehva=true;
+  // GLB:n korkeus = nykyisen proseduraalisen puun korkeus (ennen t.s-kerrointa)
+  const b=glbLaatikko(osat.map(o=>o.geo)),h=b.max.y>.01?b.max.y:b.max.y-b.min.y,k=kork/h;osat.forEach(o=>o.geo.scale(k,k,k));return osat}
+// Jakaa kohteet (puut/kivet) ryhmiin: muunnelma (hash) × maailma (maailmat ovat 6000 u:n välein, kamera näkee 1000 u).
+// Ryhmän InstancedMeshin rajauspallo kattaa sen instanssit, joten muiden maailmojen ryhmät karsitaan (frustumCulled)
+// sekä kuvasta että varjokartasta. Ryhmät jakavat muunnelman geometriapuskurit (glbGeo).
+function glbJako(lista,n){const rs=new Map();lista.forEach(o=>{const v=glbHash(o.x,o.z,n),k=v+':'+Math.round(o.x/6000);let r=rs.get(k);if(!r)rs.set(k,r={v,lista:[]});r.lista.push(o)});return[...rs.values()]}
+function glbGeo(geo){const g=new T.BufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);g.setIndex(geo.index);return g}
+function glbRajaa(m,lista,sade){const b=new T.Box3(),p=new T.Vector3(),s=new T.Sphere();lista.forEach(o=>b.expandByPoint(p.set(o.x,o.y,o.z)));b.getBoundingSphere(s);s.radius+=sade;m.geometry.boundingSphere=s;m.frustumCulled=true}
+// ms = proseduraaliset InstancedMeshit (pineMs/birchMs), lista = puut (pines/birches), mallit = gltf-muunnelmat
+function vaihdaPuut(ms,lista,mallit,tuuli){
+  const kork=glbLaatikko(ms.map(m=>m.geometry)).max.y,vR=ms.find(m=>!m.lehva)||ms[0],vL=ms.find(m=>m.lehva)||ms[0];
+  const muun=mallit.map(g=>puuOsat(g,kork)).filter(o=>o.length),n=muun.length;if(!n)return 0;
+  const ryhmat=glbJako(lista,n).map(r=>{const osat=muun[r.v],pu=r.lista,N=pu.length,runkoja=osat.some(o=>!o.lehva),lumia=pu.some(t=>t.w2);
+    r.ms=osat.map(o=>{const lumi=lumia&&o.lehva,geo=glbGeo(o.geo),m=glbInst(geo,glbMat(o.mat,o.lehva?tuuli:0,lumi),N);
+      // Jos mallissa ei ole erillistä runkoa, koko puu näkyy aina (Mustan metsän kuolleet koivut eivät katoa kokonaan)
+      m.lehva=o.lehva&&runkoja;const lahde=m.lehva?vL:vR,vari=o.lehva?vL:vR,oma=glbOmaVari(o.mat),ca=vari.instanceColor&&vari.instanceColor.array,c=new T.Color(),a=lumi?new Float32Array(N):null;
+      pu.forEach((t,j)=>{m.instanceMatrix.array.set(lahde.instanceMatrix.array.subarray(t.i*16,t.i*16+16),j*16);if(ca)c.fromArray(ca,t.i*3);else c.setRGB(1,1,1);m.setColorAt(j,puuSavy(c,t,o.lehva,oma));if(a)a[j]=t.w2?1:0});
+      if(a)geo.setAttribute('aLumi',new T.InstancedBufferAttribute(a,1));
+      glbRajaa(m,pu,kork*2.2);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;return m});return r});
+  ms.forEach(m=>scene.remove(m));
+  ryhmat.forEach(r=>{r.ms.forEach(m=>scene.add(m));r.lista.forEach((t,j)=>{t.ms=r.ms;t.mi=j})});return n}
+function vaihdaKivet(mallit){
+  // mittakaava: vaakasäde ja korkeus kuten rockGeo (säde noin 1, litistetty, alaosa maan alla), jotta törmäyssäteet r pysyvät
+  const vb=glbLaatikko(rGeos),vr=(vb.max.x-vb.min.x+vb.max.z-vb.min.z)/4,vh=vb.max.y-vb.min.y;
+  const muun=mallit.map(g=>{const osat=glbOsat(g);if(!osat.length)return osat;const b=glbLaatikko(osat.map(o=>o.geo)),gr=(b.max.x-b.min.x+b.max.z-b.min.z)/4||1,kxz=vr/gr,ky=clamp(vh/((b.max.y-b.min.y)||1),kxz*.6,kxz*1.6);
+    osat.forEach(o=>{o.geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);o.geo.scale(kxz,ky,kxz);o.geo.translate(0,vb.min.y,0)});return osat}).filter(o=>o.length),n=muun.length;
+  if(!n)return 0;
+  const ryhmat=glbJako(rocks.filter(r=>rockMs.includes(r.mesh)),n).map(r=>{const pu=r.lista,N=pu.length;
+    r.ms=muun[r.v].map(o=>{const m=glbInst(glbGeo(o.geo),glbMat(o.mat,0,false),N),oma=glbOmaVari(o.mat),c=new T.Color();
+      pu.forEach((q,j)=>{m.instanceMatrix.array.set(q.mesh.instanceMatrix.array.subarray(q.i*16,q.i*16+16),j*16);const ca=q.mesh.instanceColor&&q.mesh.instanceColor.array;
+        if(ca)c.fromArray(ca,q.i*3);else c.setRGB(1,1,1);m.setColorAt(j,oma?new T.Color().setScalar(lerp(1,c.g,.6)):c.clone())});
+      glbRajaa(m,pu,5);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;return m});
+    r.ms[0].osat=r.ms;return r});
+  rockMs.forEach(m=>scene.remove(m));
+  ryhmat.forEach(r=>{r.ms.forEach(m=>scene.add(m));r.lista.forEach((q,j)=>{q.gm=r.ms[0];q.gj=j})});return n}
+// Kannot: korkeus kuten stumpM (noin 0,5 u, alaosa vähän maan alla). gA kuuselle, gB koivulle (voi olla sama malli).
+function vaihdaKannot(gA,gB){
+  const vb=glbLaatikko([stumpM.geometry]),mat=stumpM.instanceMatrix.array;
+  const osat=g=>{const os=glbOsat(g),b=glbLaatikko(os.map(o=>o.geo)),h=b.max.y>.01?b.max.y:b.max.y-b.min.y,k=(vb.max.y-vb.min.y)/h;os.forEach(o=>{o.geo.scale(k,k,k);o.geo.translate(0,vb.min.y,0)});return os};
+  const oA=osat(gA),oB=gB===gA?oA:osat(gB);if(!oA.length||!oB.length)return 0;
+  const ryhmat=[...glbJako(pines,1).map(r=>(r.osat=oA,r)),...glbJako(birches,1).map(r=>(r.osat=oB,r))].map(r=>{
+    r.ms=r.osat.map(o=>{const m=glbInst(glbGeo(o.geo),glbMat(o.mat,0,false),r.lista.length);
+      r.lista.forEach((t,j)=>m.instanceMatrix.array.set(mat.subarray(t.gi*16,t.gi*16+16),j*16));glbRajaa(m,r.lista,3);m.instanceMatrix.needsUpdate=true;return m});return r});
+  scene.remove(stumpM);ryhmat.forEach(r=>{r.ms.forEach(m=>scene.add(m));r.lista.forEach((t,j)=>{t.km=r.ms;t.ki=j})});return gA===gB?1:2}
+if(typeof ladatutMuunnelmat==='function'){
+  const glbVaihda=(tyyppi,f)=>ladatutMuunnelmat(tyyppi).then(gs=>{if(!gs.length)return;try{const n=f(gs);if(n)console.info('GLB-mallit käytössä: '+tyyppi+' ('+n+' muunnelmaa)')}catch(e){console.info('GLB-malleja '+tyyppi+' ei voitu käyttää: '+e.message)}});
+  glbVaihda('kuusi',gs=>vaihdaPuut(pineMs,pines,gs,.012));glbVaihda('koivu',gs=>vaihdaPuut(birchMs,birches,gs,.014));glbVaihda('kivi',vaihdaKivet);
+  // kanto-a kuuselle ja kanto-b koivulle; jos vain toinen (tai kanto.glb) on olemassa, sitä käytetään molemmille
+  glbVaihda('kanto',gs=>{const id=k=>gs.find(g=>g.malliId===k),a=id('kanto-a'),p=id('kanto'),b=id('kanto-b');return vaihdaKannot(a||p||b,b||p||a)});
+}
+
 
 /* loose branches and stones on the ground */
 const loose=[];

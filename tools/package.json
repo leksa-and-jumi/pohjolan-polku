@@ -7,6 +7,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "testi-glb": "node putki/testi/tee-testi.mjs",
+    "testi-maailmamallit": "node putki/testi/tee-maailmamallit.mjs",
     "optimoi": "node putki/optimoi.mjs",
     "tarkista": "node putki/tarkista.mjs",
     "hyvaksy": "node putki/hyvaksy.mjs",
