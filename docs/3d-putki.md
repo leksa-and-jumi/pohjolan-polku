@@ -62,14 +62,16 @@ suunnitteilla  →  staging  →  hyvaksytty
 | Vaihe | Leo | Claude Code |
 |---|---|---|
 | 1. Konseptikuva ja tyyli | Tekee tai valitsee kuvan. Päättää, näyttääkö se oikealta. | Kirjoittaa kehotteen ja tyyliohjeen. |
-| 2. Generointi Meshyssä | Lataa kuvan Meshyyn ja valitsee parhaan yrityksen. | Kertoo asetukset. Tai ajaa `meshy.mjs`, jos API-avain on asetettu. |
-| 3. Rigaus ja animaatiot | Katsoo klippien esikatselut ja hyväksyy listan. | Ehdottaa klipit (`klipit.json`). |
-| 4. Lataus `assets/source/` | Lataa GLB:n oikeaan kansioon. | Tarkistaa, että tiedostot ovat oikeissa paikoissa. |
+| 2. Generointi Meshyssä | Valitsee parhaan yrityksen Mallistudiossa. | Ajaa `meshy.mjs`:n Meshyn API:lla (paras malli ja asetukset), yksi malli kerrallaan. |
+| 3. Rigaus ja animaatiot | Katsoo klipit Mallistudiossa ja sanoo, jos jokin pitää vaihtaa. | Valitsee klipit (`klipit.json`) ja ajaa rigauksen ja animaatiot API:lla. |
+| 4. Lataus `assets/source/` | – | `meshy.mjs` lataa tiedostot automaattisesti. |
 | 5. Siivous (Blender) | – | Ajaa `siivoa.py`. |
 | 6. Optimointi | – | Ajaa `optimoi.mjs`. |
 | 7. Tarkistus | – | Ajaa `tarkista.mjs`. Korjaa punaiset kohdat. |
-| 8. Katselu Mallistudiossa | **Katsoo mallin ja klipit.** Sanoo "hyväksyn" tai mitä pitää korjata. | Avaa studion. Korjaa palautteen mukaan. |
-| 9. Hyväksyntä | Sanoo "hyväksyn". | Ajaa `hyvaksy.mjs <id> --kylla` ja tekee commitin. |
+| 8. Katselu Mallistudiossa | **Avaa studion linkistä ja katsoo mallin ja klipit.** Painaa "✅ Hyväksy peliin" tai "🔧 Pyydä korjausta" ja kirjoittaa, mitä korjataan. | Julkaisee studion uudella mallilla ja antaa linkin. Lukee päätöksen studion tallennuksesta (`arviot/<id>`). Korjaa palautteen mukaan. |
+| 9. Hyväksyntä | Painaa hyväksy-nappia (tai sanoo chatissa "hyväksyn"). | Ajaa `hyvaksy.mjs <id> --kylla` ja tekee commitin. |
+
+**Leon ei tarvitse ajaa yhtään terminaalikomentoa.** Kaikki tämän dokumentin komennot ajaa Claude Code.
 | Tilit, maksut, API-avain | – (aikuinen hoitaa: Jaakko) | Ei koskaan luo tilejä, syötä avaimia tai käytä krediittejä ilman lupaa. |
 
 ---
