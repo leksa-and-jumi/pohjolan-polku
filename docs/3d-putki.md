@@ -182,6 +182,26 @@ node putki/meshy.mjs --id viikinki --kuva ../assets/source/viikinki/konsepti.png
 ```
 Skripti tekee: kuva→3D (`meshy-t2.5` + `meshy-n1`, `pose_mode: a-pose`) → rigaus (`biped`, `skeleton_template: mixamo`, `height_meters: 1.8`) → animaatiot (erän 1 klipit) → lataa tiedostot kansioon `assets/source/viikinki/`. Ilman avainta skripti tekee aina vain kuivaharjoituksen.
 
+**Laatuasetukset ja monikuva** (oletukset ovat yllä olevat, joten viikingin ajo ei muutu). Skripti tarkistaa yhdistelmät ennen kuin mitään lähetetään ja antaa selvän virheen. **[varmistettu, docs.meshy.ai/api/v2 15.12.2026]**
+
+| Lippu | Meshyn kenttä | Huomiot |
+|---|---|---|
+| `--kuva a.png` | `image_url` → `POST /image-to-3d` | Yksi kuva, kuten ennen. |
+| `--kuvat a.png,b.png,c.png` | `image_urls` → `POST /multi-image-to-3d` | 1–4 kuvaa samasta kohteesta. **Ensimmäinen on etukuva**, ja malli katsoo sen suuntaan (+Z). Vain `meshy-7.5`, `meshy-7.1`, `meshy-6`, `meshy-6-lite` tai `latest`, ei Smart Topologyä. |
+| `--malli3d M` | `ai_model` | Oletus `meshy-t2.5` (yksi kuva) tai `meshy-7.5` (monikuva). Myös `meshy-t2`, `meshy-t3-preview`, `latest`. |
+| `--geometria standard\|2k\|4k` | `geometry_resolution` | Ultra-geometria, +5 krediittiä. Vain 7.5/7.1 (monikuvassa `4k` vain 7.5). `4k`-verkko voi olla jopa 10 miljoonaa tahkoa, joten käytä `--remesh`. |
+| `--tekstuurimalli meshy-n1\|meshy-7` | `texture_model` | N1 = tyylitelty 2K-väri. Meshy 7 = PBR, tekstikehote, jopa 8K. Ei muuta hintaa. |
+| `--pbr` | `enable_pbr: true` | Metallic-, roughness- ja normaalikartat. Vain `meshy-7`. |
+| `--tekstuurikoko 2k\|4k\|8k` | `texture_resolution` | 4k ja 8k vain `meshy-7`. 8K +5 krediittiä. Peli pienentää tekstuurit budjettiin (optimoi.mjs). |
+| `--remesh` + `--kolmiot N` | `should_remesh: true`, `target_polycount`, `topology` | Vakiomalleille (7.5 ym.), 100–300 000. Smart Topology tekee kolmiomäärän itse (`--kolmiot` 100–30 000). |
+| `--topologia triangle\|quad` | `topology` | Oletus triangle. **Quad estää rigauksen**, joten rigattaville se on kielletty. |
+| `--ei-asentoa` | ei `pose_mode`:a | Ihmishahmo saa muuten `a-pose`. Nelijalkaisille ja esineille (luukartta `nelijalkainen` tai `ei`) `pose_mode`:a ei lähetetä koskaan. |
+| `--korkeus M` | `height_meters` | Ihmishahmolle aina (oletus 1,8). Nelijalkaiselle vain, jos lippu annetaan (siivoa.py skaalaa joka tapauksessa). |
+
+Rigattava vakiomalli ilman `--remesh`-lippua hylätään: Meshyn rigaus ottaa enintään 380 000 kolmiota, ja 7.5-malli ilman remeshiä on usein suurempi.
+
+**Krediittiarvio** tulostuu aina ennen ajoa ([API-hinnat](https://docs.meshy.ai/api/pricing.md)): 3D-generointi on sama yhdellä ja monella kuvalla. `meshy-7.5`/`7.1`/`6`: 20 ilman tekstuuria, 30 tekstuurin kanssa (2K ja 4K), 35 (8K). `meshy-t2.5`/`t2`/`6-lite`: 5 / 15 / 15 / 20. Ultra-geometria +5. PBR, tekstuurimalli ja generoinnin sisäinen remesh eivät maksa lisää. Rigaus 5, animaatio 3 per klippi.
+
 ### Vaihe 3: Rigaus ja animaatiot
 
 **Web-sovelluksessa:** Animate → valitse malli → **Rig** (ihmishahmo, pituus 1,8 m). Library-välilehdeltä **Add** jokaiselle alla olevan taulukon erän 1 klipille. Lataa: **Download → GLB → Animation: All Added → Skeleton: Mixamo**.
@@ -248,6 +268,12 @@ Skripti:
 
 Lisäliput: `--paikallaan` (poistaa vaakaliikkeen lantioluusta), `--lisaklipit a.glb,b.glb` (tuo toisten tiedostojen klipit samaan rankoon), `--tallenna-blend assets/source/viikinki/viikinki.blend`.
 
+- `--korkeus M` on **kokonaiskorkeus**: alimmasta kohdasta ylimpään (sudella korvien kärkiin, ei säkään).
+- `--pituus M` skaalaa korkeuden sijaan **pisimmän vaakamitan** mukaan (bounding boxin pisin vaakamitta, sudella kuonosta hännänpäähän). Ei yhdessä `--korkeus`-lipun kanssa.
+- `--leikkaa-pohja M` poistaa kaiken alimman kohdan + M metrin alapuolelta tasoleikkauksella (bisect + poisto), täyttää leikkauksen reiän ja siirtää origon uuteen pohjaan. M on lopullisen mittakaavan metrejä (`--korkeus`-lipun kanssa tarkka, `--pituus`-lipun kanssa likimääräinen).
+- `--leikkaa-pohja auto` etsii mallin alimmasta 8 %:sta vaakasuoran levyn, joka on vähintään 1,5 kertaa leveämpi kuin sen yläpuolella oleva osa (vaakaleikkauksen leveys lasketaan särmistä 0,2 %:n välein). Löytyessään leikataan levyn yläpinnan kohdalta. Jos levyä ei ole, mitään ei leikata. Päätös ja perustelu tulostuvat (`Jalusta (auto): …`) ja raportin kenttään `leikkaus`.
+- `--kaanna auto` toimii myös nelijalkaisilla: jos luurangossa on `tail`- ja `head`-luut, suunta lasketaan hännän tyvestä päähän. Muuten käytetään varpaita. Viimeinen vaihtoehto on juuriluusta päähän, jos ero on selvästi vaakasuora.
+
 Lopussa tulostuu rivi `[siivoa] RAPORTTI {...}`: korkeus, skaala, kolmiot ennen ja jälkeen, luut ja klipit.
 
 ### Vaihe 6: Optimointi
@@ -311,6 +337,61 @@ git commit -m "Viikinki hyväksytty"
 
 Mallin liittäminen pelin koodiin (GLTFLoader, adapteri `makeFromGLB`, AnimationMixer) on oma tehtävänsä (suunnitelman kohta 5). Vasta sen jälkeen lisätään manifestiin seuraava malli (suunnitelman top-10: aseet ja kilpi).
 
+### Resepti: susi (nelijalkainen, monikuva, huippulaatu)
+
+**Kuvat** (`assets/source/susi/`): 3 kuvaa samasta sudesta, samassa valossa ja tyylissä. **Ensimmäinen on suoraan edestä** (pää kameraa kohti), koska Meshy käyttää ensimmäistä kuvaa etukuvana. Silloin malli katsoo +Z-suuntaan, ja rigaus vaatii juuri sitä. Sitten sivukuva (vasen) ja takaa. Susi seisoo kaikilla neljällä jalalla, jalat irti toisistaan. Ei jalustaa, ei maata, suu kiinni, häntä irti jaloista.
+
+```
+cd tools
+node putki/meshy.mjs --id susi \
+  --kuvat ../assets/source/susi/edesta.png,../assets/source/susi/sivulta.png,../assets/source/susi/takaa.png \
+  --malli3d meshy-7.5 --geometria 2k --tekstuurimalli meshy-7 --pbr --remesh --kolmiot 8000 --kuivaharjoitus
+```
+
+Pyynnöt: `POST /multi-image-to-3d` (`image_urls`, `ai_model: meshy-7.5`, `geometry_resolution: 2k`, `should_remesh: true`, `target_polycount: 8000`, `topology: triangle`, `texture_model: meshy-7`, `enable_pbr: true`, ei `pose_mode`:a) → `POST /rigging` (`animation_type: quadruped`, ei `skeleton_template`:a) → `POST /animations` (`action_ids`, 10 klippiä).
+
+**Krediitit:** monikuva 7.5 + tekstuuri 30, Ultra +5, rigaus 5, 10 klippiä × 3 = **70 krediittiä**. 4K-tekstuuri ei maksa lisää, mutta peli pienentää sen 1024²:een, joten 2k riittää. Kolmella generointiyrityksellä (vain generointi uusitaan) noin 140.
+
+**Klipit** (`klipit.json`, malli `susi`, erä 1 = 10 klippiä): idle 1251 `wolf_idle`, combat_idle 1253 `wolf_idle_fight`, walk 1264 `wolf_walk_forward`, run 1257 `wolf_run_fight_forward`, alert 1249 `wolf_alert`, attack 1196 `leopard_pounce02`, attack2 1192 `leopard_skill2`, howl 1200 `leopard_roar_skyward_loop`, death 1250 `wolf_dead`, jump 1256 `wolf_jump_start`. `meshy_avain` on kirjaston `key`. Meshy nimeää klipin GLB:ssä avaimen mukaan, joten nimet ovat todennäköisesti oikein, mutta ne on merkitty `tarkistettava: true`, kunnes ne nähdään oikeasta GLB:stä.
+
+**Leopardin klipit sudelle:** Animation API: *"Any `quadruped` animation works on any quadruped rig, whatever animal its `category` names."* Siis kyllä. **[varmistettu dokumentaatiosta]** Virhekoodeissa on kuitenkin `animate_clip_species_unsupported` ("this animation can't play on this model's rig"). Jos animaatiotehtävä kaatuu siihen, siirrä leopardin klipit erään 2 ja aja erä 1 ilman niitä.
+
+**Siivous:**
+```
+/Applications/Blender.app/Contents/MacOS/Blender -b --python-exit-code 1 -P tools/putki/siivoa.py -- \
+  --sisaan assets/source/susi/meshy-animaatiot-era1.glb --ulos assets/source/susi/susi-siivottu.glb \
+  --id susi --pituus 2.3 --kolmiot 8000 --kaanna auto --paikallaan
+```
+- `--kaanna auto` arvioi suunnan hännästä päähän (nelijalkaisella ei ole varpaita).
+- `--paikallaan`, koska `wolf_walk_forward` ja `wolf_run_fight_forward` liikkuvat eteenpäin.
+- **Mittakaava:** pelin `makeWolf` (src/rigs.js, `g.scale` 1, tumma susi 1,3, laavasusi 1,45) on lepoasennossa noin **1,31 korkea** korvien kärkiin (säkä eli selän yläpinta noin 1,03) ja **noin 2,3 pitkä** kuonosta hännänpäähän (kuonosta lantioon noin 1,9). Häntä osoittaa taakse ja alas. `--pituus 2.3` vastaa pelin suden bounding boxia, jos Meshyn suden häntä on samassa asennossa. Raportin `korkeus_jalkeen` pitäisi silloin olla noin 1,3. Jos häntä roikkuu suoraan alas, käytä mieluummin `--korkeus 1.3`.
+- `tarkista.mjs --id susi` kertoo luukartan kattavuuden. `jaw` on valinnainen (puuttuminen on vain varoitus).
+
+**Jalkojen järjestys pelissä:** `makeWolf` tekee jalat järjestyksessä x = +.15 etu, −.15 etu, +.15 taka, −.15 taka. Susi katsoo +Z-suuntaan, joten +X on suden oma **vasen**. Siis `legs[0]` = vasen etu, `legs[1]` = oikea etu, `legs[2]` = vasen taka, `legs[3]` = oikea taka (`luukartat.json` → `nelijalkainen`).
+
+### Resepti: puut, kivet ja kannot (ei rigausta, ei jalustaa)
+
+Puut, kivet ja kannot ovat manifestissa luukartalla `ei`, joten `meshy.mjs` ei rigaa eikä animoi, eikä lähetä `pose_mode`:a.
+
+```
+cd tools
+node putki/meshy.mjs --id kuusi-a --kuva ../assets/source/kuusi-a/konsepti.png --kuivaharjoitus
+```
+- Oletus `meshy-t2.5` + `meshy-n1`, `target_polycount` = manifestin budjetti (kuusi-a 2 500). **15 krediittiä** per yritys.
+- Tarkempi pinta: `--malli3d meshy-7.5 --remesh --kolmiot 2500 --tekstuurimalli meshy-7` = 30 krediittiä (Ultra `--geometria 2k` +5 ei kannata 2 500 kolmion mallille).
+- Monta kuvaa: `--kuvat` toimii samalla tavalla (vain vakiomallit, siis `--remesh`).
+
+AI-malli tekee puun ja kiven alle usein laatan tai kiekon. Se poistetaan siivouksessa:
+```
+/Applications/Blender.app/Contents/MacOS/Blender -b --python-exit-code 1 -P tools/putki/siivoa.py -- \
+  --sisaan assets/source/kuusi-a/meshy-malli.glb --ulos assets/source/kuusi-a/kuusi-a-siivottu.glb \
+  --id kuusi-a --korkeus 7.5 --kolmiot 2500 --leikkaa-pohja auto
+```
+- `--leikkaa-pohja auto` leikkaa vain, jos se löytää selvän levyn. Katso tulosteesta `Jalusta (auto): …`. Jos levy jäi (esim. ruohotupsut levyn päällä), anna leikkauskorkeus käsin: `--leikkaa-pohja 0.15`.
+- Kiville ja kannoille sama. Kiven oma tasainen pohja ei ole levy, koska se ei ole yläpuolista osaa leveämpi.
+- `--korkeus` on puun kokonaiskorkeus leikkauksen jälkeen. Pelin nykyinen kuusi (`pineMs`, src/world.js) on noin 7,5 korkea latvaan (runko 3, ylin kartio y 7 + 0,55) ennen instanssin skaalaa `t.s`.
+- Staattisen mallin muunnokset leivotaan verkkoon, ja origo on rungon tyvellä keskellä (y = 0).
+
 ---
 
 ## 7. Tarkistuslista jokaiselle mallille
@@ -373,6 +454,7 @@ Kopioi tämä lista mallin muistiinpanoihin ja rastita.
 ```
 npm run testaa                                   # putken testit
 node putki/meshy.mjs --id X --kuva K --kuivaharjoitus
+node putki/meshy.mjs --id X --kuvat A,B,C --malli3d meshy-7.5 --remesh --kolmiot N --kuivaharjoitus
 node putki/optimoi.mjs --id X [--pakkaus ei|meshopt|draco]
 node putki/tarkista.mjs --id X [--json]
 node putki/hyvaksy.mjs X --kylla
@@ -387,7 +469,8 @@ node putki/hyvaksy.mjs X --kylla
 - **Klippien nimet GLB:ssä:** API v2:n mukaan klippi nimetään kirjaston avaimella (esim. `Charged_Axe_Chop`), ja rigauksen peruskävelyt ovat `Walking` ja `Running`. `siivoa.py` tunnistaa myös pidemmät nimet, kuten `Armature|Idle|baselayer`. **[tarkistetaan]**
 - **meshopt ja r128:** pakkaus pysyy pois päältä, kunnes toinen agentti on testannut sen.
 - **siivoa.py on testattu Blender 5.2.6 LTS:llä testiukolla** (myös siirretyllä ja skaalatulla Armature-juurella). Oikea Meshy-malli ajetaan ensimmäistä kertaa viikingin kanssa.
-- **Nelijalkaiset (susi):** web-sovelluksen ohjeen mukaan nelijalkaisille tulee vain kävely, API:ssa on suden klipit. Tarkistetaan suden kohdalla, ja tarvittaessa käytetään API:a.
+- **Nelijalkaiset (susi):** API:ssa on suden klipit (resepti alla). Web-sovelluksen ohje sanoo yhä, että nelijalkaiselle tulee rigauksen mukana vain kävely.
+- **Nelijalkarigin luunimet** eivät ole Meshyn dokumentaatiossa. `luukartat.json`:n `nelijalkainen`-kartta on paras arvaus (Mixamo-tyyli + vaihtoehdot), `tarkistettu: false`. Tarkistetaan ensimmäisestä sudesta. **[epävarma]**
 
 ---
 

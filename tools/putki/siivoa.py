@@ -12,7 +12,9 @@ Mitä skripti tekee:
      Tyhjät objektit, joiden nimi alkaa "socket_", säilyvät (aseiden kiinnityspisteet).
   3. Tarkistaa katsesuunnan. Pelissä hahmo katsoo +Z-suuntaan (glTF), eli
      Blenderissä -Y-suuntaan. --kaanna auto kääntää, jos varpaat osoittavat muualle.
-  4. Skaalaa mallin pituuteen --korkeus (lepoasennossa mitattuna).
+     Nelijalkaisilta (ei varpaita) suunta arvioidaan hännästä päähän (luiden nimet tail ja head).
+  3b. --leikkaa-pohja: poistaa mallin alle tulleen jalustan (laatta, kiekko) tasoleikkauksella.
+  4. Skaalaa mallin pituuteen --korkeus tai vaakapituuteen --pituus (lepoasennossa mitattuna).
   5. Siirtää origon jalkoihin: alin kohta y=0, keskellä x=0, z=0.
      Kääntö, skaala ja siirto leivotaan luihin, verkkoihin ja animaatioiden
      sijainteihin, joten GLB:n Armature-juuren muunnos on identiteetti.
@@ -26,7 +28,14 @@ Liput:
   --sisaan polku          Lähtötiedosto (.glb, .gltf tai .fbx). Pakollinen.
   --ulos polku            Tulos-GLB. Pakollinen.
   --id nimi               Mallin id (klipit.json-hakuun ja raporttiin).
-  --korkeus M             Pituus metreinä. 0 = älä skaalaa. Oletus 1.8.
+  --korkeus M             Kokonaiskorkeus metreinä (alin kohta → ylin kohta, esim. sudella korvien
+                          kärjet, ei säkä). 0 = älä skaalaa. Oletus 1.8 (jos --pituus puuttuu).
+  --pituus M              Skaalaa niin, että vaakasuuntainen pisin mitta (bounding boxin pisin
+                          vaakamitta: sudella kuonosta hännänpäähän) on M metriä. Ei yhdessä --korkeus-lipun kanssa.
+  --leikkaa-pohja M|auto  Poistaa kaiken alimman kohdan + M metrin alapuolelta (bisect + poisto) ja
+                          täyttää leikkauksen reiän. M on lopullisen mittakaavan metrejä. "auto" etsii
+                          alimmasta ~8 %:sta vaakasuoran levyn, joka on selvästi leveämpi kuin sen yläpuolella
+                          oleva runko, ja leikkaa levyn yläpinnan kohdalta. Jos levyä ei ole, ei leikata.
   --kolmiot N             Kolmiobudjetti. 0 = älä karsi. Oletus 0.
   --kaanna ASTEET|auto    Kääntö pystyakselin ympäri (0, 90, 180, 270 tai auto). Oletus 0.
   --lisaklipit a.glb,b.glb  Tuo näiden tiedostojen animaatiot samaan luurankoon.
@@ -68,9 +77,9 @@ def varoitus(teksti):
 def lue_liput():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     liput = {
-        "sisaan": None, "ulos": None, "id": None, "korkeus": "1.8", "kolmiot": "0",
+        "sisaan": None, "ulos": None, "id": None, "korkeus": None, "pituus": "0", "kolmiot": "0",
         "kaanna": "0", "lisaklipit": "", "klipit": os.path.join(SKRIPTIN_KANSIO, "klipit.json"),
-        "paikallaan": False, "tallenna-blend": None,
+        "paikallaan": False, "tallenna-blend": None, "leikkaa-pohja": None,
     }
     i = 0
     while i < len(argv):
@@ -93,6 +102,20 @@ def lue_liput():
         raise SystemExit(0)
     if not liput["sisaan"] or not liput["ulos"]:
         raise SystemExit("Anna --sisaan ja --ulos. Ohje: blender -b -P tools/putki/siivoa.py -- --help")
+    pituus = float(liput["pituus"])
+    if pituus < 0:
+        raise SystemExit("--pituus ei voi olla negatiivinen.")
+    if pituus > 0 and liput["korkeus"] is not None and float(liput["korkeus"]) > 0:
+        raise SystemExit("Anna joko --korkeus tai --pituus, ei molempia.")
+    if liput["korkeus"] is None:
+        liput["korkeus"] = "0" if pituus > 0 else "1.8"
+    lp = liput["leikkaa-pohja"]
+    if lp is not None and str(lp).lower() != "auto":
+        try:
+            if float(lp) < 0:
+                raise ValueError
+        except ValueError:
+            raise SystemExit("--leikkaa-pohja pitää olla metrimäärä (>= 0) tai auto.")
     return liput
 
 
@@ -264,38 +287,84 @@ def tuo_lisaklipit(polut, paa_armature):
         varoitus("Lisäklipit tuotiin, mutta päämallissa ei ole luurankoa.")
 
 
+def _kulma_miinus_y(x, y):
+    """Kulma vektorista (0,-1) vektoriin (x,y), vastapäivään Z:n ympäri, välillä -180..180."""
+    kulma = math.degrees(math.atan2(y, x)) + 90.0
+    return (kulma + 180.0) % 360.0 - 180.0
+
+
+def _luu_nimella(luut, sana, kiellot=("end", "top", "tip", "front", "nub")):
+    """Palauttaa luut, joiden nimessä on sana, ilman kärki- ja apuluita (HeadTop_End, headfront…)."""
+    tulos = []
+    for b in luut:
+        n = normalisoi(b.name)
+        if sana in n and not any(k in n for k in kiellot):
+            tulos.append(b)
+    return tulos
+
+
 def katsesuunta(armature):
-    """Arvioi hahmon katsesuunnan varpaista: palauttaa kulman (astetta) -Y-akselista tai None."""
+    """Arvioi hahmon katsesuunnan. Palauttaa (kulma -Y-akselista asteina, peruste) tai (None, syy).
+
+    1. Häntä ja pää (nelijalkaiset): vektori hännän tyvestä päähän.
+    2. Varpaat (ihmishahmot): varvasluu - jalkaterä.
+    3. Pää ja juuriluu (lantio): vain, jos ero on selvästi vaakasuora (nelijalkainen ilman häntää).
+    """
     if armature is None:
-        return None
+        return None, "ei luurankoa"
     luut = armature.data.bones
+    R = armature.matrix_world.to_3x3()
+
+    def vaakasuora(v, raja=0.3):
+        v = R @ v
+        if v.length < 1e-6 or Vector((v.x, v.y)).length < raja * v.length:
+            return None
+        return v
+
+    paat = _luu_nimella(luut, "head")
+    hannat = _luu_nimella(luut, "tail")
+    paa = None
+    if paat:
+        # Ensisijaisesti luu, jonka nimi päättyy "head" (Head, mixamorig:Head), muuten syvin head-luu.
+        paa = sorted(paat, key=lambda b: (not normalisoi(b.name).endswith("head"), -len(b.parent_recursive)))[0]
+    if paa is not None and hannat:
+        tyvi = min(hannat, key=lambda b: len(b.parent_recursive))
+        v = vaakasuora(paa.head_local - tyvi.head_local)
+        if v is not None:
+            return _kulma_miinus_y(v.x, v.y), "häntä → pää (%s → %s)" % (tyvi.name, paa.name)
+
     erot = []
     for b in luut:
         n = b.name.lower()
         if "toe" in n and "end" not in n and b.parent is not None:
             jalka = b.parent
-            ero = armature.matrix_world.to_3x3() @ (b.head_local - jalka.head_local)
+            ero = R @ (b.head_local - jalka.head_local)
             erot.append(Vector((ero.x, ero.y)))
-    if not erot:
-        return None
-    s = Vector((0.0, 0.0))
-    for e in erot:
-        s += e
-    if s.length < 1e-6:
-        return None
-    # Kulma vektorista (0,-1) vektoriin s, vastapäivään Z:n ympäri, välillä -180..180.
-    kulma = math.degrees(math.atan2(s.y, s.x)) + 90.0
-    return (kulma + 180.0) % 360.0 - 180.0
+    if erot:
+        s = Vector((0.0, 0.0))
+        for e in erot:
+            s += e
+        if s.length > 1e-6:
+            return _kulma_miinus_y(s.x, s.y), "varpaat"
+
+    if paa is not None:
+        juuri = paa
+        while juuri.parent is not None:
+            juuri = juuri.parent
+        v = vaakasuora(paa.head_local - juuri.head_local, 0.6)
+        if v is not None:
+            return _kulma_miinus_y(v.x, v.y), "juuri → pää (%s → %s)" % (juuri.name, paa.name)
+    return None, "ei varvas-, häntä- eikä vaakasuoraa pääluuta"
 
 
 def kaanna(liput, armature):
     arvo = str(liput["kaanna"]).lower()
-    kulma = katsesuunta(armature)
+    kulma, peruste = katsesuunta(armature)
     if kulma is not None:
-        viesti("Varpaiden mukaan hahmo katsoo %.0f° sivuun pelin suunnasta (+Z glTF / -Y Blender)." % kulma)
+        viesti("Luiden mukaan (%s) hahmo katsoo %.0f° sivuun pelin suunnasta (+Z glTF / -Y Blender)." % (peruste, kulma))
     if arvo == "auto":
         if kulma is None:
-            varoitus("--kaanna auto: varvasluita ei löytynyt, joten suuntaa ei voi arvioida. Ei käännetty.")
+            varoitus("--kaanna auto: suuntaa ei voi arvioida (%s). Ei käännetty." % peruste)
             return 0
         aste = -round(kulma / 90.0) * 90 % 360
     else:
@@ -308,11 +377,186 @@ def kaanna(liput, armature):
     return aste
 
 
-def skaalaa_ja_keskita(korkeus):
+# ---------------------------------------------------------------- jalustan poisto
+
+AUTO_VYOHYKE = 0.08   # jalustaa etsitään mallin alimmasta 8 %:sta
+AUTO_SUHDE = 1.5      # levyn pitää olla vähintään näin monta kertaa leveämpi kuin sen yläpuolella
+
+
+def _reunat_maailmassa():
+    """Kaikkien vietävien verkkojen särmät lepoasennossa maailmakoordinaateissa: (A, B) numpy-taulukot (n×3)."""
+    import numpy as np
+    vanhat = {}
+    for a in armaturet():
+        vanhat[a.name] = a.data.pose_position
+        a.data.pose_position = "REST"
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    alut, loput = [], []
+    for obj in verkot():
+        ev = obj.evaluated_get(dg)
+        me = ev.to_mesh()
+        co = np.empty(len(me.vertices) * 3, dtype=np.float64)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        M = np.array(ev.matrix_world, dtype=np.float64)
+        co = co @ M[:3, :3].T + M[:3, 3]
+        e = np.empty(len(me.edges) * 2, dtype=np.int64)
+        me.edges.foreach_get("vertices", e)
+        e = e.reshape(-1, 2)
+        alut.append(co[e[:, 0]])
+        loput.append(co[e[:, 1]])
+        ev.to_mesh_clear()
+    for a in armaturet():
+        a.data.pose_position = vanhat.get(a.name, "POSE")
+    bpy.context.view_layer.update()
+    if not alut:
+        return np.zeros((0, 3)), np.zeros((0, 3))
+    return np.concatenate(alut), np.concatenate(loput)
+
+
+def _leikkausleveys(A, B, z):
+    """Vaakaleikkauksen leveys korkeudella z: leikkauspisteiden x- tai y-suuntainen ulottuma (suurempi)."""
+    import numpy as np
+    za, zb = A[:, 2] - z, B[:, 2] - z
+    m = (za * zb) < 0
+    if not m.any():
+        return 0.0
+    t = (za[m] / (za[m] - zb[m]))[:, None]
+    P = A[m] + t * (B[m] - A[m])
+    return float(max(np.ptp(P[:, 0]), np.ptp(P[:, 1])))
+
+
+def etsi_jalusta():
+    """Etsii vaakasuoran levyn mallin alimmasta ~8 %:sta. Palauttaa sanakirjan (loytyi, z, syy, …)."""
+    import numpy as np
+    A, B = _reunat_maailmassa()
+    if not len(A):
+        return {"loytyi": False, "syy": "mallissa ei ole särmiä"}
+    zmin = float(min(A[:, 2].min(), B[:, 2].min()))
+    zmax = float(max(A[:, 2].max(), B[:, 2].max()))
+    H = zmax - zmin
+    if H <= 1e-9:
+        return {"loytyi": False, "syy": "mallin korkeus on nolla"}
+    # Vain alaosan särmät (nopeus).
+    m = np.minimum(A[:, 2], B[:, 2]) <= zmin + 0.2 * H
+    A, B = A[m], B[m]
+    # Näytteet: tiheästi pohjan lähellä (ohuetkin levyt) ja 0,2 %:n välein 12 %:iin asti.
+    korkeudet = [zmin + H * f for f in (0.0002, 0.0005, 0.001)]
+    korkeudet += [zmin + H * (i + 0.5) * 0.002 for i in range(60)]
+    w = [_leikkausleveys(A, B, z) for z in korkeudet]
+    vyohyke = [i for i, z in enumerate(korkeudet) if z <= zmin + AUTO_VYOHYKE * H and i + 1 < len(korkeudet)]
+    W = max([w[i] for i in vyohyke] or [0.0])
+    for i in reversed(vyohyke):
+        ylla = max(w[i + 1:i + 4])
+        if w[i] > 0 and w[i] >= 0.5 * W and w[i] >= AUTO_SUHDE * ylla:
+            # Tarkka levyn yläpinta puolitushaulla näytteiden i ja i+1 väliltä.
+            raja = (w[i] + ylla) / 2.0
+            ala, yla = korkeudet[i], korkeudet[i + 1]
+            for _ in range(40):
+                keski = (ala + yla) / 2.0
+                if _leikkausleveys(A, B, keski) > raja:
+                    ala = keski
+                else:
+                    yla = keski
+            return {
+                "loytyi": True, "z": yla + 0.0005 * H, "zmin": zmin, "korkeus": H,
+                "levyn_leveys": round(w[i], 4), "ylla_leveys": round(ylla, 4),
+                "levyn_paksuus_osuus": round((yla - zmin) / H, 4),
+                "syy": "levy %.3f leveä, yläpuolella %.3f (suhde %.1f), yläpinta %.1f %% korkeudesta"
+                       % (w[i], ylla, w[i] / max(ylla, 1e-9), 100.0 * (yla - zmin) / H),
+            }
+    alin = w[0] if w else 0.0
+    return {"loytyi": False, "zmin": zmin, "korkeus": H,
+            "syy": "alimmasta %d %%:sta ei löytynyt levyä, joka olisi %.1f× leveämpi kuin yläpuolinen osa "
+                   "(alimman leikkauksen leveys %.3f)" % (round(AUTO_VYOHYKE * 100), AUTO_SUHDE, alin)}
+
+
+def leikkaa_verkot(z):
+    """Poistaa kaiken maailman korkeuden z alapuolelta (bisect + poisto) ja täyttää leikkauksen reiät."""
+    import bmesh
+    poistettu = 0
+    for obj in verkot():
+        if obj.data.shape_keys:
+            varoitus("%s: verkossa on muotoavaimia (shape keys), joten sitä ei leikata." % obj.name)
+            continue
+        mw = obj.matrix_world
+        co = mw.inverted() @ Vector((0.0, 0.0, z))
+        no = (mw.to_3x3().transposed() @ Vector((0.0, 0.0, 1.0))).normalized()
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        ennen = len(bm.verts)
+        tulos = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-7,
+                                       plane_co=co, plane_no=no, clear_inner=True)
+        reunat = [e for e in tulos["geom_cut"] if isinstance(e, bmesh.types.BMEdge) and e.is_valid and e.is_boundary]
+        if reunat:
+            try:
+                bmesh.ops.holes_fill(bm, edges=reunat, sides=0)
+            except Exception as e:  # epäsiisti AI-verkko: jätetään reikä auki
+                varoitus("%s: leikkauksen reikää ei voitu täyttää (%s)." % (obj.name, e))
+        poistettu += max(0, ennen - len(bm.verts))
+        bm.to_mesh(obj.data)
+        bm.free()
+        obj.data.update()
+    bpy.context.view_layer.update()
+    return poistettu
+
+
+def leikkaa_pohja(liput, korkeus, pituus):
+    """--leikkaa-pohja M|auto. Palauttaa raportin (dict) tai None."""
+    arvo = liput["leikkaa-pohja"]
+    if arvo is None:
+        return None
+    if str(arvo).lower() == "auto":
+        j = etsi_jalusta()
+        if not j["loytyi"]:
+            viesti("Jalusta (auto): ei leikata. " + j["syy"] + ".")
+            return {"tila": "auto", "leikattu": False, "syy": j["syy"]}
+        z, H, zmin = j["z"], j["korkeus"], j["zmin"]
+        viesti("Jalusta (auto): löytyi, " + j["syy"] + ". Leikataan levyn yläpinnan kohdalta.")
+        raportti = {"tila": "auto", "leikattu": True, "syy": j["syy"], "levyn_leveys": j["levyn_leveys"],
+                    "ylla_leveys": j["ylla_leveys"]}
+    else:
+        M = float(arvo)
+        if M <= 0:
+            return {"tila": "m", "leikattu": False, "syy": "M = 0"}
+        pien, suur = mittaa_lepoasennossa()
+        H, zmin = suur.z - pien.z, pien.z
+        # M on lopullisen mittakaavan metrejä. Skaala lasketaan vasta leikkauksen jälkeen:
+        #   korkeus K: s = K / (H - c) ja c * s = M  =>  c = M * H / (K + M)  (tarkka)
+        #   pituus L:  s ≈ L / vaakapituus ennen leikkausta (likimääräinen, jos jalusta on runkoa leveämpi)
+        if korkeus > 0:
+            c = M * H / (korkeus + M)
+        elif pituus > 0:
+            c = M * max(suur.x - pien.x, suur.y - pien.y) / pituus
+        else:
+            c = M
+        if c >= 0.5 * H:
+            raise SystemExit("--leikkaa-pohja %.3f poistaisi yli puolet mallista." % M)
+        z = zmin + c
+        raportti = {"tila": "m", "leikattu": True, "syy": "annettu %.4f m" % M}
+    poistettu = leikkaa_verkot(z)
+    raportti["leikkaus_osuus"] = round((z - zmin) / H, 4)
+    raportti["poistettuja_karkia"] = poistettu
+    viesti("Leikattu %.1f %% mallin korkeudesta (z < %.4f), poistettu %d kärkeä." % (100.0 * (z - zmin) / H, z, poistettu))
+    return raportti
+
+
+def vaakapituus(pien, suur):
+    return max(suur.x - pien.x, suur.y - pien.y)
+
+
+def skaalaa_ja_keskita(korkeus, pituus=0.0):
+    """Skaalaa korkeuteen (tai --pituus: pisimpään vaakamittaan) ja siirtää origon pohjan keskelle."""
     pien, suur = mittaa_lepoasennossa()
     alku = suur.z - pien.z
+    alku_p = vaakapituus(pien, suur)
     s = 1.0
-    if korkeus > 0:
+    if pituus > 0:
+        if alku_p < 1e-6:
+            raise SystemExit("Mallin vaakapituus on nolla, ei voi skaalata.")
+        s = pituus / alku_p
+    elif korkeus > 0:
         if alku < 1e-6:
             raise SystemExit("Mallin korkeus on nolla, ei voi skaalata.")
         s = korkeus / alku
@@ -320,7 +564,8 @@ def skaalaa_ja_keskita(korkeus):
     siirto = Vector((-cx * s, -cy * s, -pien.z * s))
     muunna_juuret(Matrix.Translation(siirto) @ Matrix.Scale(s, 4))
     pien2, suur2 = mittaa_lepoasennossa()
-    viesti("Korkeus %.3f m → %.3f m (kerroin %.4f). Alin kohta z=%.4f." % (alku, suur2.z - pien2.z, s, pien2.z))
+    viesti("Korkeus %.3f m → %.3f m, vaakapituus %.3f m → %.3f m (kerroin %.4f). Alin kohta z=%.4f."
+           % (alku, suur2.z - pien2.z, alku_p, vaakapituus(pien2, suur2), s, pien2.z))
     return alku, suur2.z - pien2.z, s
 
 
@@ -409,11 +654,15 @@ def leivo_luurankoihin():
     return leivottu
 
 
-def tarkista_mitat(korkeus):
-    """Mittaa uudelleen ja pysähtyy, jos tulos ei ole --korkeus (±1 %) ja alin kohta 0 (±1 cm)."""
+def tarkista_mitat(korkeus, pituus=0.0):
+    """Mittaa uudelleen ja pysähtyy, jos tulos ei ole --korkeus/--pituus (±1 %) ja alin kohta 0 (±1 cm)."""
     pien, suur = mittaa_lepoasennossa()
     k = suur.z - pien.z
-    if korkeus > 0 and abs(k - korkeus) > 0.01 * korkeus:
+    if pituus > 0:
+        p = vaakapituus(pien, suur)
+        if abs(p - pituus) > 0.01 * pituus:
+            raise SystemExit("Vaakapituus on %.4f m, piti olla %.4f m. Siivous meni pieleen." % (p, pituus))
+    elif korkeus > 0 and abs(k - korkeus) > 0.01 * korkeus:
         raise SystemExit("Korkeus on %.4f m, piti olla %.4f m. Siivous meni pieleen." % (k, korkeus))
     if abs(pien.z) > 0.01:
         raise SystemExit("Alin kohta on z=%.4f, piti olla 0. Siivous meni pieleen." % pien.z)
@@ -622,6 +871,7 @@ def main():
     if not str(liput["ulos"]).lower().endswith(".glb"):
         raise SystemExit("--ulos pitää olla .glb-tiedosto.")
     korkeus = float(liput["korkeus"])
+    pituus = float(liput["pituus"])
     tavoite = int(float(liput["kolmiot"]))
 
     viesti("Blender %s, malli %s" % (bpy.app.version_string, liput["id"] or "-"))
@@ -639,16 +889,20 @@ def main():
         a.use_fake_user = True
 
     kaannetty = kaanna(liput, arm)
-    alku_k, loppu_k, kerroin = skaalaa_ja_keskita(korkeus)
+    leikkaus = leikkaa_pohja(liput, korkeus, pituus)
+    if leikkaus and leikkaus.get("leikattu"):
+        poista_turhat()  # kokonaan leikatut verkot (esim. erillinen jalustaobjekti)
+    alku_k, loppu_k, kerroin = skaalaa_ja_keskita(korkeus, pituus)
     staattinen = sovella_muunnokset_jos_staattinen()
     leivotut = leivo_luurankoihin()
     if leivotut and poista_turhat():
         viesti("Tyhjät vanhemmat poistettu leipomisen jälkeen.")
-    tarkista_mitat(korkeus)
+    tarkista_mitat(korkeus, pituus)
     alku_t, loppu_t = karsi_kolmiot(tavoite)
-    pien, suur = tarkista_mitat(korkeus)
+    pien, suur = tarkista_mitat(korkeus, pituus)
     loppu_k = suur.z - pien.z
-    viesti("Lopullinen mitta lepoasennossa: korkeus %.4f m, alin kohta z=%.4f." % (loppu_k, pien.z))
+    viesti("Lopullinen mitta lepoasennossa: korkeus %.4f m, vaakapituus %.4f m, alin kohta z=%.4f."
+           % (loppu_k, vaakapituus(pien, suur), pien.z))
 
     nimetyt = nimea_klipit(lue_klipit(liput["klipit"], liput["id"]))
     for vanha, uusi in nimetyt:
@@ -672,6 +926,10 @@ def main():
         "korkeus_ennen": round(alku_k, 4),
         "korkeus_jalkeen": round(loppu_k, 4),
         "skaala": round(kerroin, 6),
+        "pituus_jalkeen": round(vaakapituus(pien, suur), 4),
+        "leveys_x": round(suur.x - pien.x, 4),
+        "syvyys_y": round(suur.y - pien.y, 4),
+        "leikkaus": leikkaus,
         "alin_jalkeen": round(pien.z, 4),
         "muunnokset_leivottu": staattinen or leivotut > 0,
         "kolmiot_ennen": alku_t,

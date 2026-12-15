@@ -5,6 +5,14 @@
 // Käyttö (tools-kansiossa):
 //   node putki/testi/tee-testi.mjs [--ulos polku.glb] [--etuliite mixamorig:] [--tekstuuri 2048]
 //                                  [--juuren-skaala 0.02] [--juuren-siirto 0,1,0]
+//                                  [--malli ukko|susi|puu|puu-jalusta]
+//
+// --malli susi: nelijalkainen testiluuranko (ei varpaita), katsoo +X-suuntaan (sivulle, kuten Meshyn
+//   web-sovelluksen nelijalkainen), vasen kylki -Z. Korkeus 1,3 m (korvat), pituus 1,85 m (kuono–hännänpää).
+//   Luunimet luukartat.json:n nelijalkainen-kartan mukaan. Klippi wolf_idle.
+// --malli puu: staattinen puu ilman luita: runko (8-kulmio, r 0,1) + latvus (kartio, r 0,7) 0–3,0 m.
+// --malli puu-jalusta: sama puu + leveä ohut kiekko pohjassa (24-kulmio, r 0,8, paksuus 0,1 m),
+//   kuten AI-mallin alle tuleva jalusta. Runko alkaa kiekon sisältä (y 0,05).
 //
 // --juuren-skaala / --juuren-siirto: Armature-juurisolmuun skaala ja siirto, kuten Meshyn ja
 // FBX-muunnosten malleissa. Silloin luut, verkko ja IBM:t ovat senttimetreinä (×100) juuren
@@ -20,6 +28,49 @@ import { lueLiput } from '../yhteiset.mjs';
 const tama = path.dirname(fileURLToPath(import.meta.url));
 const liput = lueLiput(process.argv.slice(2));
 const ulos = path.resolve(liput.ulos || path.join(tama, 'testi-ukko.glb'));
+const MALLI = String(liput.malli || 'ukko');
+if (!['ukko', 'susi', 'puu', 'puu-jalusta'].includes(MALLI)) throw new Error('--malli pitää olla ukko, susi, puu tai puu-jalusta.');
+
+if (MALLI === 'puu' || MALLI === 'puu-jalusta') {
+  await teePuu(MALLI === 'puu-jalusta');
+  process.exit(0);
+}
+
+/** Staattinen testipuu (ei luita, ei tekstuuria): katkaistuja kartioita kansineen. */
+async function teePuu(jalusta) {
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const pos = [], ind = [];
+  // Katkaistu kartio akselilla y: säteet r0 (alas) ja r1 (ylös), n sivua. Kolmiot ulospäin vastapäivään.
+  const kartio = (r0, r1, y0, y1, n) => {
+    const alku = pos.length / 3;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      pos.push(r0 * Math.cos(a), y0, r0 * Math.sin(a), r1 * Math.cos(a), y1, r1 * Math.sin(a));
+    }
+    const ala = pos.length / 3; pos.push(0, y0, 0);
+    const yla = pos.length / 3; pos.push(0, y1, 0);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const a0 = alku + 2 * i, a1 = a0 + 1, b0 = alku + 2 * j, b1 = b0 + 1;
+      ind.push(a0, a1, b1, a0, b1, b0); // kylki
+      ind.push(ala, a0, b0); // pohja
+      ind.push(yla, b1, a1); // kansi
+    }
+  };
+  if (jalusta) kartio(0.8, 0.8, 0, 0.1, 24);
+  kartio(0.1, 0.1, jalusta ? 0.05 : 0, 1.2, 8);
+  kartio(0.7, 0, 0.8, 3.0, 10);
+  const acc = (tyyppi, arr) => doc.createAccessor().setType(tyyppi).setArray(arr).setBuffer(buffer);
+  const prim = doc.createPrimitive()
+    .setAttribute('POSITION', acc('VEC3', new Float32Array(pos)))
+    .setIndices(acc('SCALAR', new Uint16Array(ind)))
+    .setMaterial(doc.createMaterial('Puu').setBaseColorFactor([0.3, 0.4, 0.25, 1]));
+  const solmu = doc.createNode('Puu').setMesh(doc.createMesh('Puu').addPrimitive(prim));
+  doc.createScene('Scene').addChild(solmu);
+  await new NodeIO().write(ulos, doc);
+  console.log(`Testipuu kirjoitettu: ${ulos} (${ind.length / 3} kolmiota${jalusta ? ', jalustakiekko' : ''})`);
+}
 const etuliite = liput.etuliite || '';
 const tekstuuriKoko = Number(liput.tekstuuri || 2048);
 const juurenSkaala = Number(liput['juuren-skaala'] || 1);
@@ -32,7 +83,7 @@ const muunnettu = juurenSkaala !== 1 || juurenSiirto.some((x) => x !== 0);
 const U = muunnettu ? 100 : 1;
 
 // Luut: [nimi, vanhempi, maailmasijainti x,y,z]. Lepoasento = T-asento.
-const LUUT = [
+const UKKO_LUUT = [
   ['Hips', null, [0, 0.95, 0]],
   ['Spine', 'Hips', [0, 1.05, 0]],
   ['Spine1', 'Spine', [0, 1.18, 0]],
@@ -42,7 +93,7 @@ const LUUT = [
   ['HeadTop_End', 'Head', [0, 1.8, 0]],
 ];
 for (const [puoli, s] of [['Left', 1], ['Right', -1]]) {
-  LUUT.push(
+  UKKO_LUUT.push(
     [`${puoli}Shoulder`, 'Spine2', [s * 0.06, 1.45, 0]],
     [`${puoli}Arm`, `${puoli}Shoulder`, [s * 0.18, 1.45, 0]],
     [`${puoli}ForeArm`, `${puoli}Arm`, [s * 0.45, 1.45, 0]],
@@ -55,7 +106,7 @@ for (const [puoli, s] of [['Left', 1], ['Right', -1]]) {
 }
 
 // Laatikot: [luu, minX,minY,minZ, maxX,maxY,maxZ] maailmakoordinaateissa.
-const LAATIKOT = [
+const UKKO_LAATIKOT = [
   ['Hips', -0.17, 0.88, -0.11, 0.17, 1.05, 0.11],
   ['Spine', -0.18, 1.05, -0.11, 0.18, 1.18, 0.11],
   ['Spine1', -0.19, 1.18, -0.12, 0.19, 1.32, 0.12],
@@ -66,7 +117,7 @@ const LAATIKOT = [
 ];
 for (const [puoli, s] of [['Left', 1], ['Right', -1]]) {
   const x = (a, b) => (s > 0 ? [a, b] : [-b, -a]);
-  LAATIKOT.push(
+  UKKO_LAATIKOT.push(
     [`${puoli}Arm`, ...[x(0.18, 0.45)[0], 1.4, -0.05], ...[x(0.18, 0.45)[1], 1.5, 0.05]],
     [`${puoli}ForeArm`, ...[x(0.45, 0.7)[0], 1.41, -0.045], ...[x(0.45, 0.7)[1], 1.49, 0.045]],
     [`${puoli}Hand`, ...[x(0.7, 0.8)[0], 1.4, -0.04], ...[x(0.7, 0.8)[1], 1.5, 0.04]],
@@ -76,6 +127,44 @@ for (const [puoli, s] of [['Left', 1], ['Right', -1]]) {
     [`${puoli}ToeBase`, s * 0.1 - 0.06, 0, 0.1, s * 0.1 + 0.06, 0.05, 0.18],
   );
 }
+
+// Susi: katsoo +X, vasen kylki -Z (vasen = ylös × eteen = Y × X = -Z). Ei varvasluita.
+const SUSI_LUUT = [
+  ['Hips', null, [-0.35, 0.75, 0]],
+  ['Spine', 'Hips', [-0.1, 0.78, 0]],
+  ['Spine1', 'Spine', [0.2, 0.8, 0]],
+  ['Neck', 'Spine1', [0.4, 0.85, 0]],
+  ['Head', 'Neck', [0.6, 1.0, 0]],
+  ['Jaw', 'Head', [0.68, 0.95, 0]],
+  ['Tail', 'Hips', [-0.5, 0.8, 0]],
+  ['Tail1', 'Tail', [-0.75, 0.7, 0]],
+];
+const SUSI_LAATIKOT = [
+  ['Spine', -0.5, 0.55, -0.2, 0.45, 0.95, 0.2], // vartalo
+  ['Neck', 0.35, 0.8, -0.1, 0.55, 1.0, 0.1],
+  ['Head', 0.5, 0.92, -0.12, 0.7, 1.15, 0.12],
+  ['Jaw', 0.62, 0.88, -0.06, 0.85, 0.98, 0.06], // kuono: näyttää, että susi katsoo +X
+  ['Head', 0.55, 1.15, -0.1, 0.62, 1.3, -0.04], // korvat
+  ['Head', 0.55, 1.15, 0.04, 0.62, 1.3, 0.1],
+  ['Tail', -0.75, 0.68, -0.04, -0.5, 0.82, 0.04],
+  ['Tail1', -1.0, 0.6, -0.035, -0.75, 0.72, 0.035],
+];
+for (const [puoli, z] of [['Left', -0.15], ['Right', 0.15]]) {
+  for (const [yla, ala, kapa, x, vanhempi] of [['Arm', 'ForeArm', 'Hand', 0.35, 'Spine1'], ['UpLeg', 'Leg', 'Foot', -0.35, 'Hips']]) {
+    SUSI_LUUT.push(
+      [puoli + yla, vanhempi, [x, 0.7, z]],
+      [puoli + ala, puoli + yla, [x, 0.38, z]],
+      [puoli + kapa, puoli + ala, [x, 0.05, z]],
+    );
+    SUSI_LAATIKOT.push(
+      [puoli + yla, x - 0.06, 0.38, z - 0.06, x + 0.06, 0.7, z + 0.06],
+      [puoli + ala, x - 0.05, 0.05, z - 0.05, x + 0.05, 0.38, z + 0.05],
+      [puoli + kapa, x - 0.06, 0, z - 0.06, x + 0.08, 0.05, z + 0.06],
+    );
+  }
+}
+const LUUT = MALLI === 'susi' ? SUSI_LUUT : UKKO_LUUT;
+const LAATIKOT = MALLI === 'susi' ? SUSI_LAATIKOT : UKKO_LAATIKOT;
 
 const doc = new Document();
 const buffer = doc.createBuffer();
@@ -193,6 +282,12 @@ function animaatio(nimi, kesto, raidat) {
     anim.addSampler(sampler).addChannel(kanava);
   }
   return anim;
+}
+if (MALLI === 'susi') {
+  animaatio('wolf_idle', 2, [['Tail', [0, 1, 0], 0.3, 0], ['Head', [0, 0, 1], 0.1, 1]]);
+  await new NodeIO().write(ulos, doc);
+  console.log(`Testisusi kirjoitettu: ${ulos} (${ind.length / 3} kolmiota, ${nivelet.length} luuta)`);
+  process.exit(0);
 }
 animaatio('Idle', 2, [['Spine1', [1, 0, 0], 0.05, 0], ['Head', [0, 1, 0], 0.1, 1]]);
 const kavely = animaatio('Walking', 1, [

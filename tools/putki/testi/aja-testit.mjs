@@ -129,6 +129,28 @@ odota('meshy ilman avainta: kuivaharjoitus ja 10 klippiä', r.koodi === 0 && /ku
 r = aja('meshy.mjs', ['--id', 'viikinki', '--kuva', 'konsepti.png', '--kuivaharjoitus'], { MESHY_API_KEY: 'msy_TESTI_EI_OIKEA_AVAIN' });
 odota('meshy --kuivaharjoitus avaimen kanssa: avain ei näy tulosteessa', r.koodi === 0 && !r.ulos.includes('msy_TESTI'), r.ulos);
 
+// 9b. Monikuva ja laatuasetukset (kuivaharjoitus).
+r = aja('meshy.mjs', ['--id', 'susi', '--kuvat', 'a.png,b.png,c.png', '--malli3d', 'meshy-7.5', '--geometria', '2k',
+  '--tekstuurimalli', 'meshy-7', '--pbr', '--remesh', '--kolmiot', '8000', '--kuivaharjoitus'], { MESHY_API_KEY: '' });
+odota('meshy --kuvat: multi-image-to-3d, image_urls, 2k, PBR, remesh triangle 8000, quadruped, 70 krediittiä',
+  r.koodi === 0 && /POST \S+\/multi-image-to-3d/.test(r.ulos) && /"image_urls"/.test(r.ulos) && /"geometry_resolution": "2k"/.test(r.ulos) &&
+  /"enable_pbr": true/.test(r.ulos) && /"should_remesh": true/.test(r.ulos) && /"topology": "triangle"/.test(r.ulos) &&
+  /"target_polycount": 8000/.test(r.ulos) && /"animation_type": "quadruped"/.test(r.ulos) && !/pose_mode|skeleton_template/.test(r.ulos) &&
+  /noin 70 krediittiä/.test(r.ulos) && /"action_ids": \[\s*1251/.test(r.ulos), r.ulos);
+r = aja('meshy.mjs', ['--id', 'kuusi-a', '--kuva', 'a.png', '--kuivaharjoitus'], { MESHY_API_KEY: '' });
+odota('meshy puu: image-to-3d, ei rigausta, ei pose_modea, 15 krediittiä',
+  r.koodi === 0 && /POST \S+\/image-to-3d/.test(r.ulos) && !/rigging|animations|pose_mode/.test(r.ulos) && /noin 15 krediittiä/.test(r.ulos), r.ulos);
+for (const [nimi, args, viesti] of [
+  ['monikuva + Smart Topology', ['--kuvat', 'a.png,b.png', '--malli3d', 'meshy-t2.5'], /Monikuva/],
+  ['PBR + meshy-n1', ['--kuvat', 'a.png', '--pbr', '--remesh'], /--pbr/],
+  ['quad + rigaus', ['--kuvat', 'a.png', '--remesh', '--topologia', 'quad', '--tekstuurimalli', 'meshy-7'], /Quad/],
+  ['rigattava vakiomalli ilman remeshiä', ['--kuvat', 'a.png'], /--remesh/],
+  ['yli 4 kuvaa', ['--kuvat', 'a,b,c,d,e', '--remesh'], /1–4/],
+]) {
+  r = aja('meshy.mjs', ['--id', 'susi', ...args, '--kuivaharjoitus'], { MESHY_API_KEY: '' });
+  odota(`meshy hylkää: ${nimi}`, r.koodi === 2 && viesti.test(r.ulos), r.ulos);
+}
+
 // 10. siivoa.py oikealla Blenderillä.
 let blender = null;
 try { blender = etsiBlender(); } catch (e) { odota('Blender löytyy BLENDER-muuttujan polusta', false, e.message); }
@@ -179,6 +201,62 @@ if (!blender) {
         lahella(vaihtelu, 0.06, 0.005) && lahella(Math.max(...y), 0.98, 0.01), JSON.stringify(y.slice(0, 6)));
     }
   }
+
+  const siivoa = (sisaan, ulos, ...liput) => {
+    const b = spawnSync(blender, ['-b', '--factory-startup', '--python-exit-code', '1', '-P', path.join(PUTKI, 'siivoa.py'), '--',
+      '--sisaan', sisaan, '--ulos', ulos, ...liput], { encoding: 'utf8' });
+    const bUlos = (b.stdout || '') + (b.stderr || '');
+    const rap = JSON.parse((bUlos.match(/\[siivoa\] RAPORTTI (.*)/) || [null, 'null'])[1]);
+    const t = b.status === 0 && fs.existsSync(ulos) ? json(aja('tarkista.mjs', [ulos, '--json'])) : null;
+    return { koodi: b.status, ulos: bUlos, rap, mitat: t?.mitat, t };
+  };
+
+  // 11. Jalustan poisto puista ja kivistä (--leikkaa-pohja).
+  const puuJ = path.join(tmp, 'puu-jalusta.glb'), puu = path.join(tmp, 'puu.glb');
+  aja('testi/tee-testi.mjs', ['--malli', 'puu-jalusta', '--ulos', puuJ]);
+  aja('testi/tee-testi.mjs', ['--malli', 'puu', '--ulos', puu]);
+  let s = siivoa(puuJ, path.join(tmp, 'o1.glb'), '--id', 'kuusi-a', '--korkeus', '0', '--leikkaa-pohja', 'auto');
+  odota('siivoa.py --leikkaa-pohja auto: jalustakiekko löytyy ja poistuu (korkeus 2,9, leveys 1,4 eikä 1,6, alin y 0)',
+    s.koodi === 0 && s.rap?.leikkaus?.leikattu === true && lahella(s.mitat?.korkeus, 2.9, 0.005) &&
+    lahella(s.mitat.leveys, 1.4, 0.005) && lahella(s.mitat.alinY, 0, 0.001), JSON.stringify(s.rap?.leikkaus) + JSON.stringify(s.mitat) + s.ulos.slice(-1500));
+  s = siivoa(puuJ, path.join(tmp, 'o2.glb'), '--id', 'kuusi-a', '--korkeus', '2.5', '--leikkaa-pohja', 'auto');
+  odota('siivoa.py --leikkaa-pohja auto --korkeus 2.5: skaalaus leikkauksen jälkeen (korkeus 2,5, alin y 0)',
+    s.koodi === 0 && s.rap?.leikkaus?.leikattu && lahella(s.mitat?.korkeus, 2.5, 0.005) && lahella(s.mitat.alinY, 0, 0.001) &&
+    lahella(s.mitat.leveys, 1.4 * 2.5 / 2.8985, 0.01), JSON.stringify(s.mitat) + s.ulos.slice(-1500));
+  s = siivoa(puu, path.join(tmp, 'o3.glb'), '--id', 'kuusi-a', '--korkeus', '0', '--leikkaa-pohja', 'auto');
+  odota('siivoa.py --leikkaa-pohja auto: puu ilman kiekkoa jää ennalleen (korkeus 3,0, leveys 1,4)',
+    s.koodi === 0 && s.rap?.leikkaus?.leikattu === false && /ei leikata/.test(s.ulos) && lahella(s.mitat?.korkeus, 3.0, 0.001) &&
+    lahella(s.mitat.leveys, 1.4, 0.001), JSON.stringify(s.rap?.leikkaus) + JSON.stringify(s.mitat));
+  // M lopullisina metreinä: c = M·H/(K+M) = 0,25·3/3,15 → jäljelle 2,762 → ×2,9/2,762 → leveys 1,47.
+  s = siivoa(puuJ, path.join(tmp, 'o4.glb'), '--id', 'kuusi-a', '--korkeus', '2.9', '--leikkaa-pohja', '0.25');
+  odota('siivoa.py --leikkaa-pohja 0.25 --korkeus 2.9: leikkaa 0,25 m lopullisessa mittakaavassa',
+    s.koodi === 0 && lahella(s.mitat?.korkeus, 2.9, 0.005) && lahella(s.mitat.leveys, 1.4 * 2.9 / (3 - 0.75 / 3.15), 0.01),
+    JSON.stringify(s.mitat) + s.ulos.slice(-1500));
+
+  // 12. Nelijalkainen: --kaanna auto ilman varpaita (häntä → pää) ja --pituus.
+  const susi = path.join(tmp, 'susi.glb'), susiUlos = path.join(tmp, 'susi-siivottu.glb');
+  aja('testi/tee-testi.mjs', ['--malli', 'susi', '--ulos', susi, '--tekstuuri', '64']);
+  j = json(aja('tarkista.mjs', [susi, '--json']));
+  odota('tarkista: testisusi katsoo +X (häntä → pää = 90°)', j?.mitat?.katse === 90, JSON.stringify(j?.mitat));
+  s = siivoa(susi, susiUlos, '--id', 'susi', '--pituus', '1.6', '--kaanna', 'auto');
+  odota('siivoa.py nelijalkainen: --kaanna auto kääntää 270° (katse +Z), --pituus 1.6 (syvyys 1,6, korkeus 1,124)',
+    s.koodi === 0 && s.rap?.kaannetty_astetta === 270 && s.mitat?.katse === 0 && lahella(s.mitat.syvyys, 1.6, 0.016) &&
+    lahella(s.mitat.korkeus, 1.3 * 1.6 / 1.85, 0.01) && s.mitat.leveys < 0.4 && lahella(s.mitat.alinY, 0, 0.01),
+    JSON.stringify(s.mitat) + s.ulos.slice(-2000));
+  if (s.koodi === 0) {
+    const doc = await new NodeIO().read(susiUlos);
+    const paikka = (n) => doc.getRoot().listNodes().find((x) => x.getName() === n)?.getWorldTranslation() || [NaN, NaN, NaN];
+    const [vx, , vz] = paikka('LeftArm'), [ox] = paikka('RightArm'), [, , tz] = paikka('Tail'), [, , pz] = paikka('Head');
+    odota('siivoa.py nelijalkainen: vasen etujalka +X ja edessä, pää +Z, häntä -Z (ei peilausta)',
+      vx > 0 && ox < 0 && vz > 0 && pz > 0 && tz < 0, JSON.stringify({ vx, ox, vz, pz, tz }));
+    const t = aja('tarkista.mjs', [susiUlos, '--id', 'susi', '--manifesti', manifesti, '--json']);
+    const jj = json(t);
+    odota('tarkista: suden 13 pivottia löytyvät nelijalkainen-kartalla, klippi idle nimetty',
+      jj && Object.values(jj.tulos?.luukartta || {}).filter(Boolean).length === 13 &&
+      jj.animaatiot.some((a) => a.nimi === 'idle'), t.ulos.slice(0, 3000));
+  }
+  s = siivoa(susi, path.join(tmp, 'x.glb'), '--korkeus', '1.3', '--pituus', '1.6');
+  odota('siivoa.py: --korkeus ja --pituus yhdessä hylätään', s.koodi !== 0 && /joko --korkeus tai --pituus/.test(s.ulos), s.ulos.slice(-500));
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });

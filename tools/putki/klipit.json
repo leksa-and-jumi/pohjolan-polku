@@ -22,6 +22,22 @@
         "tap": "Vasaran naputus rakentaessa (TAP) jää pose-järjestelmälle.",
         "aim": "Tähtäys, pään kääntö ja kilven tarkka asento lisätään luihin mixerin jälkeen."
       }
+    },
+    "susi": {
+      "luukartta": "nelijalkainen",
+      "huomio": "Kirjaston quadruped-klipit (rig_type quadruped). Meshyn dokumentaation mukaan mikä tahansa quadruped-klippi toimii millä tahansa nelijalkarigillä eläimestä riippumatta, joten leopardin klipit käyvät sudelle. 'meshy_avain' on kirjaston key; tarkista nimet oikeasta GLB:stä ja poista 'tarkistettava'.",
+      "klipit": [
+        { "peli": "idle",        "meshy_id": 1251, "meshy_avain": "wolf_idle",                 "era": 1, "tarkistettava": true, "kuvaus": "Seisoo paikallaan, hengittää." },
+        { "peli": "combat_idle", "meshy_id": 1253, "meshy_avain": "wolf_idle_fight",           "era": 1, "tarkistettava": true, "kuvaus": "Taisteluvalmiina, pää alhaalla (aggro, ei vielä hyökkää)." },
+        { "peli": "walk",        "meshy_id": 1264, "meshy_avain": "wolf_walk_forward",         "era": 1, "tarkistettava": true, "vaihtoehdot": ["Walking"], "kuvaus": "Kävely. Liikkuu eteenpäin: siivoa lipulla --paikallaan." },
+        { "peli": "run",         "meshy_id": 1257, "meshy_avain": "wolf_run_fight_forward",    "era": 1, "tarkistettava": true, "vaihtoehdot": ["Running"], "kuvaus": "Juoksu kohti pelaajaa. Liikkuu eteenpäin: --paikallaan." },
+        { "peli": "alert",       "meshy_id": 1249, "meshy_avain": "wolf_alert",                "era": 1, "tarkistettava": true, "kuvaus": "Huomaa pelaajan, korvat pystyyn." },
+        { "peli": "attack",      "meshy_id": 1196, "meshy_avain": "leopard_pounce02",          "era": 1, "tarkistettava": true, "kuvaus": "Loikkahyökkäys (leopardin klippi)." },
+        { "peli": "attack2",     "meshy_id": 1192, "meshy_avain": "leopard_skill2",            "era": 1, "tarkistettava": true, "kuvaus": "Toinen hyökkäys, vaihtelua (leopardin klippi)." },
+        { "peli": "howl",        "meshy_id": 1200, "meshy_avain": "leopard_roar_skyward_loop", "era": 1, "tarkistettava": true, "kuvaus": "Ulvonta taivaalle (leopardin karjaisu)." },
+        { "peli": "death",       "meshy_id": 1250, "meshy_avain": "wolf_dead",                 "era": 1, "tarkistettava": true, "kuvaus": "Kuolema. Peli käyttää nyt ragdollia (mkRag), tämä on varalla." },
+        { "peli": "jump",        "meshy_id": 1256, "meshy_avain": "wolf_jump_start",           "era": 1, "tarkistettava": true, "kuvaus": "Hypyn alku." }
+      ]
     }
   }
 }
