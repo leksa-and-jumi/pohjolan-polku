@@ -4,6 +4,12 @@
 //
 // Käyttö (tools-kansiossa):
 //   node putki/testi/tee-testi.mjs [--ulos polku.glb] [--etuliite mixamorig:] [--tekstuuri 2048]
+//                                  [--juuren-skaala 0.02] [--juuren-siirto 0,1,0]
+//
+// --juuren-skaala / --juuren-siirto: Armature-juurisolmuun skaala ja siirto, kuten Meshyn ja
+// FBX-muunnosten malleissa. Silloin luut, verkko ja IBM:t ovat senttimetreinä (×100) juuren
+// koordinaatistossa, ja malli piirtyy kohtaan siirto + skaala × 100 × (1,8 m:n ukko).
+// Esim. skaala 0.02 ja siirto 0,1,0 → korkeus 3,6 m ja alin kohta y=1.
 
 import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
@@ -16,6 +22,14 @@ const liput = lueLiput(process.argv.slice(2));
 const ulos = path.resolve(liput.ulos || path.join(tama, 'testi-ukko.glb'));
 const etuliite = liput.etuliite || '';
 const tekstuuriKoko = Number(liput.tekstuuri || 2048);
+const juurenSkaala = Number(liput['juuren-skaala'] || 1);
+const juurenSiirto = String(liput['juuren-siirto'] || '0,0,0').split(',').map(Number);
+if (!(juurenSkaala > 0) || juurenSiirto.length !== 3 || !juurenSiirto.every(Number.isFinite)) {
+  throw new Error('--juuren-skaala pitää olla > 0 ja --juuren-siirto muotoa x,y,z.');
+}
+const muunnettu = juurenSkaala !== 1 || juurenSiirto.some((x) => x !== 0);
+// Yksikkö juuren sisällä: senttimetrit, jos juuressa on muunnos (kuten Meshy/FBX), muuten metrit.
+const U = muunnettu ? 100 : 1;
 
 // Luut: [nimi, vanhempi, maailmasijainti x,y,z]. Lepoasento = T-asento.
 const LUUT = [
@@ -73,19 +87,21 @@ const maailma = new Map();
 for (const [nimi, vanhempi, pos] of LUUT) {
   maailma.set(nimi, pos);
   const vp = vanhempi ? maailma.get(vanhempi) : [0, 0, 0];
-  const n = doc.createNode(etuliite + nimi).setTranslation([pos[0] - vp[0], pos[1] - vp[1], pos[2] - vp[2]]);
+  const n = doc.createNode(etuliite + nimi).setTranslation([U * (pos[0] - vp[0]), U * (pos[1] - vp[1]), U * (pos[2] - vp[2])]);
   solmut.set(nimi, n);
   if (vanhempi) solmut.get(vanhempi).addChild(n);
 }
 const armature = doc.createNode('Armature').addChild(solmut.get('Hips'));
+if (muunnettu) armature.setScale([juurenSkaala, juurenSkaala, juurenSkaala]).setTranslation(juurenSiirto);
 scene.addChild(armature);
 
 // Skin ja käänteiset sidontamatriisit (luilla ei ole kiertoa, joten IBM = siirto(-pos)).
+// Juuren muunnoksen kanssa IBM = inv(juuri × luu) × juuri = inv(luu), eli juuren koordinaatistossa.
 const nivelet = LUUT.map(([nimi]) => nimi);
 const ibm = new Float32Array(nivelet.length * 16);
 nivelet.forEach((nimi, i) => {
   const p = maailma.get(nimi);
-  const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -p[0], -p[1], -p[2], 1];
+  const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -U * p[0], -U * p[1], -U * p[2], 1];
   ibm.set(m, i * 16);
 });
 const skin = doc.createSkin('Armature')
@@ -108,7 +124,7 @@ LAATIKOT.forEach(([luu, x0, y0, z0, x1, y1, z1], li) => {
   for (const [n, kulmat] of TAHOT) {
     const alku = pos.length / 3;
     kulmat.forEach(([a, b, c], k) => {
-      pos.push(a ? x1 : x0, b ? y1 : y0, c ? z1 : z0);
+      pos.push(U * (a ? x1 : x0), U * (b ? y1 : y0), U * (c ? z1 : z0));
       nor.push(...n);
       // Jokainen laatikko saa oman ruudun tekstuurista.
       const u0 = (li % 8) / 8, v0 = Math.floor(li / 8) / 8;
@@ -179,11 +195,28 @@ function animaatio(nimi, kesto, raidat) {
   return anim;
 }
 animaatio('Idle', 2, [['Spine1', [1, 0, 0], 0.05, 0], ['Head', [0, 1, 0], 0.1, 1]]);
-animaatio('Walking', 1, [
+const kavely = animaatio('Walking', 1, [
   ['LeftUpLeg', [1, 0, 0], 0.5, 0], ['RightUpLeg', [1, 0, 0], 0.5, Math.PI],
   ['LeftArm', [1, 0, 0], 0.4, Math.PI], ['RightArm', [1, 0, 0], 0.4, 0],
 ]);
+if (muunnettu) {
+  // Meshyn klipeissä lantiolla on sijaintiavaimet (keinunta ±3 cm). Juuren skaala koskee niitäkin,
+  // joten siivoa.py:n pitää skaalata ne, kun se leipoo juuren muunnoksen luihin.
+  const ajat = [], arvot = [];
+  for (let k = 0; k <= 20; k++) {
+    const t = k / 20;
+    ajat.push(t);
+    arvot.push(0, U * (0.95 + 0.03 * Math.sin(t * Math.PI * 4)), 0);
+  }
+  const sampler = doc.createAnimationSampler()
+    .setInput(acc('SCALAR', new Float32Array(ajat)))
+    .setOutput(acc('VEC3', new Float32Array(arvot)))
+    .setInterpolation('LINEAR');
+  kavely.addSampler(sampler)
+    .addChannel(doc.createAnimationChannel().setTargetNode(solmut.get('Hips')).setTargetPath('translation').setSampler(sampler));
+}
 
 const io = new NodeIO();
 await io.write(ulos, doc);
-console.log(`Testi-GLB kirjoitettu: ${ulos} (${ind.length / 3} kolmiota, ${nivelet.length} luuta, tekstuuri ${tekstuuriKoko}²)`);
+console.log(`Testi-GLB kirjoitettu: ${ulos} (${ind.length / 3} kolmiota, ${nivelet.length} luuta, tekstuuri ${tekstuuriKoko}²` +
+  (muunnettu ? `, juuren skaala ${juurenSkaala}, siirto ${juurenSiirto.join(',')}` : '') + ')');

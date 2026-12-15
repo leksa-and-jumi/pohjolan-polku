@@ -1,6 +1,6 @@
 """Pohjolan polku: yhden mallin siivous Blenderissä komentoriviltä.
 
-Käyttö (repon juuresta):
+Käyttö (repon juuresta; macOS:llä blender = /Applications/Blender.app/Contents/MacOS/Blender):
   blender -b --python-exit-code 1 -P tools/putki/siivoa.py -- \\
       --sisaan assets/source/viikinki/meshy-animaatiot-era1.glb \\
       --ulos assets/source/viikinki/viikinki-siivottu.glb \\
@@ -14,6 +14,9 @@ Mitä skripti tekee:
      Blenderissä -Y-suuntaan. --kaanna auto kääntää, jos varpaat osoittavat muualle.
   4. Skaalaa mallin pituuteen --korkeus (lepoasennossa mitattuna).
   5. Siirtää origon jalkoihin: alin kohta y=0, keskellä x=0, z=0.
+     Kääntö, skaala ja siirto leivotaan luihin, verkkoihin ja animaatioiden
+     sijainteihin, joten GLB:n Armature-juuren muunnos on identiteetti.
+     Lopuksi mitataan uudelleen: jos korkeus tai alin kohta heittää, skripti pysähtyy virheeseen.
   6. Karsii kolmiot budjettiin (Decimate/Collapse). Luupainot säilyvät.
   7. Säilyttää luut ja animaatiot. Nimeää klipit pelin nimille (klipit.json).
      --paikallaan poistaa vaakasuuntaisen liikkeen lantioluusta (root motion).
@@ -31,7 +34,9 @@ Liput:
   --paikallaan            Poista vaakasuuntainen root motion lantioluusta.
   --tallenna-blend polku  Tallenna myös .blend (Leolle katsottavaksi). Vain assets/source/-kansioon!
 
-Testattu: python3 -m py_compile. Blenderillä ajetaan ensimmäisen mallin kohdalla.
+Testattu Blender 5.2.6 LTS:llä: tools/putki/testi/aja-testit.mjs ajaa tämän skriptin, jos Blender löytyy.
+Mittaus: vain vietävät verkot (ei glTF-tuojan luunmuotoja), evaluoituna lepoasennossa
+maailmakoordinaateissa. Sama mitta, jonka three.js piirtää.
 Kirjoitettu Blender 5.2 LTS:lle (toimii myös 4.2+:ssa, myös uusilla "slotted actions" -animaatioilla).
 """
 
@@ -107,7 +112,12 @@ def ohita(obj, **lisat):
 def tuo(polku):
     paate = os.path.splitext(polku)[1].lower()
     if paate in (".glb", ".gltf"):
-        bpy.ops.import_scene.gltf(filepath=polku)
+        asetukset = {"filepath": polku}
+        # Blender 4.x+ -tuoja tekee luille näyttömuodon (Icosphere, säde 1 m) piilokokoelmaan
+        # "glTF_not_exported". Se ei ole osa mallia, mutta sotkisi mittauksen (1.8 m + 1 m = 2.8 m).
+        if "disable_bone_shape" in bpy.ops.import_scene.gltf.get_rna_type().properties.keys():
+            asetukset["disable_bone_shape"] = True
+        bpy.ops.import_scene.gltf(**asetukset)
     elif paate == ".fbx":
         bpy.ops.import_scene.fbx(filepath=polku)
     else:
@@ -144,8 +154,23 @@ def kolmiot(obj):
     return len(me.loop_triangles)
 
 
+EI_VIETAVA = "glTF_not_exported"  # glTF-tuojan/viejän piilokokoelma (luunmuodot ym.)
+
+
+def luunmuodot():
+    return {pb.custom_shape for a in bpy.data.objects if a.type == "ARMATURE"
+            for pb in a.pose.bones if pb.custom_shape is not None}
+
+
+def on_vietava(obj):
+    """Vietäväksi lasketaan kaikki paitsi glTF:n piilokokoelman objektit ja luiden näyttömuodot."""
+    if any(c.name.startswith(EI_VIETAVA) for c in obj.users_collection):
+        return False
+    return obj not in luunmuodot()
+
+
 def verkot():
-    return [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    return [o for o in bpy.context.scene.objects if o.type == "MESH" and on_vietava(o)]
 
 
 def armaturet():
@@ -153,7 +178,12 @@ def armaturet():
 
 
 def mittaa_lepoasennossa():
-    """Palauttaa (min, max) Vectorit kaikista verkoista maailmakoordinaateissa lepoasennossa."""
+    """Palauttaa (min, max) Vectorit kaikista vietävistä verkoista maailmakoordinaateissa lepoasennossa.
+
+    Evaluoitu verkko (Armature-modifier ym. mukana) on objektin omassa koordinaatistossa, joten
+    maailmakoordinaatit saadaan kertomalla kerran objektin matrix_worldilla. Vanhemman (armature)
+    muunnos sisältyy matrix_worldiin, eikä sitä lisätä toista kertaa.
+    """
     vanhat = {}
     for a in armaturet():
         vanhat[a.name] = a.data.pose_position
@@ -194,8 +224,14 @@ def muunna_juuret(matriisi):
 
 def poista_turhat():
     poistettavat = []
+    muodot = luunmuodot()
+    for a in armaturet():
+        for pb in a.pose.bones:
+            pb.custom_shape = None
     for o in list(bpy.context.scene.objects):
-        if o.type in ("CAMERA", "LIGHT", "LIGHT_PROBE", "SPEAKER"):
+        if o in muodot or any(c.name.startswith(EI_VIETAVA) for c in o.users_collection):
+            poistettavat.append(o)
+        elif o.type in ("CAMERA", "LIGHT", "LIGHT_PROBE", "SPEAKER"):
             poistettavat.append(o)
         elif o.type == "MESH" and len(o.data.polygons) == 0:
             poistettavat.append(o)
@@ -206,6 +242,9 @@ def poista_turhat():
     for o in poistettavat:
         viesti("Poistetaan turha objekti: %s (%s)" % (o.name, o.type))
         bpy.data.objects.remove(o, do_unlink=True)
+    for c in list(bpy.data.collections):
+        if c.name.startswith(EI_VIETAVA) and not c.objects and not c.children:
+            bpy.data.collections.remove(c)
     return len(poistettavat)
 
 
@@ -283,6 +322,102 @@ def skaalaa_ja_keskita(korkeus):
     pien2, suur2 = mittaa_lepoasennossa()
     viesti("Korkeus %.3f m → %.3f m (kerroin %.4f). Alin kohta z=%.4f." % (alku, suur2.z - pien2.z, s, pien2.z))
     return alku, suur2.z - pien2.z, s
+
+
+def on_identiteetti(m, tol=1e-6):
+    return all(abs(m[i][j] - (1.0 if i == j else 0.0)) <= tol for i in range(4) for j in range(4))
+
+
+def skaala_kertoimeksi(m):
+    """Palauttaa matriisin tasaisen skaalan. Varoittaa, jos skaala on epätasainen."""
+    sk = m.to_scale()
+    keski = (abs(sk.x) + abs(sk.y) + abs(sk.z)) / 3.0
+    if max(abs(abs(x) - keski) for x in sk) > 1e-4 * max(keski, 1e-9):
+        varoitus("Luurangon skaala on epätasainen (%.4f, %.4f, %.4f). Animaatioiden sijainnit skaalataan keskiarvolla."
+                 % tuple(sk))
+    return keski
+
+
+def leivo_luurankoihin():
+    """Leipoo luurankojen (ja niiden verkkojen) maailmamuunnoksen dataan.
+
+    Tämän jälkeen armature-objektin muunnos on identiteetti, joten GLB:n Armature-juurisolmussa ei
+    ole skaalaa eikä siirtoa. Ulkonäkö ei muutu:
+      - luiden lepoasento muunnetaan matriisilla (Armature.transform),
+      - skinnattujen verkkojen kärjet muunnetaan niiden omalla maailmamatriisilla (Mesh.transform),
+      - luiden sijaintiavaimet (pose.bones[..].location) kerrotaan skaalalla, koska ne ovat luun
+        omassa (skaalattomassa) koordinaatistossa,
+      - muut lapset (esim. socket_-tyhjät, luuhun kiinnitetyt aseet) pidetään maailmassa paikallaan.
+    Palauttaa leivottujen luurankojen määrän.
+    """
+    leivottu = 0
+    kasitellyt_actionit = set()
+    for arm in armaturet():
+        M = arm.matrix_world.copy()
+        if on_identiteetti(M):
+            continue
+        s = skaala_kertoimeksi(M)
+        lapset = jalkelaiset(arm)
+        skinnatut = [o for o in bpy.context.scene.objects if o.type == "MESH" and any(
+            m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+        muut = [o for o in lapset if o not in skinnatut]
+        maailma = {o.name: o.matrix_world.copy() for o in skinnatut + muut}
+
+        arm.data.transform(M)
+        if arm.parent is not None:
+            arm.parent = None
+        arm.matrix_parent_inverse.identity()
+        arm.matrix_basis.identity()
+
+        for pb in arm.pose.bones:
+            pb.location = pb.location * s
+        luunimet = {b.name for b in arm.data.bones}
+        for a in bpy.data.actions:
+            if a.name in kasitellyt_actionit:
+                continue
+            osui = False
+            for fc in action_fcurves(a):
+                m = re.match(r'pose\.bones\["(.+)"\]\.location$', fc.data_path)
+                if not m or m.group(1) not in luunimet:
+                    continue
+                osui = True
+                for kp in fc.keyframe_points:
+                    kp.co[1] *= s
+                    kp.handle_left[1] *= s
+                    kp.handle_right[1] *= s
+                fc.update()
+            if osui:
+                kasitellyt_actionit.add(a.name)
+        bpy.context.view_layer.update()
+
+        for o in skinnatut:
+            mw = maailma[o.name]
+            o.data.transform(mw, shape_keys=True)
+            if mw.determinant() < 0:
+                o.data.flip_normals()
+            o.matrix_parent_inverse.identity()
+            o.matrix_basis.identity()
+            bpy.context.view_layer.update()
+            o.matrix_world = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        for o in muut:
+            o.matrix_world = maailma[o.name]
+            bpy.context.view_layer.update()
+        viesti("Muunnos leivottu luurankoon %s (skaala %.4f) ja %d verkkoon. Juuren muunnos = identiteetti."
+               % (arm.name, s, len(skinnatut)))
+        leivottu += 1
+    return leivottu
+
+
+def tarkista_mitat(korkeus):
+    """Mittaa uudelleen ja pysähtyy, jos tulos ei ole --korkeus (±1 %) ja alin kohta 0 (±1 cm)."""
+    pien, suur = mittaa_lepoasennossa()
+    k = suur.z - pien.z
+    if korkeus > 0 and abs(k - korkeus) > 0.01 * korkeus:
+        raise SystemExit("Korkeus on %.4f m, piti olla %.4f m. Siivous meni pieleen." % (k, korkeus))
+    if abs(pien.z) > 0.01:
+        raise SystemExit("Alin kohta on z=%.4f, piti olla 0. Siivous meni pieleen." % pien.z)
+    return pien, suur
 
 
 def sovella_muunnokset_jos_staattinen():
@@ -506,7 +641,14 @@ def main():
     kaannetty = kaanna(liput, arm)
     alku_k, loppu_k, kerroin = skaalaa_ja_keskita(korkeus)
     staattinen = sovella_muunnokset_jos_staattinen()
+    leivotut = leivo_luurankoihin()
+    if leivotut and poista_turhat():
+        viesti("Tyhjät vanhemmat poistettu leipomisen jälkeen.")
+    tarkista_mitat(korkeus)
     alku_t, loppu_t = karsi_kolmiot(tavoite)
+    pien, suur = tarkista_mitat(korkeus)
+    loppu_k = suur.z - pien.z
+    viesti("Lopullinen mitta lepoasennossa: korkeus %.4f m, alin kohta z=%.4f." % (loppu_k, pien.z))
 
     nimetyt = nimea_klipit(lue_klipit(liput["klipit"], liput["id"]))
     for vanha, uusi in nimetyt:
@@ -530,7 +672,8 @@ def main():
         "korkeus_ennen": round(alku_k, 4),
         "korkeus_jalkeen": round(loppu_k, 4),
         "skaala": round(kerroin, 6),
-        "muunnokset_leivottu": staattinen,
+        "alin_jalkeen": round(pien.z, 4),
+        "muunnokset_leivottu": staattinen or leivotut > 0,
         "kolmiot_ennen": alku_t,
         "kolmiot_jalkeen": loppu_t,
         "luita": len(arm.data.bones) if arm else 0,
