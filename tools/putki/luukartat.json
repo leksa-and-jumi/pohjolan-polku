@@ -1,0 +1,53 @@
+{
+  "versio": 1,
+  "selitys": "Pelin pivot-nimi -> mallin luun nimi. 'kartta' on ensisijainen nimi, 'vaihtoehdot' kokeillaan järjestyksessä, jos ensisijaista ei löydy. Vertailu: three.js poistaa nimistä merkit [ ] . : / (esim. 'mixamorig:Hips' -> 'mixamorigHips'), sitten poistetaan 'etuliitteet' ja kirjainkoolla ei ole väliä. Vasen (L) = hahmon oma vasen = +X, kun hahmo katsoo +Z-suuntaan.",
+  "humanoidi": {
+    "lahde": "Mixamo-luunimet. Meshyn Rigging API v2 käyttää oletuksena skeleton_template 'mixamo' (28 luuta, metreinä, joista 4 painotonta kärkiluuta). Meshy ei julkaise luiden tarkkoja nimiä dokumentaatiossa.",
+    "tarkistettu": false,
+    "tarkistettava": "Tarkista ensimmäisestä Meshy-viikingistä: aja 'node putki/tarkista.mjs <glb> --id viikinki' ja katso luulista. Korjaa nimet tähän ja muuta 'tarkistettu' arvoon true.",
+    "etuliitteet": ["mixamorig:", "mixamorig_", "mixamorig"],
+    "kartta": {
+      "hips": "Hips",
+      "spine": "Spine",
+      "head": "Head",
+      "shL": "LeftArm",
+      "shR": "RightArm",
+      "elL": "LeftForeArm",
+      "elR": "RightForeArm",
+      "wrL": "LeftHand",
+      "wrR": "RightHand",
+      "thL": "LeftUpLeg",
+      "thR": "RightUpLeg",
+      "knL": "LeftLeg",
+      "knR": "RightLeg"
+    },
+    "vaihtoehdot": {
+      "hips": ["Pelvis", "Root", "Hip"],
+      "spine": ["Spine01", "Spine1", "Spine02", "Spine2"],
+      "head": ["Head01"],
+      "shL": ["LeftUpperArm", "L_UpperArm", "upperarm_l"],
+      "shR": ["RightUpperArm", "R_UpperArm", "upperarm_r"],
+      "elL": ["LeftLowerArm", "L_Forearm", "lowerarm_l"],
+      "elR": ["RightLowerArm", "R_Forearm", "lowerarm_r"],
+      "wrL": ["L_Hand", "hand_l"],
+      "wrR": ["R_Hand", "hand_r"],
+      "thL": ["LeftThigh", "LeftUpperLeg", "L_Thigh", "thigh_l"],
+      "thR": ["RightThigh", "RightUpperLeg", "R_Thigh", "thigh_r"],
+      "knL": ["LeftShin", "LeftLowerLeg", "L_Calf", "calf_l"],
+      "knR": ["RightShin", "RightLowerLeg", "R_Calf", "calf_r"]
+    },
+    "huomiot": {
+      "spine": "Pelin spine-pivot on lantion yläpuolella ja kääntää koko ylävartaloa (pää ja kädet ovat sen lapsia). Siksi alin selkäluu 'Spine'. Jos ylävartalo kääntyy liian jäykästi, kokeile 'Spine1'.",
+      "shL": "Mixamon LeftShoulder on solisluu. Pelin olkapää-pivot vastaa olkavartta eli LeftArm-luuta.",
+      "kasi": "Ase kiinnitetään RightHand-luuhun (wrR). Kilpi ja soihtu LeftHand-luuhun (wrL)."
+    }
+  },
+  "nelijalkainen": {
+    "lahde": "Meshyn nelijalkarigi (animation_type: quadruped). Luunimet selvitetään ensimmäisestä nelijalkaisesta (susi).",
+    "tarkistettu": false,
+    "tarkistettava": "Täytetään, kun susi tehdään. Pelin suden pivotit: body, neck, head, jaw, legs[i].u, legs[i].k, tail.",
+    "etuliitteet": [],
+    "kartta": {},
+    "vaihtoehdot": {}
+  }
+}
