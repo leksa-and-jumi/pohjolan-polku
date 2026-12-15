@@ -100,9 +100,8 @@
     }
   },
   "nelijalkainen": {
-    "lahde": "Meshyn nelijalkarigi (Rigging API v2, animation_type: quadruped). Dokumentaatio (rigging.md, 'Rig a four-legged animal', tarkistettu 15.12.2026) EI kerro luiden nimiä: skeleton_template ei ole sallittu nelijalkaisille, ja nimet tulevat Meshyn omasta rigistä. Kartta on paras arvaus: Mixamo-tyyliset nimet (Meshy kertoo käyttävänsä Mixamon nimeämiskäytäntöä) ja yleiset nelijalkarigien nimet vaihtoehtoina.",
-    "tarkistettu": false,
-    "tarkistettava": "Tarkista ensimmäisestä Meshy-sudesta: 'node putki/tarkista.mjs assets/source/susi/meshy-animaatiot-era1.glb --id susi' näyttää luulistan. Korjaa nimet tähän ja muuta 'tarkistettu' arvoon true.",
+    "lahde": "Meshyn nelijalkarigi (Rigging API v2, animation_type: quadruped). Luunimet luettu ensimmäisestä Meshy-sudesta 15.12.2026 (64 luuta: root, hips, spine_02…, chest, neck_01, neck1, head, jaw, ear.L/R, tail1–tail_06, front/rear Upr/Lwr/Horselink/Foot/Toe .L/.R). .L = eläimen oma vasen (Blenderin käytäntö).",
+    "tarkistettu": true,
     "jalkojen_jarjestys": "Pelin makeWolf (src/rigs.js) palauttaa legs-taulukon järjestyksessä [x=+.15 etu, x=-.15 etu, x=+.15 taka, x=-.15 taka]. Susi katsoo +Z-suuntaan, joten +X on suden OMA VASEN (sama sääntö kuin humanoidilla). Siis legs[0] = vasen etu, legs[1] = oikea etu, legs[2] = vasen taka, legs[3] = oikea taka. Kävelyn vaiheet [0,PI,PI,0] tekevät ravin: vasen etu ja oikea taka yhdessä.",
     "etuliitteet": [
       "mixamorig:",
@@ -110,19 +109,19 @@
       "mixamorig"
     ],
     "kartta": {
-      "body": "Hips",
-      "neck": "Neck",
-      "head": "Head",
-      "jaw": "Jaw",
-      "legs[0].u": "LeftArm",
-      "legs[0].k": "LeftForeArm",
-      "legs[1].u": "RightArm",
-      "legs[1].k": "RightForeArm",
-      "legs[2].u": "LeftUpLeg",
-      "legs[2].k": "LeftLeg",
-      "legs[3].u": "RightUpLeg",
-      "legs[3].k": "RightLeg",
-      "tail": "Tail"
+      "body": "hips",
+      "neck": "neck1",
+      "head": "head",
+      "jaw": "jaw",
+      "legs[0].u": "frontUpr.L",
+      "legs[0].k": "frontLwr.L",
+      "legs[1].u": "frontUpr.R",
+      "legs[1].k": "frontLwr.R",
+      "legs[2].u": "rearUpr.L",
+      "legs[2].k": "rearLwr.L",
+      "legs[3].u": "rearUpr.R",
+      "legs[3].k": "rearLwr.R",
+      "tail": "tail1"
     },
     "vaihtoehdot": {
       "body": [

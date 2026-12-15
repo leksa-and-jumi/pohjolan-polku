@@ -22,16 +22,16 @@
       "id": "susi",
       "nimi": "Susi",
       "tyyppi": "vihollinen",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "staging",
+      "tiedosto": "assets/staging/susi/susi.glb",
       "budjetti": {
         "kolmiot": 8000,
         "kt": 1500,
         "tekstuuri": 1024
       },
       "luukartta": "nelijalkainen",
-      "lahde": null,
-      "lisenssi": null,
+      "lahde": "Meshy: Nano Banana Pro -monikuva (edestä, sivulta, takaa) → Meshy 7.5 2k + Meshy 7 PBR, quadruped-rig, 10 kirjastoklippiä",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": null,
       "muistiinpanot": "Yleisin vihollinen. Monikuva → Meshy 7.5 (2k) + Meshy 7 PBR, nelijalkarigi, suden kirjastoklipit."
     },
