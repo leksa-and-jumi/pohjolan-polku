@@ -1,0 +1,5 @@
+# Kuusi (puu). #-rivit eivät mene kehotteeseen.
+Single Nordic spruce tree for a 3D game, full tree from the ground to the tip, centered, side view, standing straight.
+Tall narrow conical spruce with layered, clearly separated drooping branch tiers, dark green needles, visible straight brown bark trunk at the bottom, simple flat base where the trunk meets the ground.
+Stylized low-poly 3D game asset, Valheim-inspired Nordic style, hand-painted look, muted earthy palette, soft even studio lighting, no harsh shadows, clean readable silhouette, plain light grey background, no text, no watermark.
+Avoid: ground, grass, rocks, snow, other trees, roots spreading wide, photorealism, tiny noisy detail.

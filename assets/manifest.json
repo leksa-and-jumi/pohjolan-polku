@@ -7,12 +7,67 @@
       "tyyppi": "hahmo",
       "tila": "suunnitteilla",
       "tiedosto": null,
-      "budjetti": { "kolmiot": 15000, "kt": 2000, "tekstuuri": 1024 },
+      "budjetti": {
+        "kolmiot": 15000,
+        "kt": 2000,
+        "tekstuuri": 1024
+      },
       "luukartta": "humanoidi",
       "lahde": null,
       "lisenssi": null,
       "pvm": null,
       "muistiinpanot": ""
+    },
+    {
+      "id": "kuusi",
+      "nimi": "Kuusi",
+      "tyyppi": "puu",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 2500,
+        "kt": 500,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Korvaa pelin proseduraalisen kuusen (pineMs). Runko ja havut erillisinä materiaaleina, jotta maailmojen sävytys toimii."
+    },
+    {
+      "id": "koivu",
+      "nimi": "Koivu",
+      "tyyppi": "puu",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 2500,
+        "kt": 500,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Korvaa pelin proseduraalisen koivun (birchMs). Runko ja lehvästö erillisinä materiaaleina."
+    },
+    {
+      "id": "kivi",
+      "nimi": "Kivi",
+      "tyyppi": "kivi",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 800,
+        "kt": 300,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Korvaa pelin kivet (rockMs) ja toimii malmien pohjana (hehkuva suonikuvio lisätään pelissä)."
     }
   ]
 }
