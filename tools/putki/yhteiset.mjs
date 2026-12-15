@@ -1,6 +1,7 @@
 // Putken skriptien yhteiset apufunktiot: liput, polut, manifesti, luunimet.
 
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -149,3 +150,21 @@ export const keltainen = vari('33');
 export const lihava = vari('1');
 
 export const kt = (tavut) => `${(tavut / 1024).toFixed(0)} kt`;
+
+// Meshyn API-avain. Järjestys:
+//   1. ympäristömuuttuja MESHY_API_KEY (myös tyhjänä, jolloin avainta ei ole: testit käyttävät tätä)
+//   2. tiedosto .meshy-api-key repon juuressa (gitignoroitu, EI KOSKAAN gittiin: repo on julkinen)
+//   3. macOS:n avainnippu (palvelu "meshy-api-key")
+// Avainta ei koskaan tulosteta.
+export const AVAINTIEDOSTO = path.join(REPO, '.meshy-api-key');
+export const AVAINNIPPU_PALVELU = 'meshy-api-key';
+export function lueMeshyAvain(env = process.env) {
+  if (Object.prototype.hasOwnProperty.call(env, 'MESHY_API_KEY')) return String(env.MESHY_API_KEY || '').trim();
+  try { const a = fs.readFileSync(AVAINTIEDOSTO, 'utf8').trim(); if (a) return a; } catch { /* ei tiedostoa */ }
+  if (process.platform !== 'darwin') return '';
+  try {
+    return execFileSync('security', ['find-generic-password', '-s', AVAINNIPPU_PALVELU, '-w'], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10000,
+    }).trim();
+  } catch { return ''; }
+}

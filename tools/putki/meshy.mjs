@@ -1,7 +1,7 @@
 // Meshy API v2 -asiakas YHDELLE mallille: kuva → 3D → rigaus → animaatiot → lataus.
 // Tiedostot menevät kansioon assets/source/<id>/ (ei gittiin, ei julkaisuun).
 //
-// API-avain luetaan VAIN ympäristömuuttujasta MESHY_API_KEY. Avainta ei kirjoiteta
+// API-avain luetaan VAIN ympäristömuuttujasta MESHY_API_KEY tai macOS:n avainnipusta (meshy-api-key). Avainta ei kirjoiteta
 // mihinkään tiedostoon eikä tulosteeseen. Ilman avainta skripti ajaa aina kuivaharjoituksen.
 // Meshyn API vaatii Pro-tilauksen tai paremman.
 //
@@ -25,11 +25,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   lueLiput, tarkistaId, polut, lueManifesti, etsiMalli, lueJson, KLIPIT, suhteellinen, tanaan,
-  vihrea, keltainen, punainen, lihava,
+  vihrea, keltainen, punainen, lihava, lueMeshyAvain,
 } from './yhteiset.mjs';
 
 const API = 'https://api.meshy.ai/openapi/v2';
-const AVAIN = process.env.MESHY_API_KEY || '';
+const AVAIN = lueMeshyAvain();
 const HINNAT = { kuva3d: 15, rig: 5, animaatio: 3 }; // krediittiä (docs.meshy.ai/api/pricing, 12/2026)
 
 const odota = (s) => new Promise((r) => setTimeout(r, s * 1000));

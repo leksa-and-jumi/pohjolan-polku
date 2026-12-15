@@ -1,0 +1,7 @@
+# Viikingin konseptikuva (vaihe 1, docs/3d-putki.md). #-rivit eivät mene kehotteeseen.
+Full body character concept for a 3D game model, front view, A-pose (arms 45 degrees down, away from the body), legs slightly apart, neutral friendly face, standing straight, whole figure visible from head to boots.
+A sturdy young Norse viking man, about 1.8 m tall, thick braided red-orange beard, short red-orange hair, no helmet.
+Beige wool tunic to mid-thigh, brown leather belt with an iron buckle, grey-brown fur collar over the shoulders, dark green trousers, leather wraps on the shins, simple dark brown leather boots, leather bracers on the forearms.
+Empty open hands. No weapons, no shield, no helmet, no cape.
+Stylized low-poly 3D game asset, Valheim-inspired Nordic style, hand-painted look, muted earthy palette (moss green, bark brown, wool beige, iron grey, rust red), soft even studio lighting, no harsh shadows, clean readable silhouette, plain light grey background, no text, no watermark.
+Avoid: weapons, shield, cape, long loose hair, flowing cloth, extra fingers or limbs, background objects, photorealism.
