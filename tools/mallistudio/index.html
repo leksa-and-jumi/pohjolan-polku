@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <!--
-  Mallistudio: avaa repon juuresta paikallisella palvelimella:
-    python3 -m http.server 8123
-    http://localhost:8123/tools/mallistudio/
-  Lukee (jos on) ../../assets/manifest.json ja ../../tools/putki/luukartat.json.
-  Ilman niitä toimii raahaa ja pudota -tilassa ja testimallilla.
+  Mallistudio toimii kahdessa paikassa:
+  1. claude.ai-artifaktina: studion tiedostot artifaktin juuressa, manifesti polussa
+     assets/manifest.json, luukartat polussa tools/putki/luukartat.json ja mallit
+     repopoluillaan. Julkaistavat tiedostot listaa tools/mallistudio/julkaisulista.mjs.
+     Arviot tallentuvat artifaktin db:hen (arviot/<id>), josta Claude lukee ne.
+  2. Paikallisesti repon juuresta palveltuna osoitteessa /tools/mallistudio/
+     (ks. .claude/launch.json). Silloin polut ovat ../../assets/... ja arviot
+     tallentuvat vain selaimen localStorageen.
+  Studio kokeilee ensin juuripolkua, sitten ../../-polkua.
+  Ilman manifestia studio toimii raahaa ja pudota -tilassa ja testimallilla.
   testi/testi.glb on GLTFExporterilla (r128) viety testimalli, testi-meshopt.glb ja
   testi-draco.glb samat gltf-transformilla pakattuina (meshopt --level medium, draco).
 -->
@@ -13,6 +18,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mallistudio · Pohjolan polku</title>
+<meta name="claude:search" content="3D-mallien katselin ja hyväksyntätyökalu pelille. Valitse malli listasta, pyöritä sitä hiirellä pelin valossa, katso animaatiot, tilastot ja luukartta, ja hyväksy malli peliin tai pyydä korjausta. Tumma työpöytä, jossa mallilista vasemmalla, 3D-näkymä keskellä ja työkalut oikealla.">
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
@@ -42,7 +48,7 @@
       <button id="testimalli" class="kulta">Testimalli</button>
       <button id="vieglb" class="toissijainen" title="Tallentaa nykyisen testimallin .glb-tiedostoksi">Vie .glb</button>
     </div>
-    <div class="napit">
+    <div class="napit" id="testitiedostot">
       <button class="toissijainen testitiedosto" data-polku="testi/testi.glb">testi.glb</button>
       <button class="toissijainen testitiedosto" data-polku="testi/testi-meshopt.glb">meshopt</button>
       <button class="toissijainen testitiedosto" data-polku="testi/testi-draco.glb">draco</button>
@@ -65,6 +71,15 @@
     <button data-kamera="sovita">Sovita malliin</button>
   </div>
   <div id="vihje" class="pieni">Vasen hiiri: pyöritä · oikea: siirrä · rulla: zoomaa</div>
+  <div id="tervetuloa">
+    <h2>Näin arvioit mallin</h2>
+    <ol>
+      <li>Valitse malli vasemmalta.</li>
+      <li>Pyöritä mallia hiirellä.</li>
+      <li>Katso animaatiot.</li>
+      <li>Hyväksy tai pyydä korjausta.</li>
+    </ol>
+  </div>
 </main>
 
 <!-- OIKEA: työkalut -->
@@ -130,11 +145,20 @@
     <label class="rivi"><span>Mallin id</span><input id="malliid" type="text" spellcheck="false" placeholder="esim. viikinki"></label>
     <ul id="tarkistus"></ul>
     <p id="hyvaksyntatila" class="pieni"></p>
-    <div class="komento">
-      <code id="komento">node tools/putki/hyvaksy.mjs …</code>
-      <button id="kopioi" class="toissijainen">Kopioi</button>
+    <label for="palaute" class="otsikko">Mitä pitäisi korjata?</label>
+    <textarea id="palaute" rows="4" placeholder="esim. Kypärä on liian iso ja kirves puuttuu."></textarea>
+    <div class="isotnapit">
+      <button id="hyvaksy" class="iso hyvaksy" disabled>✅ Hyväksy peliin</button>
+      <button id="korjaus" class="iso korjaa" disabled>🔧 Pyydä korjausta</button>
     </div>
-    <p class="pieni">Studio ei voi siirtää tiedostoja itse. Aja komento repon juuressa, niin malli siirtyy kansioon <code>assets/models/</code>.</p>
+    <div id="kuittaus" class="kuittaus" hidden></div>
+    <p id="yhteys" class="pieni"></p>
+    <div id="aiempi" class="aiempi" hidden>
+      <h3>Tallennettu arvio</h3>
+      <p><b id="aiempipaatos"></b><br><span id="aiempiaika" class="pieni"></span></p>
+      <p id="aiempipalaute"></p>
+      <p id="aiempihuom" class="pieni warn" hidden></p>
+    </div>
   </section>
 </aside>
 </div>

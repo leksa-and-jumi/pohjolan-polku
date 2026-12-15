@@ -73,8 +73,26 @@ td.raja{text-align:right;color:var(--dim);font-size:11.5px;white-space:nowrap}
 #tarkistus li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
 #tarkistus li small{display:block;color:var(--dim);font-size:11.5px}
 #tarkistus .auto{margin-left:auto;font-size:11px}
-.komento{display:flex;gap:6px;align-items:center;background:#0d0a07;border:1px solid var(--edge);border-radius:5px;padding:6px 8px;margin:8px 0}
-.komento code{flex:1;word-break:break-all}
 #hyvaksyntatila.valmis{color:var(--ok);font-weight:700}
+label.otsikko{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+textarea{display:block;width:100%;resize:vertical;background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:8px;font:15px/1.4 system-ui,sans-serif}
+textarea:focus,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.isotnapit{display:grid;gap:8px;margin:10px 0}
+button.iso{font-size:17px;padding:13px 12px;border-radius:8px;min-height:48px}
+button.hyvaksy{background:#2f8f3c;border-color:#7fe08c;color:#fff}
+button.korjaa{background:#b0601b;border-color:#f2aa66;color:#fff}
+.kuittaus{background:#173a1d;border:1px solid var(--ok);border-radius:8px;padding:10px 12px;margin:8px 0;font-weight:700;font-size:14.5px}
+.kuittaus.virhe{background:#3a1a17;border-color:var(--bad)}
+.kuittaus small{display:block;font-weight:400;color:var(--warn);margin-top:6px;font-size:13px}
+.aiempi{background:var(--panel2);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;margin:8px 0}
+.aiempi h3{font-size:13px;margin:2px 0 6px;color:var(--gold)}
+.aiempi p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.paatos:not(:empty){margin-right:5px}
+.malli b{overflow-wrap:anywhere}
+
+/* tervetuloa */
+#tervetuloa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,85%);background:rgba(22,18,13,.9);border:1px solid var(--edge);border-radius:12px;padding:18px 22px;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#tervetuloa h2{font-size:18px;text-transform:none;letter-spacing:0}
+#tervetuloa ol{margin:0;padding-left:22px;font-size:17px;line-height:1.8}
 
 @media (max-width:1000px){#app{grid-template-columns:210px 1fr 290px}}
