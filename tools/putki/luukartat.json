@@ -100,11 +100,164 @@
     }
   },
   "nelijalkainen": {
-    "lahde": "Meshyn nelijalkarigi (animation_type: quadruped). Luunimet selvitetään ensimmäisestä nelijalkaisesta (susi).",
+    "lahde": "Meshyn nelijalkarigi (Rigging API v2, animation_type: quadruped). Dokumentaatio (rigging.md, 'Rig a four-legged animal', tarkistettu 15.12.2026) EI kerro luiden nimiä: skeleton_template ei ole sallittu nelijalkaisille, ja nimet tulevat Meshyn omasta rigistä. Kartta on paras arvaus: Mixamo-tyyliset nimet (Meshy kertoo käyttävänsä Mixamon nimeämiskäytäntöä) ja yleiset nelijalkarigien nimet vaihtoehtoina.",
     "tarkistettu": false,
-    "tarkistettava": "Täytetään, kun susi tehdään. Pelin suden pivotit: body, neck, head, jaw, legs[i].u, legs[i].k, tail.",
-    "etuliitteet": [],
-    "kartta": {},
-    "vaihtoehdot": {}
+    "tarkistettava": "Tarkista ensimmäisestä Meshy-sudesta: 'node putki/tarkista.mjs assets/source/susi/meshy-animaatiot-era1.glb --id susi' näyttää luulistan. Korjaa nimet tähän ja muuta 'tarkistettu' arvoon true.",
+    "jalkojen_jarjestys": "Pelin makeWolf (src/rigs.js) palauttaa legs-taulukon järjestyksessä [x=+.15 etu, x=-.15 etu, x=+.15 taka, x=-.15 taka]. Susi katsoo +Z-suuntaan, joten +X on suden OMA VASEN (sama sääntö kuin humanoidilla). Siis legs[0] = vasen etu, legs[1] = oikea etu, legs[2] = vasen taka, legs[3] = oikea taka. Kävelyn vaiheet [0,PI,PI,0] tekevät ravin: vasen etu ja oikea taka yhdessä.",
+    "etuliitteet": [
+      "mixamorig:",
+      "mixamorig_",
+      "mixamorig"
+    ],
+    "kartta": {
+      "body": "Hips",
+      "neck": "Neck",
+      "head": "Head",
+      "jaw": "Jaw",
+      "legs[0].u": "LeftArm",
+      "legs[0].k": "LeftForeArm",
+      "legs[1].u": "RightArm",
+      "legs[1].k": "RightForeArm",
+      "legs[2].u": "LeftUpLeg",
+      "legs[2].k": "LeftLeg",
+      "legs[3].u": "RightUpLeg",
+      "legs[3].k": "RightLeg",
+      "tail": "Tail"
+    },
+    "vaihtoehdot": {
+      "body": [
+        "Pelvis",
+        "Root",
+        "Hip",
+        "Spine",
+        "Body",
+        "spine_01"
+      ],
+      "neck": [
+        "Neck1",
+        "Neck01",
+        "neck_01",
+        "NeckBase"
+      ],
+      "head": [
+        "Head01",
+        "head_01"
+      ],
+      "jaw": [
+        "LowerJaw",
+        "Jaw1",
+        "Mouth",
+        "jaw_01",
+        "Chin"
+      ],
+      "legs[0].u": [
+        "LeftFrontLeg",
+        "LeftFrontUpperLeg",
+        "LeftFrontThigh",
+        "FrontLeftLeg",
+        "FrontLeftUpperLeg",
+        "L_FrontLeg",
+        "front_thigh_l",
+        "LeftUpperArm",
+        "upperarm_l"
+      ],
+      "legs[0].k": [
+        "LeftFrontLowerLeg",
+        "LeftFrontShin",
+        "LeftFrontCalf",
+        "FrontLeftLowerLeg",
+        "FrontLeftLeg1",
+        "L_FrontLeg1",
+        "front_calf_l",
+        "LeftLowerArm",
+        "lowerarm_l"
+      ],
+      "legs[1].u": [
+        "RightFrontLeg",
+        "RightFrontUpperLeg",
+        "RightFrontThigh",
+        "FrontRightLeg",
+        "FrontRightUpperLeg",
+        "R_FrontLeg",
+        "front_thigh_r",
+        "RightUpperArm",
+        "upperarm_r"
+      ],
+      "legs[1].k": [
+        "RightFrontLowerLeg",
+        "RightFrontShin",
+        "RightFrontCalf",
+        "FrontRightLowerLeg",
+        "FrontRightLeg1",
+        "R_FrontLeg1",
+        "front_calf_r",
+        "RightLowerArm",
+        "lowerarm_r"
+      ],
+      "legs[2].u": [
+        "LeftBackLeg",
+        "LeftHindLeg",
+        "LeftBackUpperLeg",
+        "LeftHindThigh",
+        "BackLeftLeg",
+        "HindLeftUpperLeg",
+        "L_BackLeg",
+        "back_thigh_l",
+        "LeftThigh",
+        "thigh_l"
+      ],
+      "legs[2].k": [
+        "LeftBackLowerLeg",
+        "LeftHindLowerLeg",
+        "LeftHindShin",
+        "LeftBackShin",
+        "BackLeftLowerLeg",
+        "HindLeftLowerLeg",
+        "L_BackLeg1",
+        "back_calf_l",
+        "LeftShin",
+        "calf_l"
+      ],
+      "legs[3].u": [
+        "RightBackLeg",
+        "RightHindLeg",
+        "RightBackUpperLeg",
+        "RightHindThigh",
+        "BackRightLeg",
+        "HindRightUpperLeg",
+        "R_BackLeg",
+        "back_thigh_r",
+        "RightThigh",
+        "thigh_r"
+      ],
+      "legs[3].k": [
+        "RightBackLowerLeg",
+        "RightHindLowerLeg",
+        "RightHindShin",
+        "RightBackShin",
+        "BackRightLowerLeg",
+        "HindRightLowerLeg",
+        "R_BackLeg1",
+        "back_calf_r",
+        "RightShin",
+        "calf_r"
+      ],
+      "tail": [
+        "Tail1",
+        "Tail01",
+        "Tail_01",
+        "tail_01",
+        "TailBase",
+        "Tail0"
+      ]
+    },
+    "valinnaiset": [
+      "jaw"
+    ],
+    "huomiot": {
+      "body": "Pelin body-pivot kantaa jalkoja, kaulaa ja häntää, joten se vastaa rigin juurta (lantio). Jos kehon keinunta näyttää väärältä, kokeile Spine.",
+      "jaw": "Valinnainen: Meshyn rigissä ei ehkä ole leukaluuta. Silloin tarkista.mjs antaa vain varoituksen ja suun avaus jää pelin koodille tai pois.",
+      "legs": "u = olka/lonkka (yläjalka), k = kyynär/polvi (alajalka). Mixamo-tyylissä etujalat ovat Arm/ForeArm ja takajalat UpLeg/Leg."
+    }
   }
 }

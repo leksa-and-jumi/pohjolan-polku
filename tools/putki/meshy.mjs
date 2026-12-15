@@ -12,9 +12,21 @@
 // Liput:
 //   --id X               Malli manifestista (pakollinen).
 //   --kuva polku|https   Konseptikuva (PNG/JPG/WebP, enintään 20 Mt). Tarvitaan, jos --malli-task puuttuu.
+//   --kuvat a,b,c        1–4 kuvaa samasta kohteesta eri suunnista (edestä ensin) → POST /multi-image-to-3d.
+//                        Monikuva toimii vain malleilla meshy-7.5/7.1/6/6-lite (latest), ei Smart Topologyllä.
 //   --kuivaharjoitus     Näyttää pyynnöt ja krediittiarvion, ei lähetä mitään.
-//   --kolmiot N          Smart Topology -kohde (oletus: manifestin budjetti, enintään 30000).
-//   --korkeus M          Hahmon pituus metreinä rigauksessa (oletus 1.8).
+//   --malli3d M          ai_model. Oletus: meshy-t2.5 (yksi kuva) tai meshy-7.5 (monikuva).
+//   --geometria G        geometry_resolution: standard | 2k | 4k (vain meshy-7.5/7.1/latest; monikuvassa 4k vain 7.5).
+//   --tekstuurimalli T   texture_model: meshy-n1 (oletus) | meshy-7 (| meshy-6-lite, vain yksi kuva).
+//   --pbr                enable_pbr: true (metallic/roughness/normal). Vain meshy-7.
+//   --tekstuurikoko K    texture_resolution: 2k (oletus) | 4k | 8k. 4k ja 8k vain meshy-7.
+//   --remesh             should_remesh: true + target_polycount (--kolmiot) + topology. Vakiomalleille
+//                        (meshy-7.5 ym.). Smart Topology -mallit tekevät kolmiomäärän itse.
+//   --topologia T        triangle (oletus) | quad. Quad estää rigauksen, joten rigattaville aina triangle.
+//   --kolmiot N          Kolmioiden kohde (oletus: manifestin budjetti). Smart Topology 100–30000
+//                        (meshy-t2 enintään 15000), --remesh 100–300000.
+//   --ei-asentoa         Ei pose_mode:a ihmishahmollekaan. Nelijalkaisille ja esineille sitä ei lähetetä koskaan.
+//   --korkeus M          Hahmon pituus metreinä rigauksessa (oletus 1.8). Nelijalkaisille lähetetään vain, jos annettu.
 //   --era N              Mikä klipit.json-erä animoidaan (oletus 1). "kaikki" = kaikki erät.
 //   --ilman-animaatioita Lopettaa rigauksen jälkeen.
 //   --malli-task ID      Jatka valmiista Image to 3D -tehtävästä (ei generoi uutta mallia).
@@ -30,7 +42,75 @@ import {
 
 const API = 'https://api.meshy.ai/openapi/v2';
 const AVAIN = lueMeshyAvain();
-const HINNAT = { kuva3d: 15, rig: 5, animaatio: 3 }; // krediittiä (docs.meshy.ai/api/pricing, 12/2026)
+const HINNAT = { rig: 5, animaatio: 3 }; // krediittiä (docs.meshy.ai/api/pricing.md, tarkistettu 15.12.2026)
+
+// 3D-generoinnin hinnat (Image to 3D ja Multi-Image to 3D ovat samat): [vain verkko, 2K, 4K, 8K tekstuurit].
+// Tekstuurimalli (meshy-7 / meshy-n1) ei muuta hintaa. PBR ja remesh generoinnin sisällä eivät maksa lisää.
+// Ultra-geometria (geometry_resolution 2k/4k) +5.
+const HINTA_3D = {
+  'meshy-7.5': [20, 30, 30, 35], 'meshy-7.1': [20, 30, 30, 35], 'meshy-7': [20, 30, 30, 35], 'meshy-6': [20, 30, 30, 35],
+  'meshy-6-lite': [5, 15, 15, 20], 'meshy-t2': [5, 15, 15, 20], 'meshy-t2.5': [5, 15, 15, 20], 'meshy-t3-preview': [10, 20, 20, 25],
+};
+const ALIAKSET = { latest: 'meshy-7.5', 'meshy-standard-latest': 'meshy-7.5', 'meshy-smart-topology-latest': 'meshy-t2.5' };
+const VAKIOMALLIT = ['meshy-7.5', 'meshy-7.1', 'meshy-6', 'meshy-6-lite'];
+const SMART = ['meshy-t2.5', 'meshy-t2', 'meshy-t3-preview'];
+const ULTRA_SALLITTU = { yksi: ['meshy-7.5', 'meshy-7.1'], moni: { '2k': ['meshy-7.5', 'meshy-7.1'], '4k': ['meshy-7.5'] } };
+
+/** Tarkistaa generointiasetukset ja tekee pyynnön rungon (ilman kuvia). Heittää selvän virheen. */
+function generointiAsetukset(l, { monikuva, rigataan, tyyppi, budjetti }) {
+  const aiModel = String(l.malli3d || (monikuva ? 'meshy-7.5' : 'meshy-t2.5'));
+  const perus = ALIAKSET[aiModel] || aiModel;
+  if (!HINTA_3D[perus]) throw new Error(`Tuntematon --malli3d "${aiModel}". Sallitut: latest, ${[...VAKIOMALLIT, ...SMART].join(', ')}.`);
+  if (monikuva && !VAKIOMALLIT.includes(perus)) {
+    throw new Error(`Monikuva (--kuvat) toimii vain malleilla meshy-7.5, meshy-7.1, meshy-6 ja meshy-6-lite (tai latest), ei mallilla ${aiModel}.`);
+  }
+  const smart = SMART.includes(perus);
+
+  const geometria = l.geometria ? String(l.geometria) : null;
+  if (geometria && !['standard', '2k', '4k'].includes(geometria)) throw new Error('--geometria pitää olla standard, 2k tai 4k.');
+  if (geometria && geometria !== 'standard') {
+    const sallitut = monikuva ? ULTRA_SALLITTU.moni[geometria] : ULTRA_SALLITTU.yksi;
+    if (!sallitut.includes(perus)) throw new Error(`--geometria ${geometria} vaatii mallin ${sallitut.join(' tai ')}${monikuva ? ' monikuvassa' : ''} (nyt ${aiModel}).`);
+  }
+
+  const tekstuurimalli = String(l.tekstuurimalli || 'meshy-n1');
+  const sallitutT = monikuva ? ['meshy-7', 'meshy-n1'] : ['meshy-7', 'meshy-n1', 'meshy-6-lite'];
+  if (!sallitutT.includes(tekstuurimalli)) throw new Error(`--tekstuurimalli pitää olla ${sallitutT.join(' tai ')}.`);
+  if (l.pbr && tekstuurimalli !== 'meshy-7') throw new Error(`--pbr toimii vain tekstuurimallilla meshy-7 (nyt ${tekstuurimalli}).`);
+  const tekstuurikoko = String(l.tekstuurikoko || '2k');
+  if (!['2k', '4k', '8k'].includes(tekstuurikoko)) throw new Error('--tekstuurikoko pitää olla 2k, 4k tai 8k.');
+  if (tekstuurikoko !== '2k' && tekstuurimalli !== 'meshy-7') throw new Error(`--tekstuurikoko ${tekstuurikoko} vaatii tekstuurimallin meshy-7.`);
+
+  const topologia = String(l.topologia || 'triangle');
+  if (!['triangle', 'quad'].includes(topologia)) throw new Error('--topologia pitää olla triangle tai quad.');
+  if (topologia === 'quad' && rigataan) throw new Error('Quad-topologia estää rigauksen. Rigattavalle mallille käytetään aina triangle.');
+  if (topologia === 'quad' && tekstuurimalli === 'meshy-n1') throw new Error('Quad-topologia ei toimi tekstuurimallin meshy-n1 kanssa.');
+
+  const remesh = !!l.remesh;
+  if (remesh && smart) throw new Error(`--remesh ei koske Smart Topology -mallia ${aiModel}: se tekee kolmiomäärän itse (--kolmiot).`);
+  if (rigataan && !smart && !remesh) {
+    throw new Error(`Malli rigataan, mutta ${aiModel} ilman --remesh voi tuottaa yli 380 000 kolmiota (rigauksen raja). Lisää --remesh --kolmiot N.`);
+  }
+  const kolmiot = Number(l.kolmiot || budjetti || 15000);
+  const raja = remesh ? [100, 300000] : perus === 'meshy-t2' ? [100, 15000] : [100, 30000];
+  if (!(kolmiot >= raja[0] && kolmiot <= raja[1])) throw new Error(`--kolmiot ${kolmiot} ei ole välillä ${raja[0]}–${raja[1]} (${remesh ? 'remesh' : aiModel}).`);
+
+  const asento = tyyppi === 'biped' && rigataan && !l['ei-asentoa'];
+  const runko = {
+    ai_model: aiModel,
+    ...(geometria ? { geometry_resolution: geometria } : {}),
+    ...(smart ? { target_polycount: kolmiot } : {}),
+    ...(perus === 'meshy-t3-preview' ? { topology: topologia } : {}),
+    ...(remesh ? { should_remesh: true, target_polycount: kolmiot, topology: topologia } : {}),
+    texture_model: tekstuurimalli,
+    ...(l.pbr ? { enable_pbr: true } : {}),
+    ...(l.tekstuurikoko ? { texture_resolution: tekstuurikoko } : {}),
+    target_formats: ['glb'],
+    ...(asento ? { pose_mode: 'a-pose' } : {}),
+  };
+  const hinta = HINTA_3D[perus][{ '2k': 1, '4k': 2, '8k': 3 }[tekstuurikoko]] + (geometria && geometria !== 'standard' ? 5 : 0);
+  return { runko, hinta, kuvaus: `${aiModel}${geometria ? ' ' + geometria : ''} + ${tekstuurimalli}${l.pbr ? ' PBR' : ''} ${tekstuurikoko}` };
+}
 
 const odota = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
@@ -113,7 +193,6 @@ async function main() {
   const p = polut(id);
   const tyyppi = malli.luukartta === 'nelijalkainen' ? 'quadruped' : 'biped';
   const rigataan = malli.luukartta !== 'ei';
-  const kolmiot = Math.min(Number(l.kolmiot || malli.budjetti?.kolmiot || 15000), 30000);
 
   const klipitKaikki = lueJson(KLIPIT).mallit?.[id]?.klipit || [];
   const era = l.era || '1';
@@ -121,29 +200,43 @@ async function main() {
   const ryhmat = [];
   for (let i = 0; i < klipit.length; i += 10) ryhmat.push(klipit.slice(i, i + 10)); // enintään 10 per pyyntö
 
+  // Kuvat: --kuva (yksi, /image-to-3d) tai --kuvat a,b,c (1–4, /multi-image-to-3d).
+  if (l.kuva && l.kuvat) throw new Error('Anna joko --kuva tai --kuvat, ei molempia.');
+  if (l.kuva === true || l.kuvat === true) throw new Error('--kuva / --kuvat tarvitsee arvon.');
+  const kuvat = l.kuvat ? String(l.kuvat).split(',').map((s) => s.trim()).filter(Boolean) : l.kuva ? [String(l.kuva)] : [];
+  const monikuva = !!l.kuvat;
+  if (monikuva && (kuvat.length < 1 || kuvat.length > 4)) throw new Error(`--kuvat: 1–4 kuvaa, nyt ${kuvat.length}.`);
+  const kuvaArvo = (k) => (kuiva && !/^https:/.test(k) ? `<${path.basename(k)} data-URI:na (base64)>` : kuvaUrl(k));
+
+  const gen = generointiAsetukset(l, { monikuva, rigataan, tyyppi, budjetti: malli.budjetti?.kolmiot });
+  const genPolku = monikuva ? '/multi-image-to-3d' : '/image-to-3d';
   const kuvaRunko = {
-    image_url: l.kuva ? (kuiva && !/^https:/.test(l.kuva) ? `<${path.basename(l.kuva)} data-URI:na (base64)>` : kuvaUrl(l.kuva)) : null,
-    ai_model: 'meshy-t2.5',
-    target_polycount: kolmiot,
-    texture_model: 'meshy-n1',
-    target_formats: ['glb'],
-    ...(tyyppi === 'biped' && rigataan ? { pose_mode: 'a-pose' } : {}),
+    ...(monikuva ? { image_urls: kuvat.length ? kuvat.map(kuvaArvo) : null } : { image_url: kuvat.length ? kuvaArvo(kuvat[0]) : null }),
+    ...gen.runko,
   };
   const rigRunko = (inputTask) => ({
     input_task_id: inputTask,
     animation_type: tyyppi,
     ...(tyyppi === 'biped' ? { skeleton_template: 'mixamo', height_meters: Number(l.korkeus || 1.8) } : {}),
+    // Nelijalkaiselle ei saa lähettää skeleton_templatea. Pituus vain, jos se on annettu.
+    ...(tyyppi === 'quadruped' && l.korkeus ? { height_meters: Number(l.korkeus) } : {}),
   });
 
   // Krediittiarvio.
   const teeMalli = !l['malli-task'] && !l['rig-task'];
   const teeRig = rigataan && !l['rig-task'];
   const teeAnim = rigataan && !l['ilman-animaatioita'] && klipit.length > 0;
-  const arvio = (teeMalli ? HINNAT.kuva3d : 0) + (teeRig ? HINNAT.rig : 0) + (teeAnim ? klipit.length * HINNAT.animaatio : 0);
+  const osat = [
+    teeMalli && [`${monikuva ? 'monikuva' : 'kuva'}→3D (${gen.kuvaus})`, gen.hinta],
+    teeRig && [`rigaus (${tyyppi})`, HINNAT.rig],
+    teeAnim && [`${klipit.length} klippiä × ${HINNAT.animaatio}`, klipit.length * HINNAT.animaatio],
+  ].filter(Boolean);
+  const arvio = osat.reduce((a, [, h]) => a + h, 0);
 
   console.log(lihava(`Meshy-putki: ${malli.nimi} (${id})`));
   console.log(`  Kohde: ${suhteellinen(p.source)}/`);
-  console.log(`  Arvio: noin ${arvio} krediittiä (API-hinnat 12/2026).`);
+  console.log(`  Arvio: noin ${arvio} krediittiä (API-hinnat 12/2026): ${osat.map(([n, h]) => `${n} ${h}`).join(' + ') || '-'}.`);
+  if (!rigataan) console.log('  Ei rigausta eikä animaatioita (luukartta "ei").');
   if (teeAnim) console.log(`  Klipit (erä ${era}): ${klipit.map((k) => `${k.peli}=${k.meshy_id}`).join(', ')}`);
 
   if (kuiva) {
@@ -151,8 +244,8 @@ async function main() {
     else console.log(keltainen('\nKuivaharjoitus: mitään ei lähetetä.'));
     const n = (s) => console.log(lihava(`\n${s}`));
     if (teeMalli) {
-      if (!l.kuva) console.log(punainen('  Puuttuu --kuva.'));
-      n(`1) POST ${API}/image-to-3d`); console.log(lyhenna(kuvaRunko));
+      if (!kuvat.length) console.log(punainen('  Puuttuu --kuva tai --kuvat.'));
+      n(`1) POST ${API}${genPolku}`); console.log(lyhenna(kuvaRunko));
       console.log(`   → odotetaan GET ${API}/tasks/{id} → lataa output.model_urls.glb → ${id}/meshy-malli.glb`);
     }
     if (teeRig) {
@@ -180,12 +273,12 @@ async function main() {
 
   let malliTask = l['malli-task'] || null;
   if (teeMalli) {
-    if (!l.kuva) throw new Error('Anna --kuva.');
-    console.log('\n1) Kuva → 3D (Meshy T2.5 + N1)');
-    const { data } = await pyynto('POST', '/image-to-3d', kuvaRunko);
+    if (!kuvat.length) throw new Error('Anna --kuva tai --kuvat.');
+    console.log(`\n1) ${monikuva ? `Monikuva (${kuvat.length})` : 'Kuva'} → 3D (${gen.kuvaus})`);
+    const { data } = await pyynto('POST', genPolku, kuvaRunko);
     const t = await odotaTehtava(data.id, 'Kuva → 3D');
     await lataa(t.output?.model_urls?.glb, path.join(p.source, 'meshy-malli.glb'));
-    kirjaa('image-to-3d', t, kuvaRunko);
+    kirjaa(genPolku.slice(1), t, kuvaRunko);
     malliTask = t.id;
   }
 

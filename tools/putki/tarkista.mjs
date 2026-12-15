@@ -120,9 +120,28 @@ export function lepoRajat(scene) {
 }
 
 /**
- * Katsesuunta varpaista lepoasennossa: kulma asteina +Z-akselista (0 = katsoo +Z, pelin suunta).
- * Palauttaa null, jos varvasluita ei löydy.
+ * Katsesuunta lepoasennossa: kulma asteina +Z-akselista (0 = katsoo +Z, pelin suunta).
+ * Nelijalkaiset: hännän tyvestä päähän (luut tail ja head). Muut: varpaista. null, jos kumpaakaan ei ole.
  */
+export function katseLuista(root) {
+  const nimi = (n) => n.getName().toLowerCase().replace(/[^a-z0-9]/g, '');
+  const kielletty = (n) => /(end|top|tip|front|nub)/.test(n);
+  const nivelet = [...new Set(root.listSkins().flatMap((s) => s.listJoints()))];
+  const syvyys = (n) => { let d = 0; for (let p = n.getParentNode(); p; p = p.getParentNode()) d++; return d; };
+  const paat = nivelet.filter((j) => nimi(j).includes('head') && !kielletty(nimi(j)))
+    .sort((a, b) => (nimi(b).endsWith('head') - nimi(a).endsWith('head')) || syvyys(b) - syvyys(a));
+  const hannat = nivelet.filter((j) => nimi(j).includes('tail') && !kielletty(nimi(j))).sort((a, b) => syvyys(a) - syvyys(b));
+  if (paat.length && hannat.length) {
+    const a = hannat[0].getWorldMatrix(), b = paat[0].getWorldMatrix();
+    const dx = b[12] - a[12], dy = b[13] - a[13], dz = b[14] - a[14];
+    if (Math.hypot(dx, dz) >= 0.3 * Math.hypot(dx, dy, dz) && Math.hypot(dx, dz) > 1e-6) {
+      return Math.round((Math.atan2(dx, dz) * 180) / Math.PI);
+    }
+  }
+  return katseVarpaista(root);
+}
+
+/** Katsesuunta varpaista (ihmishahmot). Palauttaa null, jos varvasluita ei löydy. */
 export function katseVarpaista(root) {
   let dx = 0, dz = 0, loytyi = false;
   for (const skin of root.listSkins()) {
@@ -194,7 +213,7 @@ export async function analysoi(glbPolku) {
     alinY: Number(b.min[1].toFixed(3)),
     keskiX: Number(((b.max[0] + b.min[0]) / 2).toFixed(3)),
     keskiZ: Number(((b.max[2] + b.min[2]) / 2).toFixed(3)),
-    katse: katseVarpaista(root),
+    katse: katseLuista(root),
   };
 
   return {
@@ -233,8 +252,12 @@ export function vertaa(raportti, malli, luukartat, klipit) {
     else if (!Object.keys(kartta.kartta || {}).length) varoitukset.push(`Luukartta "${lk}" on vielä tyhjä. Täytä se tämän mallin luunimillä.`);
     else {
       kattavuus = kartoitaLuut(raportti.luut, kartta);
-      const puuttuu = Object.entries(kattavuus).filter(([, v]) => !v).map(([k]) => k);
+      // 'valinnaiset' pivotit (esim. suden leuka) ovat vain varoituksia: peli pärjää ilman niitä.
+      const valinnaiset = new Set(kartta.valinnaiset || []);
+      const puuttuu = Object.entries(kattavuus).filter(([k, v]) => !v && !valinnaiset.has(k)).map(([k]) => k);
+      const puuttuuValinnainen = Object.entries(kattavuus).filter(([k, v]) => !v && valinnaiset.has(k)).map(([k]) => k);
       if (puuttuu.length) virheet.push(`Luukartasta puuttuu ${puuttuu.length} pivottia: ${puuttuu.join(', ')}.`);
+      if (puuttuuValinnainen.length) varoitukset.push(`Valinnaisia pivotteja puuttuu: ${puuttuuValinnainen.join(', ')}.`);
       if (!kartta.tarkistettu) varoitukset.push(`Luukarttaa "${lk}" ei ole vielä vahvistettu oikealla mallilla (luukartat.json: tarkistettu=false).`);
     }
   }
@@ -252,7 +275,7 @@ export function vertaa(raportti, malli, luukartat, klipit) {
 
   const m = raportti.mitat;
   if (Math.abs(m.alinY) > 0.05) varoitukset.push(`Alin kohta on y=${m.alinY}. Origon pitäisi olla jaloissa (y=0).`);
-  if (m.katse !== null && Math.abs(m.katse) > 45) varoitukset.push(`Varpaiden mukaan hahmo katsoo ${m.katse}° sivuun +Z-suunnasta. Pelissä hahmon pitää katsoa +Z-suuntaan.`);
+  if (m.katse !== null && Math.abs(m.katse) > 45) varoitukset.push(`Luiden mukaan hahmo katsoo ${m.katse}° sivuun +Z-suunnasta. Pelissä hahmon pitää katsoa +Z-suuntaan.`);
   if (Math.abs(m.keskiX) > 0.2 || Math.abs(m.keskiZ) > 0.2) varoitukset.push(`Malli ei ole keskellä (x=${m.keskiX}, z=${m.keskiZ}).`);
   if (malli?.tyyppi === 'hahmo' && (m.korkeus < 1.4 || m.korkeus > 2.4)) varoitukset.push(`Korkeus ${m.korkeus} m on outo pelaajahahmolle (peli: noin 1,8–2,0 m).`);
   if (raportti.laajennukset.includes('KHR_draco_mesh_compression')) varoitukset.push('Draco-pakkaus: three.js r128 tarvitsee DRACOLoaderin ja dekooderin.');
@@ -276,7 +299,7 @@ function tulosta(r, v, malli) {
   rivi('Laajennukset', r.laajennukset.join(', ') || '-');
   if (v.luukartta) {
     console.log('  Luukartta:');
-    for (const [p, o] of Object.entries(v.luukartta)) console.log(`    ${p.padEnd(6)} ${o ? vihrea('✓ ' + o.luu) : punainen('✗ puuttuu')}`);
+    for (const [p, o] of Object.entries(v.luukartta)) console.log(`    ${p.padEnd(10)} ${o ? vihrea('✓ ' + o.luu) : punainen('✗ puuttuu')}`);
   }
   if (v.klipit) {
     console.log('  Pelin klipit:');
