@@ -13,7 +13,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO, ImageUtils } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { getBounds } from '@gltf-transform/functions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import draco3d from 'draco3dgltf';
 import {
@@ -27,6 +26,119 @@ export async function luoIO() {
     'meshopt.decoder': MeshoptDecoder,
     'draco3d.decoder': await draco3d.createDecoderModule(),
   });
+}
+
+// ---------------------------------------------------------------- lepoasennon rajat
+// glTF-matriisit ovat sarakejärjestyksessä (column-major), kuten three.js:ssä.
+
+function kerro(a, b) {
+  const o = new Array(16);
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    }
+  }
+  return o;
+}
+
+function muunna(m, v, ulos, paino = 1) {
+  const [x, y, z] = v;
+  ulos[0] += paino * (m[0] * x + m[4] * y + m[8] * z + m[12]);
+  ulos[1] += paino * (m[1] * x + m[5] * y + m[9] * z + m[13]);
+  ulos[2] += paino * (m[2] * x + m[6] * y + m[10] * z + m[14]);
+}
+
+/**
+ * Laskee näkymän rajat lepoasennossa niin kuin three.js ne piirtää.
+ * - Staattinen verkko: solmun maailmamatriisi × POSITION.
+ * - Skinnattu verkko: Σ paino × (luun maailmamatriisi × inverseBindMatrix) × POSITION.
+ *   Verkkosolmun oma muunnos jätetään huomiotta (glTF-määrittely), eikä sitä saa laskea kahteen kertaan.
+ * KHR_mesh_quantization toimii itsestään: dekvantisointi on joko solmun muunnoksessa (staattinen)
+ * tai IBM:issä (skinnattu), ja normalisoidut kokonaisluvut puretaan accessorin getElementissä.
+ * Muotoavaimia (morph targets) ei lasketa mukaan.
+ */
+export function lepoRajat(scene) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  const v = [0, 0, 0], p = [0, 0, 0], j = [0, 0, 0, 0], w = [0, 0, 0, 0];
+  scene.traverse((node) => {
+    const mesh = node.getMesh();
+    if (!mesh) return;
+    const skin = node.getSkin();
+    let nivelMatriisit = null;
+    if (skin) {
+      const ibm = skin.getInverseBindMatrices();
+      const m = new Array(16);
+      nivelMatriisit = skin.listJoints().map((joint, i) => {
+        const b = ibm ? ibm.getElement(i, m) : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+        return kerro(joint.getWorldMatrix(), b);
+      });
+    }
+    const solmuM = node.getWorldMatrix();
+    for (const prim of mesh.listPrimitives()) {
+      const pos = prim.getAttribute('POSITION');
+      if (!pos) continue;
+      const sarjat = [];
+      if (nivelMatriisit) {
+        for (let s = 0; ; s++) {
+          const ja = prim.getAttribute(`JOINTS_${s}`), wa = prim.getAttribute(`WEIGHTS_${s}`);
+          if (!ja || !wa) break;
+          sarjat.push([ja, wa]);
+        }
+      }
+      for (let i = 0; i < pos.getCount(); i++) {
+        pos.getElement(i, v);
+        p[0] = p[1] = p[2] = 0;
+        if (sarjat.length) {
+          let summa = 0;
+          for (const [, wa] of sarjat) {
+            wa.getElement(i, w);
+            summa += w[0] + w[1] + w[2] + w[3];
+          }
+          for (const [ja, wa] of sarjat) {
+            ja.getElement(i, j);
+            wa.getElement(i, w);
+            for (let k = 0; k < 4; k++) {
+              if (w[k] > 0 && summa > 0) muunna(nivelMatriisit[j[k]], v, p, w[k] / summa);
+            }
+          }
+          // Painot nollia: three.js (normalizeSkinWeights) antaa koko painon ensimmäiselle luulle.
+          if (!(summa > 0)) {
+            sarjat[0][0].getElement(i, j);
+            muunna(nivelMatriisit[j[0]], v, p);
+          }
+        } else {
+          muunna(solmuM, v, p);
+        }
+        for (let k = 0; k < 3; k++) {
+          if (p[k] < min[k]) min[k] = p[k];
+          if (p[k] > max[k]) max[k] = p[k];
+        }
+      }
+    }
+  });
+  return { min, max };
+}
+
+/**
+ * Katsesuunta varpaista lepoasennossa: kulma asteina +Z-akselista (0 = katsoo +Z, pelin suunta).
+ * Palauttaa null, jos varvasluita ei löydy.
+ */
+export function katseVarpaista(root) {
+  let dx = 0, dz = 0, loytyi = false;
+  for (const skin of root.listSkins()) {
+    for (const joint of skin.listJoints()) {
+      const n = joint.getName().toLowerCase();
+      if (!n.includes('toe') || n.includes('end')) continue;
+      const jalka = joint.getParentNode();
+      if (!jalka) continue;
+      const a = jalka.getWorldMatrix(), b = joint.getWorldMatrix();
+      dx += b[12] - a[12];
+      dz += b[14] - a[14];
+      loytyi = true;
+    }
+  }
+  if (!loytyi || Math.hypot(dx, dz) < 1e-6) return null;
+  return Math.round((Math.atan2(dx, dz) * 180) / Math.PI);
 }
 
 function kolmiot(prim) {
@@ -73,7 +185,8 @@ export async function analysoi(glbPolku) {
     return { nimi: a.getName(), kesto: Number(kesto.toFixed(3)), kanavia: a.listChannels().length };
   });
 
-  const b = getBounds(scene);
+  const b = lepoRajat(scene);
+  if (!b.min.every(Number.isFinite)) throw new Error('Mallissa ei ole yhtään verkkoa, jolla on POSITION.');
   const mitat = {
     korkeus: Number((b.max[1] - b.min[1]).toFixed(3)),
     leveys: Number((b.max[0] - b.min[0]).toFixed(3)),
@@ -81,6 +194,7 @@ export async function analysoi(glbPolku) {
     alinY: Number(b.min[1].toFixed(3)),
     keskiX: Number(((b.max[0] + b.min[0]) / 2).toFixed(3)),
     keskiZ: Number(((b.max[2] + b.min[2]) / 2).toFixed(3)),
+    katse: katseVarpaista(root),
   };
 
   return {
@@ -138,6 +252,7 @@ export function vertaa(raportti, malli, luukartat, klipit) {
 
   const m = raportti.mitat;
   if (Math.abs(m.alinY) > 0.05) varoitukset.push(`Alin kohta on y=${m.alinY}. Origon pitäisi olla jaloissa (y=0).`);
+  if (m.katse !== null && Math.abs(m.katse) > 45) varoitukset.push(`Varpaiden mukaan hahmo katsoo ${m.katse}° sivuun +Z-suunnasta. Pelissä hahmon pitää katsoa +Z-suuntaan.`);
   if (Math.abs(m.keskiX) > 0.2 || Math.abs(m.keskiZ) > 0.2) varoitukset.push(`Malli ei ole keskellä (x=${m.keskiX}, z=${m.keskiZ}).`);
   if (malli?.tyyppi === 'hahmo' && (m.korkeus < 1.4 || m.korkeus > 2.4)) varoitukset.push(`Korkeus ${m.korkeus} m on outo pelaajahahmolle (peli: noin 1,8–2,0 m).`);
   if (raportti.laajennukset.includes('KHR_draco_mesh_compression')) varoitukset.push('Draco-pakkaus: three.js r128 tarvitsee DRACOLoaderin ja dekooderin.');
@@ -152,7 +267,7 @@ function tulosta(r, v, malli) {
   const bud = malli?.budjetti;
   rivi('Kolmiot', `${r.kolmiot}${bud ? ` / ${bud.kolmiot}` : ''}`);
   rivi('Tiedosto', `${kt(r.tavut)}${bud ? ` / ${bud.kt} kt` : ''}`);
-  rivi('Mitat', `korkeus ${r.mitat.korkeus} m, leveys ${r.mitat.leveys} m, alin y ${r.mitat.alinY}`);
+  rivi('Mitat', `korkeus ${r.mitat.korkeus} m, leveys ${r.mitat.leveys} m, alin y ${r.mitat.alinY}${r.mitat.katse === null ? '' : `, katse ${r.mitat.katse}° +Z:sta`}`);
   rivi('Verkot', r.verkot.map((x) => `${x.nimi} (${x.kolmiot}${x.skinnattu ? ', skin' : ''})`).join(', ') || '-');
   rivi('Materiaalit', String(r.materiaalit));
   rivi('Tekstuurit', r.tekstuurit.map((t) => `${t.nimi} ${t.leveys}×${t.korkeus} ${t.tyyppi} ${kt(t.tavut)}`).join(', ') || '-');

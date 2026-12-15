@@ -68,6 +68,37 @@ export function etsiMalli(m, id) {
 
 export const tanaan = () => new Date().toISOString().slice(0, 10);
 
+export const BLENDER_MACOS = '/Applications/Blender.app/Contents/MacOS/Blender';
+
+const onAjettava = (p) => {
+  try {
+    return fs.statSync(p).isFile() && (process.platform === 'win32' || (fs.statSync(p).mode & 0o111) !== 0);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Etsii Blenderin: 1) ympäristömuuttuja BLENDER, 2) blender PATHista,
+ * 3) /Applications/Blender.app/Contents/MacOS/Blender. Palauttaa polun tai null.
+ * Jos BLENDER on asetettu mutta polkua ei löydy, se on virhe (ei hiljaista ohitusta).
+ */
+export function etsiBlender(env = process.env) {
+  if (env.BLENDER) {
+    if (!onAjettava(env.BLENDER)) throw new Error(`BLENDER=${env.BLENDER}, mutta sitä ohjelmaa ei löydy tai sitä ei voi ajaa.`);
+    return env.BLENDER;
+  }
+  const nimet = process.platform === 'win32' ? ['blender.exe'] : ['blender'];
+  for (const kansio of String(env.PATH || '').split(path.delimiter)) {
+    if (!kansio) continue;
+    for (const n of nimet) {
+      const p = path.join(kansio, n);
+      if (onAjettava(p)) return p;
+    }
+  }
+  return onAjettava(BLENDER_MACOS) ? BLENDER_MACOS : null;
+}
+
 /**
  * Normalisoi luun nimen vertailua varten samalla tavalla kuin three.js
  * (r128 PropertyBinding.sanitizeNodeName poistaa merkit [ ] . : /),

@@ -104,23 +104,18 @@ Ilmaistaso ei riitä: sillä voi ladata vain Meshy 6 Lite -malleja (10/kk), ja a
 3. Tallenna lisenssitieto manifestiin, kun ensimmäinen malli on valmis (esim. `"Meshy Starter: yksityinen, kaupallinen käyttö"`).
 
 ### 5.2 Blender 5.2 LTS (macOS)
-1. Lataa **Blender 5.2 LTS** osoitteesta https://www.blender.org/download/lts/ (Apple Silicon -versio, jos Mac on M-sarjaa).
-2. Avaa .dmg ja vedä **Blender.app** Ohjelmat-kansioon (`/Applications`).
-3. Avaa Blender kerran tavallisesti, jotta macOS hyväksyy sen.
-4. Lisää `blender`-komento PATHiin (symlinkki toimii myös Claude Coden komentoriviltä):
-   ```
-   sudo mkdir -p /usr/local/bin
-   sudo ln -sf /Applications/Blender.app/Contents/MacOS/Blender /usr/local/bin/blender
-   blender --version        # pitää näyttää "Blender 5.2..."
-   ```
-   Pelkkä `alias` tiedostossa `~/.zshrc` ei riitä, koska skriptit eivät lue aliaksia.
-5. Homebrew (`brew install --cask blender`) asentaa uusimman version, joka ei välttämättä ole LTS. Käytä mieluummin LTS-latausta.
+**Blender 5.2.6 LTS on jo asennettu** Jaakon koneelle: `/Applications/Blender.app`. Symlinkkiä tai PATH-muutosta ei tarvita.
+
+- Komento on `/Applications/Blender.app/Contents/MacOS/Blender`. `blender`-komentoa ei ole PATHissa, joten tämän dokumentin `blender ...` tarkoittaa tuota koko polkua.
+- Node-skriptit löytävät Blenderin itse (`etsiBlender()` tiedostossa `tools/putki/yhteiset.mjs`). Järjestys: ympäristömuuttuja `BLENDER` → `blender` PATHista → `/Applications/Blender.app/Contents/MacOS/Blender`.
+- Toinen Blender-versio testeihin: `BLENDER=/polku/Blender npm run testaa`.
+- Jos Blender asennetaan joskus uudelleen: lataa **5.2 LTS** osoitteesta https://www.blender.org/download/lts/ ja vedä Blender.app Ohjelmat-kansioon. Homebrew asentaa uusimman version, joka ei välttämättä ole LTS.
 
 ### 5.3 Node-työkalut
 ```
 cd tools
 npm install          # asentaa gltf-transformin, meshoptimizerin, dracon ja sharpin
-npm run testaa       # 18 testiä, kaikkien pitää olla "ok"
+npm run testaa       # putken testit (myös siivoa.py oikealla Blenderillä), kaikkien pitää olla "ok"
 ```
 
 ---
@@ -235,7 +230,7 @@ assets/source/viikinki/
 
 Repon juuresta:
 ```
-blender -b --python-exit-code 1 -P tools/putki/siivoa.py -- \
+/Applications/Blender.app/Contents/MacOS/Blender -b --python-exit-code 1 -P tools/putki/siivoa.py -- \
   --sisaan assets/source/viikinki/meshy-animaatiot-era1.glb \
   --ulos   assets/source/viikinki/viikinki-siivottu.glb \
   --id viikinki --korkeus 1.8 --kolmiot 15000 --kaanna auto
@@ -245,8 +240,8 @@ Skripti:
 1. tuo GLB:n (tai FBX:n)
 2. poistaa kamerat, valot, tyhjät verkot ja irralliset tyhjät objektit (`socket_*`-nimiset säilyvät)
 3. tarkistaa katsesuunnan varpaista. Pelissä viikinki katsoo **+Z-suuntaan** (`makeViking`: nenä ja silmät z > 0, `P.ry = atan2(mx, mz)`), eli Blenderissä −Y-suuntaan. `--kaanna auto` kääntää tarvittaessa 90°:n välein.
-4. skaalaa pituuden 1,8 metriin lepoasennossa
-5. siirtää origon jalkoihin (alin kohta y = 0, keskellä x = z = 0)
+4. skaalaa pituuden 1,8 metriin lepoasennossa. Mitataan vain vietävät verkot evaluoituna (skinnaus mukana) maailmakoordinaateissa. glTF-tuojan luunmuoto (`Icosphere` piilokokoelmassa `glTF_not_exported`) ei kuulu malliin, ja se poistetaan.
+5. siirtää origon jalkoihin (alin kohta y = 0, keskellä x = z = 0). Kääntö, skaala ja siirto leivotaan luihin, verkkoon ja lantion sijaintiavaimiin, joten GLB:n `Armature`-juuren muunnos on identiteetti. Lopuksi skripti mittaa uudelleen ja pysähtyy virheeseen, jos korkeus heittää yli 1 % tai alin kohta yli 1 cm.
 6. karsii kolmiot budjettiin (Decimate/Collapse ennen Armature-modifieria, luupainot säilyvät)
 7. nimeää klipit pelin nimille (`klipit.json`) ja laittaa jokaisen omalle NLA-raidalleen
 8. vie GLB:n (Y ylös, ei pakkausta)
@@ -274,7 +269,9 @@ node putki/tarkista.mjs --id viikinki
 ```
 Näyttää kolmiot, tiedostokoon, tekstuurien koot, luut, klipit, mitat ja luukartan kattavuuden (13 pivottia). Lopuksi **VIHREÄ** tai **PUNAINEN**:
 - Punainen: kolmiot, tiedostokoko tai tekstuuri yli budjetin, tai luukartasta puuttuu pivotteja.
-- Keltaiset varoitukset: puuttuvat klipit, origo ei jaloissa, outo pituus, pakkaus.
+- Keltaiset varoitukset: puuttuvat klipit, origo ei jaloissa, outo pituus, katse ei +Z-suuntaan, pakkaus.
+
+Mitat lasketaan niin kuin three.js piirtää mallin lepoasennossa. Skinnatuille verkoille: luun maailmamatriisi × inverseBindMatrix × kärki painoilla. Verkkosolmun omaa muunnosta ei käytetä (glTF-määrittely). KHR_mesh_quantization toimii, koska dekvantisointi on IBM:issä tai solmussa. Katse lasketaan varvasluista (`katse 0°` = +Z).
 
 Punainen korjataan ennen kuin Leo katsoo mallin. `--json` antaa saman raportin koneluettavana.
 
@@ -389,7 +386,7 @@ node putki/hyvaksy.mjs X --kylla
 - **Web-sovelluksen asetusten nimet** (T2.5, N1, A-Pose, All Added) tarkistetaan, kun tili on olemassa. **[epävarma]**
 - **Klippien nimet GLB:ssä:** API v2:n mukaan klippi nimetään kirjaston avaimella (esim. `Charged_Axe_Chop`), ja rigauksen peruskävelyt ovat `Walking` ja `Running`. `siivoa.py` tunnistaa myös pidemmät nimet, kuten `Armature|Idle|baselayer`. **[tarkistetaan]**
 - **meshopt ja r128:** pakkaus pysyy pois päältä, kunnes toinen agentti on testannut sen.
-- **siivoa.py ajetaan Blenderissä ensimmäistä kertaa viikingin kanssa.** Syntaksi on tarkistettu, mutta Blenderiä ei ollut tällä koneella. Varaa aikaa yhteen korjauskierrokseen.
+- **siivoa.py on testattu Blender 5.2.6 LTS:llä testiukolla** (myös siirretyllä ja skaalatulla Armature-juurella). Oikea Meshy-malli ajetaan ensimmäistä kertaa viikingin kanssa.
 - **Nelijalkaiset (susi):** web-sovelluksen ohjeen mukaan nelijalkaisille tulee vain kävely, API:ssa on suden klipit. Tarkistetaan suden kohdalla, ja tarvittaessa käytetään API:a.
 
 ---
