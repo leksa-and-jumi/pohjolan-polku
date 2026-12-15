@@ -1,3 +1,14 @@
 {
-  "assets/staging/viikinki/viikinki.glb": "/_blob/b402de7ab526abc6c4fdae5c3df3cbd3"
+  "assets/staging/viikinki/viikinki.glb": "/_blob/b402de7ab526abc6c4fdae5c3df3cbd3",
+  "assets/models/viikinki.glb": "/_blob/b402de7ab526abc6c4fdae5c3df3cbd3",
+  "assets/staging/kuusi-a/kuusi-a.glb": "/_blob/8d800b180ebf4abb6a59b62cd5c8ff0b",
+  "assets/staging/kuusi-b/kuusi-b.glb": "/_blob/ffed9691a7306e0328cbd30b8db65709",
+  "assets/staging/kuusi-c/kuusi-c.glb": "/_blob/bfa64d21f7b9d96fd51a5634126e5511",
+  "assets/staging/koivu-a/koivu-a.glb": "/_blob/89c11e169b28306550ec662c50f890e1",
+  "assets/staging/koivu-b/koivu-b.glb": "/_blob/747ef8415832b90c2be15906c86bf757",
+  "assets/staging/kivi-a/kivi-a.glb": "/_blob/a0375e3cd15873484bbb082458425286",
+  "assets/staging/kivi-b/kivi-b.glb": "/_blob/22335146df9c5e2a0c9ce19dc75116b4",
+  "assets/staging/kivi-c/kivi-c.glb": "/_blob/c1886c42e02694286874374d9cb3c5d1",
+  "assets/staging/kanto-a/kanto-a.glb": "/_blob/aacf5004387f4699bf438ad85ea885cb",
+  "assets/staging/kanto-b/kanto-b.glb": "/_blob/5b956801dae4815cce84c1a7fd2ff5b1"
 }
