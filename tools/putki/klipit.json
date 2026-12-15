@@ -1,0 +1,27 @@
+{
+  "versio": 1,
+  "selitys": "Animaatioklipit mallikohtaisesti. 'peli' = klipin nimi pelissä ja GLB:ssä siivouksen jälkeen. 'meshy_id' = Meshyn animaatiokirjaston action_id. 'meshy_avain' = klipin nimi Meshyn GLB:ssä. 'vaihtoehdot' = muita nimiä, joista klippi tunnistetaan (esim. rigauksen mukana tulevat Walking ja Running). 'era' 1 = ensimmäinen Meshy-pyyntö (enintään 10 klippiä per pyyntö). Kirjasto ja esikatselut: https://docs.meshy.ai/api/animation-library. ID:t tarkistettu 15.12.2026. Leo saa vaihtaa klipin, jos esikatselu näyttää paremmalta.",
+  "mallit": {
+    "viikinki": {
+      "luukartta": "humanoidi",
+      "klipit": [
+        { "peli": "idle",  "meshy_id": 0,   "meshy_avain": "Idle",                   "era": 1, "kuvaus": "Seisoo paikallaan, hengittää." },
+        { "peli": "walk",  "meshy_id": 692, "meshy_avain": "walking_2_inplace",      "era": 1, "vaihtoehdot": ["Walking"], "kuvaus": "Kävely paikallaan (peli liikuttaa hahmoa itse)." },
+        { "peli": "run",   "meshy_id": 658, "meshy_avain": "run_fast_2_inplace",     "era": 1, "vaihtoehdot": ["Running"], "kuvaus": "Juoksu paikallaan." },
+        { "peli": "jump",  "meshy_id": 466, "meshy_avain": "Regular_Jump",           "era": 1, "kuvaus": "Hyppy (P.vy). Peli hoitaa korkeuden, klippi vain asennon." },
+        { "peli": "chop",  "meshy_id": 237, "meshy_avain": "Charged_Axe_Chop",       "era": 1, "kuvaus": "Kirveellä puuhun (CHOP)." },
+        { "peli": "mine",  "meshy_id": 128, "meshy_avain": "Heavy_Hammer_Swing",     "era": 1, "kuvaus": "Hakku kiveen (MINE): kahden käden lyönti ylhäältä." },
+        { "peli": "slash", "meshy_id": 219, "meshy_avain": "Right_Hand_Sword_Slash", "era": 1, "kuvaus": "Miekan tai kirveen isku vihollista kohti (SLASH)." },
+        { "peli": "block", "meshy_id": 138, "meshy_avain": "Block1",                 "era": 1, "kuvaus": "Kilpi ylös (P.block)." },
+        { "peli": "bow",   "meshy_id": 224, "meshy_avain": "Archery_Shot",           "era": 1, "kuvaus": "Jousen jännitys ja laukaus (P.drawing)." },
+        { "peli": "hurt",  "meshy_id": 178, "meshy_avain": "Hit_Reaction",           "era": 1, "kuvaus": "Osuman nytkähdys." },
+        { "peli": "punch", "meshy_id": 192, "meshy_avain": "Right_Jab_from_Guard",   "era": 2, "kuvaus": "Nyrkkilyönti ilman asetta (PUNCH)." },
+        { "peli": "death", "meshy_id": 8,   "meshy_avain": "Dead",                   "era": 2, "kuvaus": "Varalla. Peli käyttää kuolemaan ragdollia (mkRag)." }
+      ],
+      "proseduraaliset": {
+        "tap": "Vasaran naputus rakentaessa (TAP) jää pose-järjestelmälle.",
+        "aim": "Tähtäys, pään kääntö ja kilven tarkka asento lisätään luihin mixerin jälkeen."
+      }
+    }
+  }
+}
