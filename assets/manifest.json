@@ -5,8 +5,8 @@
       "id": "viikinki",
       "nimi": "Pelaajan viikinki",
       "tyyppi": "hahmo",
-      "tila": "staging",
-      "tiedosto": "assets/staging/viikinki/viikinki.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/viikinki.glb",
       "budjetti": {
         "kolmiot": 15000,
         "kt": 2000,
@@ -15,7 +15,7 @@
       "luukartta": "humanoidi",
       "lahde": "Meshy: Nano Banana Pro -konsepti (kuva 3) → T2.5 + N1, rigaus mixamo, 10 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-15",
       "muistiinpanot": "Ensimmäinen versio: kevyt optimointi (pakkaus: ei). Tarkempi optimointi, kun malli on hyväksytty."
     },
     {
