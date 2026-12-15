@@ -1,0 +1,25 @@
+{
+  "name": "pohjolan-polku-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pohjolan polun 3D-assettiputken työkalut (gltf-transform). Asennus: cd tools && npm install",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "testi-glb": "node putki/testi/tee-testi.mjs",
+    "optimoi": "node putki/optimoi.mjs",
+    "tarkista": "node putki/tarkista.mjs",
+    "hyvaksy": "node putki/hyvaksy.mjs",
+    "meshy": "node putki/meshy.mjs",
+    "testaa": "node putki/testi/aja-testit.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "draco3dgltf": "^1.5.7",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6"
+  }
+}

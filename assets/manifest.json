@@ -1,0 +1,18 @@
+{
+  "versio": 1,
+  "mallit": [
+    {
+      "id": "viikinki",
+      "nimi": "Pelaajan viikinki",
+      "tyyppi": "hahmo",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": { "kolmiot": 15000, "kt": 2000, "tekstuuri": 1024 },
+      "luukartta": "humanoidi",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": ""
+    }
+  ]
+}

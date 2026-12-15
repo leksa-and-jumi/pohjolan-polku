@@ -1,0 +1,196 @@
+// Tarkistaa GLB:n ja vertaa sitä manifestin budjettiin.
+//
+// Käyttö (tools-kansiossa):
+//   node putki/tarkista.mjs --id viikinki                 (tarkistaa assets/staging/viikinki/viikinki.glb)
+//   node putki/tarkista.mjs polku/malli.glb --id viikinki (tarkistaa annetun tiedoston viikingin budjetilla)
+// Lisäliput:
+//   --manifesti polku   toinen manifesti (testeihin)
+//   --json              tulostaa raportin JSON-muodossa
+// Paluuarvo: 0 = vihreä, 1 = punainen, 2 = virhe.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { NodeIO, ImageUtils } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { getBounds } from '@gltf-transform/functions';
+import { MeshoptDecoder } from 'meshoptimizer';
+import draco3d from 'draco3dgltf';
+import {
+  lueLiput, tarkistaId, polut, lueManifesti, etsiMalli, lueJson, kartoitaLuut, normalisoiKlippi,
+  MANIFESTI, LUUKARTAT, KLIPIT, vihrea, punainen, keltainen, lihava, kt,
+} from './yhteiset.mjs';
+
+export async function luoIO() {
+  await MeshoptDecoder.ready;
+  return new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+    'meshopt.decoder': MeshoptDecoder,
+    'draco3d.decoder': await draco3d.createDecoderModule(),
+  });
+}
+
+function kolmiot(prim) {
+  const n = prim.getIndices() ? prim.getIndices().getCount() : prim.getAttribute('POSITION').getCount();
+  const tila = prim.getMode();
+  if (tila === 4) return Math.floor(n / 3); // TRIANGLES
+  if (tila === 5 || tila === 6) return Math.max(0, n - 2); // STRIP, FAN
+  return 0; // pisteet ja viivat
+}
+
+/** Lukee GLB:n ja palauttaa raportin (ei vertaa budjettiin). */
+export async function analysoi(glbPolku) {
+  const io = await luoIO();
+  const doc = await io.read(glbPolku);
+  const root = doc.getRoot();
+  const scene = root.getDefaultScene() || root.listScenes()[0];
+
+  let kolmioita = 0;
+  const verkot = [];
+  scene.traverse((node) => {
+    const mesh = node.getMesh();
+    if (!mesh) return;
+    let k = 0;
+    for (const p of mesh.listPrimitives()) k += kolmiot(p);
+    kolmioita += k;
+    verkot.push({ nimi: mesh.getName() || node.getName(), kolmiot: k, skinnattu: !!node.getSkin() });
+  });
+
+  const tekstuurit = root.listTextures().map((t) => {
+    const kuva = t.getImage();
+    const koko = kuva ? ImageUtils.getSize(kuva, t.getMimeType()) : null;
+    return { nimi: t.getName() || t.getURI() || '(nimetön)', tyyppi: t.getMimeType(), leveys: koko?.[0] ?? null, korkeus: koko?.[1] ?? null, tavut: kuva ? kuva.byteLength : 0 };
+  });
+
+  const luut = [];
+  for (const skin of root.listSkins()) for (const j of skin.listJoints()) if (!luut.includes(j.getName())) luut.push(j.getName());
+
+  const animaatiot = root.listAnimations().map((a) => {
+    let kesto = 0;
+    for (const s of a.listSamplers()) {
+      const inp = s.getInput();
+      if (inp) kesto = Math.max(kesto, inp.getMax([0])[0]);
+    }
+    return { nimi: a.getName(), kesto: Number(kesto.toFixed(3)), kanavia: a.listChannels().length };
+  });
+
+  const b = getBounds(scene);
+  const mitat = {
+    korkeus: Number((b.max[1] - b.min[1]).toFixed(3)),
+    leveys: Number((b.max[0] - b.min[0]).toFixed(3)),
+    syvyys: Number((b.max[2] - b.min[2]).toFixed(3)),
+    alinY: Number(b.min[1].toFixed(3)),
+    keskiX: Number(((b.max[0] + b.min[0]) / 2).toFixed(3)),
+    keskiZ: Number(((b.max[2] + b.min[2]) / 2).toFixed(3)),
+  };
+
+  return {
+    tiedosto: glbPolku,
+    tavut: fs.statSync(glbPolku).size,
+    kolmiot: kolmioita,
+    verkot,
+    materiaalit: root.listMaterials().length,
+    tekstuurit,
+    luut,
+    animaatiot,
+    mitat,
+    laajennukset: root.listExtensionsUsed().map((e) => e.extensionName),
+  };
+}
+
+/** Vertaa raporttia manifestin malliin. Palauttaa { ok, virheet, varoitukset, luukartta, klipit }. */
+export function vertaa(raportti, malli, luukartat, klipit) {
+  const virheet = [], varoitukset = [];
+  const bud = malli?.budjetti;
+  if (!malli) varoitukset.push('Mallia ei löydy manifestista, joten budjettia ei voi verrata.');
+  if (bud) {
+    if (raportti.kolmiot > bud.kolmiot) virheet.push(`Kolmioita ${raportti.kolmiot}, budjetti ${bud.kolmiot}.`);
+    if (raportti.tavut > bud.kt * 1024) virheet.push(`Tiedosto ${kt(raportti.tavut)}, budjetti ${bud.kt} kt.`);
+    for (const t of raportti.tekstuurit) {
+      if (t.leveys && Math.max(t.leveys, t.korkeus) > bud.tekstuuri) virheet.push(`Tekstuuri "${t.nimi}" on ${t.leveys}×${t.korkeus}, budjetti ${bud.tekstuuri}².`);
+    }
+  }
+
+  let kattavuus = null;
+  const lk = malli?.luukartta || 'ei';
+  if (lk !== 'ei') {
+    const kartta = luukartat[lk];
+    if (!kartta) virheet.push(`Luukarttaa "${lk}" ei ole tiedostossa luukartat.json.`);
+    else if (!raportti.luut.length) virheet.push('Mallissa ei ole luita (skin puuttuu), vaikka luukartta on ' + lk + '.');
+    else if (!Object.keys(kartta.kartta || {}).length) varoitukset.push(`Luukartta "${lk}" on vielä tyhjä. Täytä se tämän mallin luunimillä.`);
+    else {
+      kattavuus = kartoitaLuut(raportti.luut, kartta);
+      const puuttuu = Object.entries(kattavuus).filter(([, v]) => !v).map(([k]) => k);
+      if (puuttuu.length) virheet.push(`Luukartasta puuttuu ${puuttuu.length} pivottia: ${puuttuu.join(', ')}.`);
+      if (!kartta.tarkistettu) varoitukset.push(`Luukarttaa "${lk}" ei ole vielä vahvistettu oikealla mallilla (luukartat.json: tarkistettu=false).`);
+    }
+  }
+
+  let klippiTila = null;
+  const kl = klipit?.mallit?.[malli?.id];
+  if (kl) {
+    const nimet = new Set(raportti.animaatiot.map((a) => normalisoiKlippi(a.nimi)));
+    klippiTila = kl.klipit.map((k) => ({ peli: k.peli, era: k.era, loytyi: nimet.has(normalisoiKlippi(k.peli)) }));
+    const puuttuu = klippiTila.filter((k) => !k.loytyi && k.era === 1).map((k) => k.peli);
+    if (puuttuu.length) varoitukset.push(`Erän 1 klippejä puuttuu: ${puuttuu.join(', ')}.`);
+  } else if (['hahmo', 'vihollinen', 'pieni-vihollinen', 'pomo'].includes(malli?.tyyppi) && !raportti.animaatiot.length) {
+    varoitukset.push('Hahmolla ei ole yhtään animaatioklippiä.');
+  }
+
+  const m = raportti.mitat;
+  if (Math.abs(m.alinY) > 0.05) varoitukset.push(`Alin kohta on y=${m.alinY}. Origon pitäisi olla jaloissa (y=0).`);
+  if (Math.abs(m.keskiX) > 0.2 || Math.abs(m.keskiZ) > 0.2) varoitukset.push(`Malli ei ole keskellä (x=${m.keskiX}, z=${m.keskiZ}).`);
+  if (malli?.tyyppi === 'hahmo' && (m.korkeus < 1.4 || m.korkeus > 2.4)) varoitukset.push(`Korkeus ${m.korkeus} m on outo pelaajahahmolle (peli: noin 1,8–2,0 m).`);
+  if (raportti.laajennukset.includes('KHR_draco_mesh_compression')) varoitukset.push('Draco-pakkaus: three.js r128 tarvitsee DRACOLoaderin ja dekooderin.');
+  if (raportti.laajennukset.includes('EXT_meshopt_compression')) varoitukset.push('Meshopt-pakkaus: varmista, että pelin r128-lataaja osaa purkaa sen.');
+
+  return { ok: virheet.length === 0, virheet, varoitukset, luukartta: kattavuus, klipit: klippiTila };
+}
+
+function tulosta(r, v, malli) {
+  const rivi = (a, b) => console.log(`  ${a.padEnd(16)} ${b}`);
+  console.log(lihava(`\nTarkistus: ${path.basename(r.tiedosto)}`) + (malli ? `  (${malli.id}, ${malli.tyyppi})` : ''));
+  const bud = malli?.budjetti;
+  rivi('Kolmiot', `${r.kolmiot}${bud ? ` / ${bud.kolmiot}` : ''}`);
+  rivi('Tiedosto', `${kt(r.tavut)}${bud ? ` / ${bud.kt} kt` : ''}`);
+  rivi('Mitat', `korkeus ${r.mitat.korkeus} m, leveys ${r.mitat.leveys} m, alin y ${r.mitat.alinY}`);
+  rivi('Verkot', r.verkot.map((x) => `${x.nimi} (${x.kolmiot}${x.skinnattu ? ', skin' : ''})`).join(', ') || '-');
+  rivi('Materiaalit', String(r.materiaalit));
+  rivi('Tekstuurit', r.tekstuurit.map((t) => `${t.nimi} ${t.leveys}×${t.korkeus} ${t.tyyppi} ${kt(t.tavut)}`).join(', ') || '-');
+  rivi('Luut', r.luut.length ? `${r.luut.length}: ${r.luut.join(', ')}` : '-');
+  rivi('Animaatiot', r.animaatiot.map((a) => `${a.nimi} (${a.kesto} s)`).join(', ') || '-');
+  rivi('Laajennukset', r.laajennukset.join(', ') || '-');
+  if (v.luukartta) {
+    console.log('  Luukartta:');
+    for (const [p, o] of Object.entries(v.luukartta)) console.log(`    ${p.padEnd(6)} ${o ? vihrea('✓ ' + o.luu) : punainen('✗ puuttuu')}`);
+  }
+  if (v.klipit) {
+    console.log('  Pelin klipit:');
+    console.log('    ' + v.klipit.map((k) => (k.loytyi ? vihrea(k.peli) : (k.era === 1 ? punainen : keltainen)(k.peli + '?'))).join('  '));
+  }
+  for (const x of v.varoitukset) console.log(keltainen('  ! ' + x));
+  for (const x of v.virheet) console.log(punainen('  ✗ ' + x));
+  console.log(v.ok ? vihrea(lihava('\nTULOS: VIHREÄ – budjetissa.\n')) : punainen(lihava('\nTULOS: PUNAINEN – korjaa yllä olevat virheet.\n')));
+}
+
+async function main() {
+  const l = lueLiput(process.argv.slice(2));
+  const id = l.id ? tarkistaId(l.id) : null;
+  const glb = path.resolve(l._[0] || (id ? polut(id).staging : ''));
+  if (!l._[0] && !id) throw new Error('Anna GLB-tiedosto tai --id.');
+  if (!fs.existsSync(glb)) throw new Error(`Tiedostoa ei löydy: ${glb}`);
+  const manifesti = lueManifesti(l.manifesti ? path.resolve(l.manifesti) : MANIFESTI);
+  const malli = id ? etsiMalli(manifesti, id) : null;
+  if (id && !malli) throw new Error(`Mallia "${id}" ei ole manifestissa.`);
+  const raportti = await analysoi(glb);
+  const v = vertaa(raportti, malli, lueJson(LUUKARTAT), lueJson(KLIPIT));
+  if (l.json) console.log(JSON.stringify({ ...raportti, tulos: v }, null, 2));
+  else tulosta(raportti, v, malli);
+  process.exitCode = v.ok ? 0 : 1;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  main().catch((e) => {
+    console.error(punainen('Virhe: ' + e.message));
+    process.exitCode = 2;
+  });
+}

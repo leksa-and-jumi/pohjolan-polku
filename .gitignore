@@ -1,1 +1,11 @@
 dict.txt
+
+# Raakatiedostot (Meshyn alkuperäiset, .blend). Ei gittiin eikä julkaisuun.
+assets/source/
+
+# Node-riippuvuudet (asennetaan: cd tools && npm install)
+node_modules/
+
+# macOS
+.DS_Store
+
