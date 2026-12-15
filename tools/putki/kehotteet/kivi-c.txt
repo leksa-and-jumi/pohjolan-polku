@@ -1,0 +1,4 @@
+# Flat rock slab (kivi-c). Synkkä Valheim-tyyli 15.12.2026. #-rivit eivät mene kehotteeseen.
+Single low wide flat rock outcrop slab for a 3D game, about two meters wide and half a meter tall, three-quarter view, flat bottom. Layered weathered dark grey stone with cracks, patches of dark moss and pale lichen.
+Stylized 3D game asset in the style of a dark Nordic survival game like Valheim: low-poly shapes with hand-painted, slightly gritty textures, dark muted desaturated palette (deep blackish greens, cold greys, damp browns, faded lichen yellow-green), moody and weathered, irregular ragged natural silhouette, not cartoonish, not cute, no bright saturated colours. Soft even neutral studio lighting, no cast shadows, plain light grey background, no text, no watermark.
+Avoid: base, plinth, pedestal, ground plate, disc under the object, grass, other objects, cartoon style, toy look, bright colours, photorealism.

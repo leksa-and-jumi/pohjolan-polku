@@ -70,7 +70,9 @@ async function main() {
   const maara = Math.min(Math.max(Number(l.maara || 4), 1), 4);
   const ihminen = malli.luukartta === 'humanoidi';
   const asento = l.asento === 'ei' ? null : (l.asento || (ihminen ? 'a-pose' : null));
-  const runko = {
+  // --monikuva: sama hahmo edestä, sivulta ja takaa (Multi-image to 3D:n syötteeksi). Ei asentoa eikä kuvasuhdetta.
+  const monikuva = !!l.monikuva;
+  const runko = monikuva ? { ai_model: aiMalli, prompt: kehote, generate_multi_view: true } : {
     ai_model: aiMalli,
     prompt: kehote,
     ...(asento ? { pose_mode: asento } : { aspect_ratio: l.suhde || '1:1' }),
@@ -83,7 +85,7 @@ async function main() {
   const kansio = polut(id).source;
 
   console.log(lihava(`Konseptikuvat: ${malli.nimi} (${id})`));
-  console.log(`  Kuvamalli: ${aiMalli}, ${maara} kuvaa, asento: ${asento || 'ei'}`);
+  console.log(`  Kuvamalli: ${aiMalli}, ${maara} ${monikuva ? 'kuvasarjaa (edestä, sivulta, takaa)' : 'kuvaa'}, asento: ${monikuva ? '-' : asento || 'ei'}`);
   console.log(`  Kehote (${suhteellinen(kehotePolku)}): ${kehote.length} merkkiä`);
   console.log(`  Kohde: ${suhteellinen(kansio)}/`);
   if (kuiva) {
@@ -107,10 +109,14 @@ async function main() {
       const valmis = await odotaValmis(avain, t.id, `Kuva ${t.i}`);
       const urls = valmis.output?.image_urls || valmis.image_urls || [];
       if (!urls.length) throw new Error('Tehtävä onnistui, mutta kuvaa ei tullut.');
-      const kohde = path.join(kansio, `konsepti-${leima}-${t.i}.png`);
-      await lataa(urls[0], kohde);
-      tulokset.push(kohde);
-      console.log(`  → ${suhteellinen(kohde)}`);
+      const nakymat = monikuva ? ['etu', 'sivu', 'taka'] : [''];
+      for (let k = 0; k < (monikuva ? urls.length : 1); k++) {
+        const nimi = nakymat[k] ?? `n${k + 1}`;
+        const kohde = path.join(kansio, `konsepti-${leima}-${t.i}${nimi ? '-' + nimi : ''}.png`);
+        await lataa(urls[k], kohde);
+        tulokset.push(kohde);
+        console.log(`  → ${suhteellinen(kohde)}`);
+      }
     } catch (e) {
       console.log(punainen(`  ${e.message}`));
     }

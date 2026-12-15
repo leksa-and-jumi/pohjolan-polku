@@ -19,8 +19,25 @@
       "muistiinpanot": "Ensimmäinen versio: kevyt optimointi (pakkaus: ei). Tarkempi optimointi, kun malli on hyväksytty."
     },
     {
-      "id": "kuusi",
-      "nimi": "Kuusi",
+      "id": "susi",
+      "nimi": "Susi",
+      "tyyppi": "vihollinen",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 8000,
+        "kt": 1500,
+        "tekstuuri": 1024
+      },
+      "luukartta": "nelijalkainen",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Yleisin vihollinen. Monikuva → Meshy 7.5 (2k) + Meshy 7 PBR, nelijalkarigi, suden kirjastoklipit."
+    },
+    {
+      "id": "kuusi-a",
+      "nimi": "Kuusi: nuori",
       "tyyppi": "puu",
       "tila": "suunnitteilla",
       "tiedosto": null,
@@ -33,11 +50,45 @@
       "lahde": null,
       "lisenssi": null,
       "pvm": null,
-      "muistiinpanot": "Korvaa pelin proseduraalisen kuusen (pineMs). Runko ja havut erillisinä materiaaleina, jotta maailmojen sävytys toimii."
+      "muistiinpanot": "Kuusimuunnelma a. Korvaa pineMs-puita (deterministinen jako)."
     },
     {
-      "id": "koivu",
-      "nimi": "Koivu",
+      "id": "kuusi-b",
+      "nimi": "Kuusi: iso vanha",
+      "tyyppi": "puu",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 3000,
+        "kt": 500,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Kuusimuunnelma b."
+    },
+    {
+      "id": "kuusi-c",
+      "nimi": "Kuusi: puolikuollut",
+      "tyyppi": "puu",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 3000,
+        "kt": 500,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Kuusimuunnelma c, sopii Mustaan metsään."
+    },
+    {
+      "id": "koivu-a",
+      "nimi": "Koivu: hoikka",
       "tyyppi": "puu",
       "tila": "suunnitteilla",
       "tiedosto": null,
@@ -50,11 +101,28 @@
       "lahde": null,
       "lisenssi": null,
       "pvm": null,
-      "muistiinpanot": "Korvaa pelin proseduraalisen koivun (birchMs). Runko ja lehvästö erillisinä materiaaleina."
+      "muistiinpanot": "Koivumuunnelma a. Korvaa birchMs-puita."
     },
     {
-      "id": "kivi",
-      "nimi": "Kivi",
+      "id": "koivu-b",
+      "nimi": "Koivu: vanha vino",
+      "tyyppi": "puu",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 3000,
+        "kt": 500,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Koivumuunnelma b."
+    },
+    {
+      "id": "kivi-a",
+      "nimi": "Kivi: sammaloitunut lohkare",
       "tyyppi": "kivi",
       "tila": "suunnitteilla",
       "tiedosto": null,
@@ -67,7 +135,75 @@
       "lahde": null,
       "lisenssi": null,
       "pvm": null,
-      "muistiinpanot": "Korvaa pelin kivet (rockMs) ja toimii malmien pohjana (hehkuva suonikuvio lisätään pelissä)."
+      "muistiinpanot": "Kivimuunnelma a, myös malmien pohja."
+    },
+    {
+      "id": "kivi-b",
+      "nimi": "Kivi: kulmikas",
+      "tyyppi": "kivi",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 800,
+        "kt": 300,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Kivimuunnelma b."
+    },
+    {
+      "id": "kivi-c",
+      "nimi": "Kivi: matala laatta",
+      "tyyppi": "kivi",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 800,
+        "kt": 300,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Kivimuunnelma c."
+    },
+    {
+      "id": "kanto-a",
+      "nimi": "Kanto: kuusi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 600,
+        "kt": 200,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Korvaa stumpM:n kuusille."
+    },
+    {
+      "id": "kanto-b",
+      "nimi": "Kanto: koivu",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 600,
+        "kt": 200,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Korvaa stumpM:n koivuille."
     }
   ]
 }
