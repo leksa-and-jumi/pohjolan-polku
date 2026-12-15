@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// Listaa pelin (Pohjolan polku) claude.ai-artifaktiin julkaistavat tiedostot.
+//
+// Tulostaa JSON-listan [{"as":"index.html","path":"/abs/polku/index.html"}, ...]:
+//  - index.html
+//  - kaikki src/-kansion tiedostot (js, css)
+//  - muut index.html:n viittaamat paikalliset tiedostot (script src, link href), jos niitä tulee lisää
+//  - tools/peli-blobit.json nimellä blobit.json, jos se on olemassa
+//
+// GLB-malleja EI listata: artifakti ei jaa .glb-tiedostoja tavallisina tiedostoina, ja julkaisu hylkää ne.
+// Mallit (assets/models/*.glb) ladataan artifaktin assets-tiedostoiksi (upload_asset), ja niiden
+// /_blob/<id>-osoitteet kirjataan tiedostoon tools/peli-blobit.json muodossa
+//   { "assets/models/kuusi-a.glb": "/_blob/<id>", ... }
+// Peli (src/assets.js) lukee kartan ja hakee mallit blob-osoitteista. Jokaisesta assets/models/*.glb-
+// tiedostosta, joka puuttuu kartasta, tulostetaan varoitus stderriin.
+// Ei mukana: tools/, docs/, assets/source/, assets/staging/.
+// Repon juuri päätellään tämän skriptin sijainnista. Ei riippuvuuksia.
+
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const JUURI = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const BLOBIT = join(JUURI, 'tools', 'peli-blobit.json');
+const KIELLETYT = ['tools/', 'docs/', 'assets/source/', 'assets/staging/'];
+
+const lista = [];
+const nahty = new Set();
+const onTiedosto = (p) => existsSync(p) && statSync(p).isFile();
+function lisaa(as) {
+  if (nahty.has(as)) return;
+  if (KIELLETYT.some((k) => as.startsWith(k))) { console.error(`Ohitetaan ${as}: ei kuulu pelin julkaisuun`); return; }
+  if (/\.glb$/i.test(as)) { console.error(`Ohitetaan ${as}: GLB:t julkaistaan blob-tiedostoina`); return; }
+  const p = join(JUURI, as);
+  if (!onTiedosto(p)) { console.error(`Puuttuu: ${as}`); process.exitCode = 1; return; }
+  nahty.add(as);
+  lista.push({ as, path: p });
+}
+
+lisaa('index.html');
+for (const t of readdirSync(join(JUURI, 'src')).sort()) if (!t.startsWith('.') && onTiedosto(join(JUURI, 'src', t))) lisaa('src/' + t);
+
+// index.html:n paikalliset viittaukset (ulkoiset https://-osoitteet ja #-ankkurit ohitetaan)
+const html = readFileSync(join(JUURI, 'index.html'), 'utf8');
+for (const m of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
+  const u = m[1];
+  if (/^[a-z][a-z0-9+.-]*:|^\/\/|^#/i.test(u)) continue;
+  lisaa(u.replace(/^\.\//, '').split(/[?#]/)[0]);
+}
+
+// Blob-kartta ja varoitukset puuttuvista malleista
+let blobit = {};
+if (onTiedosto(BLOBIT)) {
+  try { blobit = JSON.parse(readFileSync(BLOBIT, 'utf8')); }
+  catch (e) { console.error(`tools/peli-blobit.json ei ole kelvollista JSONia: ${e.message}`); process.exit(1); }
+  nahty.add('blobit.json');
+  lista.push({ as: 'blobit.json', path: BLOBIT });
+}
+const mallit = join(JUURI, 'assets', 'models');
+if (existsSync(mallit)) {
+  for (const t of readdirSync(mallit).sort()) {
+    if (!/\.glb$/i.test(t)) continue;
+    const as = 'assets/models/' + t, b = blobit[as];
+    if (!(typeof b === 'string' && b.startsWith('/_blob/'))) console.error(`HUOM: ${as} puuttuu tools/peli-blobit.json:sta. Lataa se upload_assetilla ja lisää osoite.`);
+  }
+}
+
+console.log(JSON.stringify(lista, null, 2));

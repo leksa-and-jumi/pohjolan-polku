@@ -148,7 +148,21 @@ function compareScript(orig, files) {
   return { origLines: exp.length, files: files.length };
 }
 
-const O = scan(origText), N = scan(newText);
+// Jaon jälkeen lisätyt skriptit, jotka eivät kuulu alkuperäiseen index.html:ään. Tämä työkalu todistaa,
+// että jako src/-tiedostoihin on oikein, joten myöhemmin tarkoituksella lisätyt tiedostot saa ohittaa:
+//  - GLTFLoader ja meshopt-purkaja (GLB-mallien lataus, tehtava/glb-maailmaan)
+//  - src/assets.js (ladattuMalli/ladatutMuunnelmat; uusi koodi, ei alkuperäisestä)
+// Ohitetut tagit tulostetaan. Jaon jälkeen tehdyt muutokset olemassa oleviin src/-tiedostoihin näkyvät
+// edelleen eroina; jaon todistamiseksi aja työkalu jaon tehneessä commitissa.
+const SALLITUT_LISAYKSET = new Set([
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
+  'https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js',
+  'src/assets.js',
+]);
+const O = scan(origText), Nkaikki = scan(newText), N = Nkaikki.filter((x) => {
+  if ((x.kind === 'js-ext' || x.kind === 'js-file') && SALLITUT_LISAYKSET.has(x.src)) { notes.push(`jaon jälkeen lisätty skripti ohitettu: ${x.src}`); return false; }
+  return true;
+});
 
 // 1+2. Skriptit
 const oScripts = O.filter((x) => x.kind === 'inline' || x.kind === 'js-ext');
@@ -198,7 +212,7 @@ function strip(html, items) {
   return out + html.slice(pos);
 }
 {
-  const exp = lines(strip(origText, O), origName), act = lines(strip(newText, N), 'index.html');
+  const exp = lines(strip(origText, O), origName), act = lines(strip(newText, Nkaikki), 'index.html');
   const { del, ins } = diff(exp, act);
   for (const d of del) err(`HTML: alkuperäisen rivit puuttuvat/muuttuneet, alkaen ${d[0].where}:\n    ${d[0].s.slice(0, 120)}`);
   for (const r of ins) err(`HTML: uusia/muuttuneita rivejä, alkaen ${r[0].where}:\n    ${r[0].s.slice(0, 120)}`);
