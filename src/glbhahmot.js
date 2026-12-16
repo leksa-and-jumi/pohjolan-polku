@@ -70,8 +70,9 @@ const GH_SAVYT={varjo:['#3a3a4c','#000000',0],laava:['#5a3424','#ff4a00',1.3],mu
 const GH_SILMAT={susi:[.085,1.2,.925,.02],peikko:[.09,2.063,.285,.024],vuoripeikko:[.166,4.377,.625,.045],
   luuranko:[.037,1.83,.075,.018],luusoturi:[.044,1.783,.085,.02]};
 // Aseen pistorasia käsiluussa: [etäisyys luuta pitkin, varren suunta luun koordinaatistossa]. Peikkojen nuija kulkee
-// nyrkin läpi luun +X-suuntaan. Luurankojen miekka: tarkistettu slash-klipistä (terä osoittaa iskun suuntaan).
-const GH_ASE={peikko:[.08,[1,0,0]],vuoripeikko:[.16,[1,0,0]],luuranko:[.06,[1,0,0]],luusoturi:[.06,[1,0,0]]};
+// nyrkin läpi luun +X-suuntaan. Luurankojen Mixamo-käsissä miekka on luun -X-suuntaan kuten viikingillä (tarkistettu
+// walk-, combat_idle- ja slash-klipeistä: kävellessä terä osoittaa eteen alas, iskussa terä on pystyssä iskun edellä).
+const GH_ASE={peikko:[.08,[1,0,0]],vuoripeikko:[.16,[1,0,0]],luuranko:[.06,[-1,0,0]],luusoturi:[.06,[-1,0,0]]};
 const ghNimi=n=>String(n||'').replace(/^mixamorig[:_]?/i,'').replace(/[.:]/g,'').toLowerCase();
 function ghEtsi(root,nimet){let l=null;for(const n of nimet){const k=ghNimi(n);root.traverse(o=>{if(!l&&o.isBone&&ghNimi(o.name)===k)l=o});if(l)break}return l}
 const ghAika=(k,t)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i];return lerp(a[1],b[1],(t-a[0])/(b[0]-a[0]))}return k[k.length-1][1]};

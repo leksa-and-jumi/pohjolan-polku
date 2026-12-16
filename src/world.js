@@ -175,7 +175,8 @@ function lodLisaa(ru,s){ru.sarjat.push(s);lodNayta(s,ru.taso<0?2:ru.taso)}
 function lodPaivita(cam){const px=cam.position.x,pz=cam.position.z,d=scene.fog&&scene.fog.density,raja=d?Math.min(LOD_SUMU/d,cam.far):cam.far,nyt=performance.now();
   for(const r of lodRuudut.values()){const dx=Math.max(r.x0-px,px-r.x0-LOD_RUUTU,0),dz=Math.max(r.z0-pz,pz-r.z0-LOD_RUUTU,0),e=Math.sqrt(dx*dx+dz*dz);
     const taso=e>raja?2:(e<LOD_LAHI+(r.taso===0?LOD_VIIVE:0)||nyt-r.kaatuu<3000)?0:1;
-    if(taso!==r.taso){r.taso=taso;for(const s of r.sarjat)lodNayta(s,taso)}}}
+    if(taso!==r.taso){r.taso=taso;for(const s of r.sarjat)lodNayta(s,taso)}}
+  puskaPaivita(cam)}
 scene.onBeforeRender=(_r,_s,cam)=>{if(cam&&cam.isPerspectiveCamera)lodPaivita(cam)};
 // Jakaa kohteet (puut/kivet) ryhmiin: muunnelma (hash) × ruutu. Ryhmät jakavat muunnelman geometriapuskurit (glbGeo) ja materiaalit (o.mt).
 function lodJako(lista,n){const rs=new Map();lista.forEach(o=>{const v=glbHash(o.x,o.z,n),ru=lodRuutu(o.x,o.z),k=v+'|'+ru.x0+','+ru.z0;let r=rs.get(k);if(!r)rs.set(k,r={v,ruutu:ru,lista:[]});r.lista.push(o)});return[...rs.values()]}
@@ -259,7 +260,54 @@ const berryPos=[];
 bushes.forEach((b,i)=>{setI(bushM,i,b.x,b.y+.35,b.z,[1,.75,1],rnd()*6);const ps=[];
   for(let k=0;k<7;k++){const a=rnd()*TAU,e=rnd()*1.2,px=b.x+Math.cos(a)*Math.cos(e)*.72,pz=b.z+Math.sin(a)*Math.cos(e)*.72,py=b.y+.35+Math.sin(e)*.55;ps.push([px,py,pz]);setI(berryM,i*7+k,px,py,pz,1,0)}
   berryPos.push(ps)});
-function showBerries(i,on){berryPos[i].forEach((p,k)=>setI(berryM,i*7+k,p[0],p[1],p[2],on?1:0,0));berryM.instanceMatrix.needsUpdate=true}
+function showBerries(i,on){berryPos[i].forEach((p,k)=>setI(berryM,i*7+k,p[0],p[1],p[2],on?1:0,0));berryM.instanceMatrix.needsUpdate=true;if(PUSKA.valmis)PUSKA.likainen=true}
+
+/* GLB-marjapuskat: marjapuska-a/-b (muunnelma glbHash:sta kuten puilla) ja marjaterttu.glb. Proseduraaliset bushM ja
+ * berryM tehdään ensin kuten ennen (rnd()-kutsujen määrä ei muutu) ja poistetaan näkymästä, kun mallit ovat valmiit.
+ * Kierto ja kokovaihtelu tulevat paikan hashista, eivät rnd():stä. Tertut (3-4 per pensas) roikkuvat pensaan pinnalla:
+ * paikat haetaan kerran per muunnelma säteillä, jotka ammutaan vaakasuunnassa kohti pensaan keskiakselia (ensimmäinen
+ * osuma = ulkopinta), ja terttu siirretään 5 cm ulospäin. Poiminta ja uudelleenkasvu käyttävät b.has:ia kuten ennen.
+ * Pensaita on vain 110, joten aluepaloittelun sijaan kaikki saman muunnelman pensaat ovat yhdessä InstancedMeshissä
+ * per taso (täysi / LOD1), ja instanssit järjestetään uudelleen, kun kamera on liikkunut 1,5 u tai marjat muuttuvat:
+ * lähellä (LOD_LAHI) täysi malli varjoineen, kauempana LOD1 ilman varjoa, sumun takana ei mitään. Piirtokutsuja on
+ * siis enintään 2 muunnelmaa × 2 tasoa + tertut (5), kuten vanhassa versiossa vähän alle (2). */
+const PUSKA={valmis:false,likainen:true,px:1e9,pz:1e9,raja:0},PUSKA_TERTTU=120;
+// Terttupaikat muunnelman (lepoasento, mallin koordinaatit) pinnalla: [{p: piste, a: ulospäin osoittava suunta (kulma)}]
+function puskaPaikat(osat){const b=glbLaatikko(osat.map(o=>o.geo)),r=Math.max(b.max.x-b.min.x,b.max.z-b.min.z),h=b.max.y-b.min.y,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;
+  const mt=new T.MeshBasicMaterial({side:T.DoubleSide}),ms=osat.map(o=>new T.Mesh(o.geo,mt)),rc=new T.Raycaster(),ps=[];
+  for(let i=0;i<24&&ps.length<12;i++){const a=i*2.39996,y=b.min.y+h*(.5+.35*((i*.618034)%1)),o=new T.Vector3(cx+Math.cos(a)*r,y,cz+Math.sin(a)*r),d=new T.Vector3(cx-o.x,0,cz-o.z).normalize();
+    rc.set(o,d);const hit=rc.intersectObjects(ms,false)[0];if(!hit)continue;ps.push({p:hit.point.clone().addScaledVector(d,-.05),a:Math.atan2(-d.x,-d.z)})}
+  mt.dispose();return ps}
+function vaihdaPuskat(mallit,lodit,tg){
+  const tos=glbOsat(tg);if(!tos.length)return 0;
+  // tertun origo varren yläpäähän, jolloin terttu roikkuu osumapisteestä alaspäin
+  const tb=glbLaatikko(tos.map(o=>o.geo));tos.forEach(o=>o.geo.translate(-(tb.min.x+tb.max.x)/2,-tb.max.y+.02,-(tb.min.z+tb.max.z)/2));
+  const muun=[];mallit.forEach((g,v)=>{const lahi=glbOsat(g);if(!lahi.length)return;const ko=lodit[v]?glbOsat(lodit[v]):[];const paikat=puskaPaikat(lahi);if(paikat.length<4)return;muun.push({lahi,kauko:ko.length?ko:null,paikat,n:0})});
+  const n=muun.length;if(!n)return 0;
+  const m4=new T.Matrix4(),m5=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),v3=new T.Vector3(),s3=new T.Vector3();let nT=0;
+  bushes.forEach(b=>{const mu=muun[glbHash(b.x,b.z,n)],sc=.88+glbHash(b.x-2.3,b.z+4.9,100)/100*.27,ry=glbHash(b.x+3.1,b.z-1.7,1000)/1000*TAU;b.pv=mu;mu.n++;
+    // rinteessä alin maanpinta pensaan juurella, ettei juurakko jää ilmaan
+    const y0=Math.min(b.y,...[0,1,2,3].map(k=>H(b.x+Math.cos(k*PI/2+ry)*.6*sc,b.z+Math.sin(k*PI/2+ry)*.6*sc)));
+    m4.compose(v3.set(b.x,y0-.04,b.z),q.setFromAxisAngle(Y,ry),s3.set(sc,sc,sc));b.pm=m4.toArray();
+    const P0=mu.paikat,k=3+glbHash(b.x+.5,b.z,2),s0=glbHash(b.x,b.z+.5,P0.length),askel=Math.floor(P0.length/k);b.pt=[];
+    for(let j=0;j<k;j++){const pk=P0[(s0+j*askel)%P0.length];m5.compose(pk.p,q.setFromAxisAngle(Y,pk.a+(j-1.5)*.4),s3.set(1,1,1)).premultiply(m4);b.pt.push(m5.toArray())}nT+=k});
+  const tee=(osat,N,varjo)=>osat.map(o=>{const m=glbInst(glbGeo(o.geo),glbOsaMat(o,0,()=>glbMat(o.mat,varjo===null?0:.02,false,true)),N);m.frustumCulled=false;m.castShadow=!!varjo;m.receiveShadow=varjo!==null;m.count=0;scene.add(m);return m});
+  muun.forEach(mu=>{mu.L=tee(mu.lahi,mu.n,true);mu.K=mu.kauko?tee(mu.kauko,mu.n,false):null});
+  scene.remove(bushM);scene.remove(berryM);
+  Object.assign(PUSKA,{muun,T:tee(tos,nT,null),valmis:true,likainen:true});return n}
+// Kutsutaan ennen piirtoa (lodPaivita): järjestää näkyvät pensaat ja tertut instansseiksi, kun kamera on liikkunut.
+function puskaPaivita(cam){const Pk=PUSKA;if(!Pk.valmis)return;const px=cam.position.x,pz=cam.position.z,d=scene.fog&&scene.fog.density,raja=d?Math.min(LOD_SUMU/d,cam.far):cam.far;
+  if(!Pk.likainen&&(px-Pk.px)**2+(pz-Pk.pz)**2<2.25&&Math.abs(raja-Pk.raja)<5)return;Object.assign(Pk,{likainen:false,px,pz,raja});
+  for(const mu of Pk.muun){mu.nL=0;mu.nK=0}let nT=0;const rT=Math.min(raja,PUSKA_TERTTU);
+  for(const b of bushes){const mu=b.pv;if(!mu)continue;const e=Math.hypot(b.x-px,b.z-pz)-1.5;if(e>raja)continue;
+    const lahi=!mu.K||e<LOD_LAHI+(b.pl?LOD_VIIVE:0);b.pl=lahi;const ms=lahi?mu.L:mu.K,i=lahi?mu.nL++:mu.nK++;for(const m of ms)m.instanceMatrix.array.set(b.pm,i*16);
+    if(b.has&&e<rT)for(const t of b.pt){for(const m of Pk.T)m.instanceMatrix.array.set(t,nT*16);nT++}}
+  const aseta=(ms,c)=>{if(ms)for(const m of ms){m.count=c;m.visible=c>0;m.instanceMatrix.needsUpdate=true}};
+  for(const mu of Pk.muun){aseta(mu.L,mu.nL);aseta(mu.K,mu.nK)}aseta(Pk.T,nT)}
+if(typeof ladatutMuunnelmat==='function')Promise.all([ladatutMuunnelmat('marjapuska'),ladattuMalli('marjaterttu')]).then(([gs,tg])=>{if(!gs.length)return;
+  if(!tg){malliPuuttuu('marjaterttu');return}
+  return(typeof ladatutLodit==='function'?ladatutLodit(gs):Promise.resolve(gs.map(()=>null))).then(ls=>{try{const n=vaihdaPuskat(gs,ls,tg);
+    if(n)console.info('GLB-mallit käytössä: marjapuska ('+n+' muunnelmaa, LOD1: '+ls.filter(Boolean).length+'/'+gs.length+') ja marjaterttu')}catch(e){console.info('GLB-marjapuskia ei voitu käyttää: '+e.message)}})});
 
 /* glowing mushrooms in the Black Forest */
 const mush=[];for(let tries=0;mush.length<170&&tries<5000;tries++){const a=rnd()*TAU,r=Math.sqrt(rnd())*(BR-3),x=BF.x+Math.cos(a)*r,z=BF.z+Math.sin(a)*r,h=H(x,z);if(h>.5)mush.push([x,h,z,.6+rnd()*1.2])}
