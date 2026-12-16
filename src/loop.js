@@ -26,9 +26,9 @@ function updSky(dt){
 }
 
 /* grass */
-function rebuildGrass(){gcx=P.x;gcz=P.z;let n=0;const i0=Math.floor((P.x-GRAD)/GSP),i1=Math.ceil((P.x+GRAD)/GSP),j0=Math.floor((P.z-GRAD)/GSP),j1=Math.ceil((P.z+GRAD)/GSP);
+function rebuildGrass(){gcx=P.x;gcz=P.z;let n=0;const GRAD=gfxRuohoR(),gRaja=gfxRuohoRaja(),i0=Math.floor((P.x-GRAD)/GSP),i1=Math.ceil((P.x+GRAD)/GSP),j0=Math.floor((P.z-GRAD)/GSP),j1=Math.ceil((P.z+GRAD)/GSP);
   outer:for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){
-    if(hash(i,j)<.2)continue;const x=i*GSP+(hash(j,i)-.5)*GSP,z=j*GSP+(hash(i+7,j-3)-.5)*GSP,d=Math.hypot(x-P.x,z-P.z);if(d>GRAD)continue;
+    if(hash(i,j)<gRaja)continue;const x=i*GSP+(hash(j,i)-.5)*GSP,z=j*GSP+(hash(i+7,j-3)-.5)*GSP,d=Math.hypot(x-P.x,z-P.z);if(d>GRAD)continue;
     if(W2(x)||x>15000||vn(x*.09+11,z*.09)<.3)continue;const h=H(x,z);if(x>9000?(h<-.4||h>3):(h<1.7||h>24))continue;if(zoneD(x,z)<BR+2)continue;
     if(floorCells.size&&floorCells.has(Math.round(x/G)+','+Math.round(z/G)))continue;
     setI(grassM,n,x,h-.04,z,(.45+hash(i*3,j)*.5)*(d>GRAD-8?(GRAD-d)/8:1),hash(i,j*5)*6.28);if(++n>=GN)break outer}
@@ -207,5 +207,5 @@ function hud(){
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
   if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(dt);if(running&&!paused)furnTick(dt);if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP);vkAnimoi(V,{sp:0,ground:true},dt)}
-  updCam();if(running)hud();renderer.render(scene,camera)}
+  updCam();if(running)hud();gfxFrame();renderer.render(scene,camera)}
 applyPoseTo(V,curP);updateGear();updSky(0);rebuildGrass();setGhost(PIECES[0].id);ghost.visible=false;loop();

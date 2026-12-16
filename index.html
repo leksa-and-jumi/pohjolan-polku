@@ -62,6 +62,7 @@
 </div>
 <div id="setv" hidden>
 <h3 class="sec">Kieli</h3><div id="langs" class="diffs lang" data-nt></div>
+<h3 class="sec">Grafiikka</h3><div id="sgfx" class="diffs gfx"></div><small id="sgfxmsg" class="warn" hidden></small>
 <h3 class="sec">Näin pelaat</h3>
 <ol class="guide">
 <li>Kerää oksia ja kiviä kävelemällä niiden yli. Avaa valmistus Tab-näppäimellä ja tee ensin kivikirves.</li>
@@ -114,7 +115,7 @@
 <div class="frow"><span>Tähtirauta valmiina</span><b id="fout">0</b><button id="ftake">Ota tähtirauta</button></div>
 <p class="have" id="fhave"></p><p class="have">Yksi tähtimalmi sulaa kolmella puulla. Uuniin mahtuu 10 malmia ja 20 puuta.</p></div></div>
 <div id="fade"></div>
-<div id="over" hidden><div class="pn"><h2 id="oh"></h2><p id="op"></p><button id="ob">Jatka</button><div id="pausex" hidden><h3 class="sec">Vaikeustaso</h3><div id="pdiff" class="diffs"></div><div id="devx" hidden><h3 class="sec">Tekijän pikamatka</h3><div id="devj" class="diffs lang"></div></div><button id="pquit" class="alt">Tallenna ja lopeta</button></div></div></div>
+<div id="over" hidden><div class="pn"><h2 id="oh"></h2><p id="op"></p><button id="ob">Jatka</button><div id="pausex" hidden><h3 class="sec">Vaikeustaso</h3><div id="pdiff" class="diffs"></div><h3 class="sec">Grafiikka</h3><div id="pgfx" class="diffs gfx"></div><small id="pgfxmsg" class="warn" hidden></small><div id="devx" hidden><h3 class="sec">Tekijän pikamatka</h3><div id="devj" class="diffs lang"></div></div><button id="pquit" class="alt">Tallenna ja lopeta</button></div></div></div>
 
 <script src="src/i18n.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -122,6 +123,7 @@
 <script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js"></script>
 <script src="src/assets.js"></script>
 <script src="src/core.js"></script>
+<script src="src/grafiikka.js"></script>
 <script src="src/scene.js"></script>
 <script src="src/world.js"></script>
 <script src="src/rigs.js"></script>
