@@ -46,7 +46,7 @@ function releaseDraw(){P.drawing=false;const ch=P.draw;P.draw=0;if(ch<.15)return
 function update(dt){
   gameT+=dt;t0+=dt;updTorch(dt);timeU.value=t0;updSky(dt);
   let sp=0;
-  if(P.dead){V.g.rotation.x=Math.min(V.g.rotation.x+dt*3,1.4)}
+  if(P.dead){if(!vkKuolemaKlippi(V))V.g.rotation.x=Math.min(V.g.rotation.x+dt*3,1.4)}
   else{
     P.guardBreak=Math.max(0,P.guardBreak-dt);
     P.block=rmb&&P.tool!=='hammer'&&tiers.shield>0&&!P.act&&P.st>1&&P.guardBreak<=0;
@@ -80,6 +80,7 @@ function update(dt){
     applyPoseTo(V,curP);
     V.cape.rotation.x=.1+sp*.05+Math.sin(t0*2.6)*.04;
   }
+  vkAnimoi(V,{sp,ground:P.ground,vy:P.vy,ak:P.act?P.act.kind:'',at:P.act?P.act.t:0,blk:P.block,drw:P.drawing,draw:P.draw,dead:P.dead,aim:P.drawing?vkTahtays():0},dt);
   V.g.position.set(P.x,P.y,P.z);V.g.rotation.y=P.ry;
   // trees
   for(const t of trees){
@@ -205,6 +206,6 @@ function hud(){
   $('prompt').textContent=pr;$('prompt').hidden=!pr;
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
-  if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(dt);if(running&&!paused)furnTick(dt);if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP)}
+  if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(dt);if(running&&!paused)furnTick(dt);if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP);vkAnimoi(V,{sp:0,ground:true},dt)}
   updCam();if(running)hud();renderer.render(scene,camera)}
 applyPoseTo(V,curP);updateGear();updSky(0);rebuildGrass();setGhost(PIECES[0].id);ghost.visible=false;loop();

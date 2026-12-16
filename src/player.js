@@ -120,7 +120,8 @@ function armorVis(v,a){const A=v.AR,tm=v.torso;
   v.helmet.visible=a===2;A.h3.visible=a===3;A.h4.visible=a>=4;A.crest.visible=a===4||a>=6;A.ant.visible=a===5;if(a===6&&!A.horn){A.horn=new T.Group();A.h4.add(A.horn);const hm=M('#1a0a04',{emissive:col('#ff4a00'),emissiveIntensity:.7,roughness:.3});for(const s of [-1,1]){const h=new T.Mesh(new T.ConeGeometry(.045,.36,8),hm);h.position.set(s*.2,.12,0);h.rotation.z=-s*1.1;h.castShadow=true;A.horn.add(h);const t=new T.Mesh(new T.ConeGeometry(.03,.16,6),hm);t.position.set(s*.36,.25,0);t.rotation.z=-s*.2;A.horn.add(t)}}if(A.horn)A.horn.visible=a===6;A.emb.visible=a>=3;
   v.face.forEach(o=>o.visible=a<3);v.hair.visible=a<2;v.collar.visible=a>=1&&a<3;v.cape.visible=a>=1;v.cape.scale.set(a>=3?1.25:1,a>=3?1.3:1,1);
   v.capeM.color.copy(col(['#4f3a2a','#4f3a2a','#4f3a2a','#1d2a55','#e8f0f6','#2e3a1a','#3a0a04','#3a2a6a'][a]||'#4f3a2a'));v.capeM.map=a>=3?clothTex:furTex;v.capeM.needsUpdate=true;
-  if(a===2){v.helmMat.color.copy(col('#9aa0a4'));v.helmMat.emissive=col('#000000')}}
+  if(a===2){v.helmMat.color.copy(col('#9aa0a4'));v.helmMat.emissive=col('#000000')}
+  vkPanssari(v,a)}
 function updateGear(){
   V.axe.visible=P.tool==='axe';V.sword.visible=P.tool==='sword';V.hammer.visible=P.tool==='hammer';V.bow.visible=P.tool==='bow';$('cross').hidden=P.tool!=='bow';
   const at=tiers.axe;V.axeHead.scale.setScalar(at===1?.85:at===3?1.25:1);
@@ -221,7 +222,7 @@ function hurtEnemy(e,dmg,nx,nz){if(e.ghost){if(e.dead)return;e.flash=.25;const g
 function hurtPlayer(d,src){if(HIT_TO){if(!HIT_TO.dead)mpEv(['d',HIT_TO.peer,+(+d).toFixed(1),src?+src.x.toFixed(1):+HIT_TO.x.toFixed(1),src?+src.z.toFixed(1):+HIT_TO.z.toFixed(1)]);return}if(P.dead)return;
   let dmg=d*(1-ARMOR[tiers.armor])*(DIFF==='easy'?.6:DIFF==='hard'?1.4:1);
   if(P.block&&src){const dx=src.x-P.x,dz=src.z-P.z,dl=Math.hypot(dx,dz)||1;if((dx*Math.sin(P.ry)+dz*Math.cos(P.ry))/dl>.2){dmg*=1-BLOCK[tiers.shield];P.st-=d*.7;snd(1200,.12,'square',.07,.6);thud(.2,2000);bits(P.x+Math.sin(P.ry)*.5,P.y+1.3,P.z+Math.cos(P.ry)*.5,'#ffd27a',6,4);if(P.st<=0){P.st=0;P.guardBreak=1.5;toast('Torjunta murtui!')}}}
-  P.hp-=dmg;cam.shake=Math.max(cam.shake,.25);$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,220);snd(90,.3,'sawtooth',.12,.6);
+  P.hp-=dmg;vkOsuma(V);cam.shake=Math.max(cam.shake,.25);$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,220);snd(90,.3,'sawtooth',.12,.6);
   if(P.hp<=0){P.hp=0;P.dead=true;P.deadT=0;P.act=null;overlay('Kaaduit taistelussa','Heräät hetken päästä '+(respawnBed?'sängystäsi.':fires.length?'nuotiosi luota.':'paikasta, josta aloitit.')+' Tavarasi säilyvät.','Herää nyt',revive)}}
 function revive(){closeOver();P.dead=false;P.hp=70;P.st=100;const wd=x=>x>27000?6:x>21000?5:x>15000?4:x>9000?3:x>3000?2:1,w=wd(P.x),rf=fires.filter(f=>wd(f.x)===w).pop(),rp=respawnBed||(rf?{x:rf.x,z:rf.z}:w===6?W6SP:w===5?W5SP:w===4?W4SP:w===3?W3SP:w===2?W2SP:SP);P.x=rp.x+1.5;P.z=rp.z+1.5;P.y=groundAt(P.x,P.z,99);P.vy=0;V.g.rotation.x=0;
   for(const e of enemies)if(!e.def.boss&&!e.guard&&Math.hypot(e.x-P.x,e.z-P.z)<40){scene.remove(e.m.g);e.gone=true}enemies=enemies.filter(e=>!e.gone);if(running)lock()}
