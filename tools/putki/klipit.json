@@ -370,6 +370,176 @@
           "kuvaus": "Rinnan takominen vaiheen vaihtuessa."
         }
       ]
+    },
+    "luuranko": {
+      "luukartta": "humanoidi",
+      "klipit": [
+        {
+          "peli": "idle",
+          "meshy_id": 253,
+          "meshy_avain": "Idle_13",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Seisoo, huojuu."
+        },
+        {
+          "peli": "walk",
+          "meshy_id": 669,
+          "meshy_avain": "Slow_Orc_Walk_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Laahustava kävely paikallaan."
+        },
+        {
+          "peli": "run",
+          "meshy_id": 658,
+          "meshy_avain": "run_fast_2_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Juoksu pelaajaa kohti."
+        },
+        {
+          "peli": "combat_idle",
+          "meshy_id": 89,
+          "meshy_avain": "Combat_Stance",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Valmiusasento."
+        },
+        {
+          "peli": "slash",
+          "meshy_id": 219,
+          "meshy_avain": "Right_Hand_Sword_Slash",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Miekan isku (atk slash)."
+        },
+        {
+          "peli": "slash2",
+          "meshy_id": 97,
+          "meshy_avain": "Left_Slash",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Toinen isku (atk slash2)."
+        },
+        {
+          "peli": "roar",
+          "meshy_id": 386,
+          "meshy_avain": "Zombie_Scream",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Herää / huomaa pelaajan."
+        },
+        {
+          "peli": "hurt",
+          "meshy_id": 178,
+          "meshy_avain": "Hit_Reaction",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Osuman nytkähdys."
+        },
+        {
+          "peli": "death",
+          "meshy_id": 187,
+          "meshy_avain": "Knock_Down",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kaatuu (peli voi hajottaa luut ragdollina)."
+        },
+        {
+          "peli": "block",
+          "meshy_id": 138,
+          "meshy_avain": "Block1",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Torjunta (vaihtoehtoinen)."
+        }
+      ]
+    },
+    "luusoturi": {
+      "luukartta": "humanoidi",
+      "klipit": [
+        {
+          "peli": "idle",
+          "meshy_id": 253,
+          "meshy_avain": "Idle_13",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Seisoo, huojuu."
+        },
+        {
+          "peli": "walk",
+          "meshy_id": 669,
+          "meshy_avain": "Slow_Orc_Walk_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Laahustava kävely paikallaan."
+        },
+        {
+          "peli": "run",
+          "meshy_id": 658,
+          "meshy_avain": "run_fast_2_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Juoksu pelaajaa kohti."
+        },
+        {
+          "peli": "combat_idle",
+          "meshy_id": 89,
+          "meshy_avain": "Combat_Stance",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Valmiusasento."
+        },
+        {
+          "peli": "slash",
+          "meshy_id": 219,
+          "meshy_avain": "Right_Hand_Sword_Slash",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Miekan isku (atk slash)."
+        },
+        {
+          "peli": "slash2",
+          "meshy_id": 97,
+          "meshy_avain": "Left_Slash",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Toinen isku (atk slash2)."
+        },
+        {
+          "peli": "roar",
+          "meshy_id": 386,
+          "meshy_avain": "Zombie_Scream",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Herää / huomaa pelaajan."
+        },
+        {
+          "peli": "hurt",
+          "meshy_id": 178,
+          "meshy_avain": "Hit_Reaction",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Osuman nytkähdys."
+        },
+        {
+          "peli": "death",
+          "meshy_id": 187,
+          "meshy_avain": "Knock_Down",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kaatuu (peli voi hajottaa luut ragdollina)."
+        },
+        {
+          "peli": "block",
+          "meshy_id": 138,
+          "meshy_avain": "Block1",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Torjunta (vaihtoehtoinen)."
+        }
+      ]
     }
   }
 }
