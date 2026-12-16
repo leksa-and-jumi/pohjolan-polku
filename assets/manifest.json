@@ -277,8 +277,8 @@
       "id": "luuranko",
       "nimi": "Hautasoturi",
       "tyyppi": "vihollinen",
-      "tila": "staging",
-      "tiedosto": "assets/staging/luuranko/luuranko.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/luuranko.glb",
       "budjetti": {
         "kolmiot": 9000,
         "kt": 1600,
@@ -287,15 +287,15 @@
       "luukartta": "humanoidi",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, 10 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "ET.skel (rig skel), myös Kasvoton (stalker) tummennettuna. Miekka pelissä käteen."
     },
     {
       "id": "luusoturi",
       "nimi": "Luusoturi",
       "tyyppi": "vihollinen",
-      "tila": "staging",
-      "tiedosto": "assets/staging/luusoturi/luusoturi.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/luusoturi.glb",
       "budjetti": {
         "kolmiot": 10000,
         "kt": 1600,
@@ -304,15 +304,15 @@
       "luukartta": "humanoidi",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, 10 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "ET.dskel (rig skel_dark), Varjojarlin kutsumat."
     },
     {
       "id": "marjapuska-a",
       "nimi": "Marjapuska: matala",
       "tyyppi": "esine",
-      "tila": "staging",
-      "tiedosto": "assets/staging/marjapuska-a/marjapuska-a.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/marjapuska-a.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
@@ -321,15 +321,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Korvaa bushM:n (110 pensasta). Marjat erikseen (marjaterttu)."
     },
     {
       "id": "marjapuska-b",
       "nimi": "Marjapuska: korkea",
       "tyyppi": "esine",
-      "tila": "staging",
-      "tiedosto": "assets/staging/marjapuska-b/marjapuska-b.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/marjapuska-b.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
@@ -338,15 +338,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Toinen pensasmuunnelma."
     },
     {
       "id": "marjaterttu",
       "nimi": "Marjaterttu",
       "tyyppi": "esine",
-      "tila": "staging",
-      "tiedosto": "assets/staging/marjaterttu/marjaterttu.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/marjaterttu.glb",
       "budjetti": {
         "kolmiot": 200,
         "kt": 100,
@@ -355,7 +355,7 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Korvaa berryM-pallot. Noin 3 terttua/pensas (110 pensasta) → kolmiot pidetään pieninä. Piilotetaan poimittaessa."
     }
   ]
