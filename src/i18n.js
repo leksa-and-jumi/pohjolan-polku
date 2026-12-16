@@ -1,5 +1,13 @@
 window.PPI=(()=>{
 const RAW=`Pohjolan polku|Pohjolan polku|Pohjolan polku|Pohjolan polku
+Grafiikka|Graphics|Grafik|กราฟิก
+Kaunis|Beautiful|Vacker|สวยงาม
+Tasapaino|Balanced|Balanserad|สมดุล
+Nopea|Fast|Snabb|เร็ว
+Terävin kuva ja pehmeät varjot. Vaatii tehokkaan koneen.|Sharpest image and soft shadows. Needs a powerful computer.|Skarpast bild och mjuka skuggor. Kräver en kraftfull dator.|ภาพคมชัดที่สุดและเงานุ่มนวล ต้องใช้คอมพิวเตอร์ที่แรง
+Hyvä kuva ja tasainen liike. Suositus.|Good image and smooth motion. Recommended.|Bra bild och jämn rörelse. Rekommenderas.|ภาพดีและการเคลื่อนไหวลื่นไหล แนะนำ
+Kevein. Vähemmän ruohoa ja varjoja.|Lightest. Less grass and fewer shadows.|Lättast. Mindre gräs och färre skuggor.|เบาที่สุด หญ้าและเงาน้อยลง
+Reunojen pehmennys vaihtuu, kun lataat sivun uudelleen.|Edge smoothing changes when you reload the page.|Kantutjämningen ändras när du laddar om sidan.|การลบรอยหยักของขอบจะเปลี่ยนเมื่อคุณโหลดหน้าใหม่
 Heräät tyhjin käsin tuntemattomalta saarelta. Kerää oksia ja kiviä, valmista työkalut ja aseet, rakenna talo ja kukista Vuoripeikko. Sen avaimella pääset Mustaan metsään, jossa vaanii vielä vahvempi vihollinen.|You wake up empty-handed on an unknown island. Gather sticks and stones, craft tools and weapons, build a house and defeat the Mountain Troll. Its key opens the Black Forest, where an even stronger enemy lurks.|Du vaknar tomhänt på en okänd ö. Samla pinnar och stenar, tillverka verktyg och vapen, bygg ett hus och besegra Bergstrollet. Dess nyckel öppnar Svartskogen, där en ännu starkare fiende lurar.|คุณตื่นขึ้นมามือเปล่าบนเกาะที่ไม่รู้จัก เก็บกิ่งไม้และก้อนหิน สร้างเครื่องมือและอาวุธ สร้างบ้าน และปราบโทรลล์ภูเขา กุญแจของมันเปิดทางสู่ป่าดำ ที่ซึ่งศัตรูที่แข็งแกร่งกว่ากำลังซุ่มรอ
 Hiiri|Mouse|Mus|เมาส์
 Rulla|Wheel|Hjul|ล้อเมาส์

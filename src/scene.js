@@ -1,7 +1,8 @@
 /* renderer */
-const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+// Grafiikka-asetus (grafiikka.js): MSAA, tarkkuus ja varjot. Dynaaminen resoluutio säätää pixelRatiota ajon aikana.
+const renderer=new T.WebGLRenderer({antialias:GFX_MSAA,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,GFX.prMax));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=GFX.pehmea?T.PCFSoftShadowMap:T.PCFShadowMap;
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 $('game').appendChild(renderer.domElement);
 const cv=renderer.domElement,ANI=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -53,8 +54,8 @@ const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);
 scene.fog=new T.FogExp2(0xffffff,.008);
 const hemi=new T.HemisphereLight(0xffffff,col('#3a2f1e'),.6);scene.add(hemi);
-const sun=new T.DirectionalLight(0xffffff,2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:260});
+const sun=new T.DirectionalLight(0xffffff,2.4);sun.castShadow=true;sun.shadow.mapSize.set(GFX.varjo,GFX.varjo);
+Object.assign(sun.shadow.camera,{left:-GFX.varjoAla,right:GFX.varjoAla,top:GFX.varjoAla,bottom:-GFX.varjoAla,near:1,far:260});
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
 
 /* sky, stars, clouds */
