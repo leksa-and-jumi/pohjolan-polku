@@ -22,8 +22,8 @@
       "id": "susi",
       "nimi": "Susi",
       "tyyppi": "vihollinen",
-      "tila": "staging",
-      "tiedosto": "assets/staging/susi/susi.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/susi.glb",
       "budjetti": {
         "kolmiot": 8000,
         "kt": 1500,
@@ -32,15 +32,15 @@
       "luukartta": "nelijalkainen",
       "lahde": "Meshy: Nano Banana Pro -monikuva (edestä, sivulta, takaa) → Meshy 7.5 2k + Meshy 7 PBR, quadruped-rig, 10 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Yleisin vihollinen. Monikuva → Meshy 7.5 (2k) + Meshy 7 PBR, nelijalkarigi, suden kirjastoklipit."
     },
     {
       "id": "kuusi-a",
       "nimi": "Kuusi: nuori",
       "tyyppi": "puu",
-      "tila": "staging",
-      "tiedosto": "assets/staging/kuusi-a/kuusi-a.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kuusi-a.glb",
       "budjetti": {
         "kolmiot": 2500,
         "kt": 500,
@@ -49,15 +49,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Kuusimuunnelma a. Korvaa pineMs-puita (deterministinen jako)."
     },
     {
       "id": "kuusi-b",
       "nimi": "Kuusi: iso vanha",
       "tyyppi": "puu",
-      "tila": "staging",
-      "tiedosto": "assets/staging/kuusi-b/kuusi-b.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kuusi-b.glb",
       "budjetti": {
         "kolmiot": 3000,
         "kt": 500,
@@ -66,15 +66,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Kuusimuunnelma b."
     },
     {
       "id": "kuusi-c",
       "nimi": "Kuusi: puolikuollut",
       "tyyppi": "puu",
-      "tila": "staging",
-      "tiedosto": "assets/staging/kuusi-c/kuusi-c.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kuusi-c.glb",
       "budjetti": {
         "kolmiot": 3000,
         "kt": 500,
@@ -83,15 +83,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Kuusimuunnelma c, sopii Mustaan metsään."
     },
     {
       "id": "koivu-a",
       "nimi": "Koivu: hoikka",
       "tyyppi": "puu",
-      "tila": "staging",
-      "tiedosto": "assets/staging/koivu-a/koivu-a.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/koivu-a.glb",
       "budjetti": {
         "kolmiot": 2500,
         "kt": 500,
@@ -100,15 +100,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Koivumuunnelma a. Korvaa birchMs-puita."
     },
     {
       "id": "koivu-b",
       "nimi": "Koivu: vanha vino",
       "tyyppi": "puu",
-      "tila": "staging",
-      "tiedosto": "assets/staging/koivu-b/koivu-b.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/koivu-b.glb",
       "budjetti": {
         "kolmiot": 3000,
         "kt": 500,
@@ -117,15 +117,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Koivumuunnelma b."
     },
     {
       "id": "kivi-a",
       "nimi": "Kivi: sammaloitunut lohkare",
       "tyyppi": "kivi",
-      "tila": "staging",
-      "tiedosto": "assets/staging/kivi-a/kivi-a.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kivi-a.glb",
       "budjetti": {
         "kolmiot": 800,
         "kt": 300,
@@ -134,15 +134,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Kivimuunnelma a, myös malmien pohja."
     },
     {
       "id": "kivi-b",
       "nimi": "Kivi: kulmikas",
       "tyyppi": "kivi",
-      "tila": "staging",
-      "tiedosto": "assets/staging/kivi-b/kivi-b.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kivi-b.glb",
       "budjetti": {
         "kolmiot": 800,
         "kt": 300,
@@ -151,15 +151,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Kivimuunnelma b."
     },
     {
       "id": "kivi-c",
       "nimi": "Kivi: matala laatta",
       "tyyppi": "kivi",
-      "tila": "staging",
-      "tiedosto": "assets/staging/kivi-c/kivi-c.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kivi-c.glb",
       "budjetti": {
         "kolmiot": 800,
         "kt": 300,
@@ -168,15 +168,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Kivimuunnelma c."
     },
     {
       "id": "kanto-a",
       "nimi": "Kanto: kuusi",
       "tyyppi": "esine",
-      "tila": "staging",
-      "tiedosto": "assets/staging/kanto-a/kanto-a.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kanto-a.glb",
       "budjetti": {
         "kolmiot": 600,
         "kt": 200,
@@ -185,15 +185,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Korvaa stumpM:n kuusille."
     },
     {
       "id": "kanto-b",
       "nimi": "Kanto: koivu",
       "tyyppi": "esine",
-      "tila": "staging",
-      "tiedosto": "assets/staging/kanto-b/kanto-b.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kanto-b.glb",
       "budjetti": {
         "kolmiot": 600,
         "kt": 200,
@@ -202,15 +202,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -konsepti (synkkä Valheim-tyyli) → T2.5 + N1",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Korvaa stumpM:n koivuille."
     },
     {
       "id": "peikko",
       "nimi": "Metsäpeikko",
       "tyyppi": "vihollinen",
-      "tila": "staging",
-      "tiedosto": "assets/staging/peikko/peikko.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/peikko.glb",
       "budjetti": {
         "kolmiot": 10000,
         "kt": 1800,
@@ -219,15 +219,15 @@
       "luukartta": "humanoidi",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, 10 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Saaren peikko (ET.troll, rig troll). Monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, Mixamo-kirjastoklipit."
     },
     {
       "id": "vuoripeikko",
       "nimi": "Vuoripeikko",
       "tyyppi": "vihollinen",
-      "tila": "staging",
-      "tiedosto": "assets/staging/vuoripeikko/vuoripeikko.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/vuoripeikko.glb",
       "budjetti": {
         "kolmiot": 15000,
         "kt": 2500,
@@ -236,15 +236,15 @@
       "luukartta": "humanoidi",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, 10 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Saaren päävastus (ET.boss1, rig troll_boss, sc 2.6). Nuija lisätään pelissä käteen."
     },
     {
       "id": "korppi",
       "nimi": "Korppi Kraak (istuu)",
       "tyyppi": "apuri",
-      "tila": "staging",
-      "tiedosto": "assets/staging/korppi/korppi.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/korppi.glb",
       "budjetti": {
         "kolmiot": 5000,
         "kt": 900,
@@ -253,15 +253,15 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, ei rigiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Apurikorppi maassa. Ei rigiä (Meshy rigaa vain kaksi- ja nelijalkaiset); pään ja hypyn liike proseduraalisesti."
     },
     {
       "id": "korppi-lento",
       "nimi": "Korppi Kraak (lentää)",
       "tyyppi": "apuri",
-      "tila": "staging",
-      "tiedosto": "assets/staging/korppi-lento/korppi-lento.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/korppi-lento.glb",
       "budjetti": {
         "kolmiot": 5000,
         "kt": 900,
@@ -270,7 +270,7 @@
       "luukartta": "ei",
       "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, ei rigiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": null,
+      "pvm": "2026-12-16",
       "muistiinpanot": "Siivet levällään. Siivet erotetaan Blenderissä omiksi osikseen räpyttelyä varten."
     }
   ]
