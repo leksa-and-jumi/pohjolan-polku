@@ -11,5 +11,9 @@
   "assets/staging/kivi-c/kivi-c.glb": "/_blob/c1886c42e02694286874374d9cb3c5d1",
   "assets/staging/kanto-a/kanto-a.glb": "/_blob/aacf5004387f4699bf438ad85ea885cb",
   "assets/staging/kanto-b/kanto-b.glb": "/_blob/5b956801dae4815cce84c1a7fd2ff5b1",
-  "assets/staging/susi/susi.glb": "/_blob/547cecece8fd6e8aeb1f1519b6a686bd"
+  "assets/staging/susi/susi.glb": "/_blob/547cecece8fd6e8aeb1f1519b6a686bd",
+  "assets/staging/peikko/peikko.glb": "/_blob/089af635a974395d7a1833efa515e3f1",
+  "assets/staging/vuoripeikko/vuoripeikko.glb": "/_blob/0d379c94c6de11adc3c3b7a0105dddad",
+  "assets/staging/korppi/korppi.glb": "/_blob/d4085aaf193b8cb7582c425c3b0cae81",
+  "assets/staging/korppi-lento/korppi-lento.glb": "/_blob/b7fa180843e859a7807723715beaaaef"
 }
