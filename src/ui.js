@@ -95,6 +95,7 @@ function updRaven(dt){
   U.wings.forEach(W=>{if(fl){W.w.rotation.set(0,0,W.s*(glide?.08:flap*.85));W.fl.forEach((f,i)=>f.rotation.z=W.s*(glide?0:-flap*.04*i))}else{W.w.rotation.set(-.05,W.s*1.42,-W.s*.22);W.fl.forEach(f=>f.rotation.z=0)}});
   U.body.rotation.x=fl?-.05+(glide?0:flap*.04):-.38;U.tail.rotation.x=fl?.05:.3+Math.max(0,Math.sin(t0*4))**6*.25;
   U.hd.rotation.set(fl?.15:Math.sin(t0*1.3)*.15+.25,fl?0:Math.sin(t0*.8)*.6,fl?0:Math.sin(t0*1.7)*.3);U.legs.forEach(l=>l.rotation.x=fl?1.3:0);
+  if(typeof krAnimoi==='function')krAnimoi(fl,U);   // GLB-korppi (glbhahmot.js), jos ladattu
   const hop=fl?0:Math.pow(Math.max(0,Math.sin(t0*2.1)),12)*.14;raven.position.set(rv.x,rv.y+(fl?.3+(glide?0:flap*.05):hop),rv.z);
   function show(){const tx=tipQ.shift();const txt=typeof tx==='function'?tx():tx;$('rvt').textContent=txt;$('raven').hidden=false;rv.dur=clamp(4+txt.length*.055,7,16)}}
 
