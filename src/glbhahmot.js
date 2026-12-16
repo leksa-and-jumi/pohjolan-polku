@@ -1,4 +1,5 @@
-/* GLB-viholliset ja korppi: Meshyn mallit susi.glb, peikko.glb, vuoripeikko.glb, korppi.glb ja korppi-lento.glb.
+/* GLB-viholliset ja korppi: Meshyn mallit susi.glb, peikko.glb, vuoripeikko.glb, luuranko.glb, luusoturi.glb,
+ * korppi.glb ja korppi-lento.glb.
  *
  * Toimii kuten viikinki.js: vanha koodilla piirretty runko (makeWolf / makeHumanoid) jää vihollisen sisään
  * näkymättömänä "varjoluurankona". Pelin muu koodi lukee ja kirjoittaa sitä kuten ennenkin (m.head, m.wrR,
@@ -7,8 +8,8 @@
  *  - liike: idle / walk / run (nopeuden mukaan, timeScale jalan luonnollisesta nopeudesta), lähellä combat_idle
  *  - isku: kertaluontoinen klippi, jonka aika lasketaan e.act.t:stä avainpisteillä niin, että klipin osumahetki
  *    osuu ATK[...].hits[0]:aan (kuten VK_AJAT viikingissä)
- *  - aggro alkaa: alert/howl (susi) tai roar (peikko) ylävartalolle (liikkuessa) tai koko keholle
- *  - osuma: peikoilla hurt-klippi ylävartalolle, sudella proseduraalinen lantion nytkähdys
+ *  - aggro alkaa: alert/howl (susi) tai roar (peikko, luuranko) ylävartalolle (liikkuessa) tai koko keholle
+ *  - osuma: peikoilla ja luurangoilla hurt-klippi ylävartalolle, sudella proseduraalinen lantion nytkähdys
  *  - kuolema: death-klippi, malli jää paikalleen (ragdollia ei tehdä GLB-viholliselle)
  * Kaukaiset ja näkymän ulkopuoliset viholliset päivittävät mixerin harvemmin tai eivät ollenkaan.
  * Animaatio on vain visuaalinen: täällä ei kutsuta rnd():tä eikä muuteta pelin tilaa (e.x, e.act ...).
@@ -18,7 +19,10 @@ const GH={malli:{},ruutu:0,ft:-1};
 // ET-tyyppi -> malli ja muunnelma. sc = GLB-yksikkö -> vanhan rigin yksikkö (ennen m.g.scale:a, joka säilyy).
 // Mittakaavat: vanha susi 2,34 u pitkä (GLB 2,3) -> 1. Vanha troll-rigi 1,82 u korkea lepoasennossa, peikko.glb
 // idlessä noin 2,25 u -> 0,81. Vanha Vuoripeikko 2,0 u * 2,6 = 5,2 u sarvineen, vuoripeikko.glb idlessä noin
-// 5,1 u -> 1/2,6 (eli maailmassa sellaisenaan).
+// 5,1 u -> 1/2,6 (eli maailmassa sellaisenaan). Luurangot: vanhan skel-rigin pääpivotti on 1,665 u korkealla ja
+// luuranko.glb:n / luusoturi.glb:n pääluu sidosasennossa 1,68 / 1,67 u -> 1 (idlessä GLB-luuranko on kumarassa,
+// noin 1,87 u kypärän kanssa, vanha skel 1,88 u). ET:n sc (Luusoturi 1,1, Kasvoton 1,45 venytettynä) säilyy m.g:ssä.
+// Kasvoton (stalker, rig 'skel') on sama luuranko.glb lähes mustaksi sävytettynä; ET:n tint ei koske GLB-materiaaleja.
 const GH_TYYPIT={
   wolf:{id:'susi',sc:1},
   swolf:{id:'susi',sc:1,savy:'varjo'},
@@ -27,7 +31,10 @@ const GH_TYYPIT={
   hound:{id:'susi',sc:1,savy:'laava'},
   troll:{id:'peikko',sc:.81},
   btroll:{id:'peikko',sc:.81,savy:'musta'},
-  boss1:{id:'vuoripeikko',sc:1/2.6}};
+  boss1:{id:'vuoripeikko',sc:1/2.6},
+  skel:{id:'luuranko',sc:1},
+  dskel:{id:'luusoturi',sc:1},
+  stalker:{id:'luuranko',sc:1,savy:'kasvoton'}};
 // Luut: [pelin nimi]: vaihtoehtoiset nimet (vertailu ilman etuliitettä 'mixamorig', pienillä kirjaimilla, ilman pisteitä)
 const GH_LUUT={
   susi:{lantio:['hips'],paa:['head'],kaula:['neck_01','neck1'],jalka:['frontFootL','frontfootl'],yla:['neck_01']},
@@ -45,13 +52,27 @@ const GH_ISKUT={
     roar:[['roar',[[0,0],[1,2.79]]]]},
   vuoripeikko:{smash:[['smash',[[0,.5],[.62,1.66],[1,2.7]]]],sweep:[['sweep',[[0,.3],[.6,1.5],[1,1.83]]]],
     stomp:[['stomp',[[0,0],[.3,.12],[.7,.33],[1,1.33]]]],throw:[['throw',[[0,2.2],[.62,3.45],[1,4.1]]]],
+    roar:[['roar',[[0,0],[1,2.79]]]]},
+  // Luurangot (Mixamo-klipit): slash = Right_Hand_Sword_Slash, oikean käden suurin nopeus 0,52 s (14,5 m/s);
+  // slash2 = Left_Slash, kaksi lyöntiä (huiput 0,82 s ja 1,37 s), käytetään ensimmäistä: nopea vaihe 0,62..0,92 s,
+  // osumahetki sen keskellä 0,77 s. Kasvottoman swipe = slash; leap: miekka nousee pään yli (slash2 1,15..1,2 s)
+  // loikan ajaksi ja toinen, alaspäin lyövä isku (1,37 s) osuu laskeutumiseen (hits[0] = 0,72).
+  luuranko:{slash:[['slash',[[0,0],[.6,.52],[1,1.15]]]],slash2:[['slash2',[[0,.25],[.58,.77],[1,1.05]]]],
+    swipe:[['slash',[[0,0],[.6,.52],[1,1.15]]]],leap:[['slash2',[[0,.9],[.3,1.12],[.62,1.2],[.72,1.37],[1,1.7]]]],
     roar:[['roar',[[0,0],[1,2.79]]]]}};
+GH_ISKUT.luusoturi=GH_ISKUT.luuranko;
 // Ylävartalon reaktio aggron alkaessa: [klippi, kesto s]
-const GH_AGGRO={susi:[['howl',1],['alert',1.6]],peikko:[['roar',2.2]]};
+const GH_AGGRO={susi:[['howl',1],['alert',1.6]],peikko:[['roar',2.2]],luuranko:[['roar',2.4]]};
+const ghLaji=id=>id==='susi'?'susi':id==='luuranko'||id==='luusoturi'?'luuranko':'peikko';
 // Muunnelmien sävyt: [värin kerroin, hehku, hehkun voimakkuus, silmien väri]
-const GH_SAVYT={varjo:['#3a3a4c','#000000',0],laava:['#5a3424','#ff4a00',1.3],musta:['#3c3e46','#000000',0]};
+const GH_SAVYT={varjo:['#3a3a4c','#000000',0],laava:['#5a3424','#ff4a00',1.3],musta:['#3c3e46','#000000',0],kasvoton:['#1c1c22','#000000',0]};
 // Hehkuvat silmät tekstuurin silmien päälle (GLB:n koordinaatit lepoasennossa, +Z eteen, mitattu säteellä): [x, y, z, säde]
-const GH_SILMAT={susi:[.085,1.2,.925,.02],peikko:[.09,2.063,.285,.024],vuoripeikko:[.166,4.377,.625,.045]};
+const GH_SILMAT={susi:[.085,1.2,.925,.02],peikko:[.09,2.063,.285,.024],vuoripeikko:[.166,4.377,.625,.045],
+  luuranko:[.037,1.83,.075,.018],luusoturi:[.044,1.783,.085,.02]};
+// Aseen pistorasia käsiluussa: [etäisyys luuta pitkin, varren suunta luun koordinaatistossa]. Peikkojen nuija kulkee
+// nyrkin läpi luun +X-suuntaan. Luurankojen Mixamo-käsissä miekka on luun -X-suuntaan kuten viikingillä (tarkistettu
+// walk-, combat_idle- ja slash-klipeistä: kävellessä terä osoittaa eteen alas, iskussa terä on pystyssä iskun edellä).
+const GH_ASE={peikko:[.08,[1,0,0]],vuoripeikko:[.16,[1,0,0]],luuranko:[.06,[-1,0,0]],luusoturi:[.06,[-1,0,0]]};
 const ghNimi=n=>String(n||'').replace(/^mixamorig[:_]?/i,'').replace(/[.:]/g,'').toLowerCase();
 function ghEtsi(root,nimet){let l=null;for(const n of nimet){const k=ghNimi(n);root.traverse(o=>{if(!l&&o.isBone&&ghNimi(o.name)===k)l=o});if(l)break}return l}
 const ghAika=(k,t)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i];return lerp(a[1],b[1],(t-a[0])/(b[0]-a[0]))}return k[k.length-1][1]};
@@ -86,7 +107,7 @@ function ghLainaa(M_,lahde,nimet){for(const n of nimet){if(M_.klipit[n]||!lahde.
 // Pistorasia luuhun (vanhan ranne-pivotin akselit, vanhan rigin yksiköt), kuten vkRasia viikingissä. Peikkojen
 // Meshy-riggien käsiluussa nuijan varsi kulkee nyrkin läpi luun +X-suuntaan (viikingillä -X): tarkistettu
 // sweep- ja smash-klipeistä, joissa nuijan pää osuu maahan iskun hetkellä.
-function ghRasia(luu,S,y){const r=new T.Group(),Y=new T.Vector3(0,-1,0),Z=new T.Vector3(1,0,0);
+function ghRasia(luu,S,y,z){const r=new T.Group(),Y=new T.Vector3(0,-1,0),Z=new T.Vector3(...(z||[1,0,0]));
   r.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y,Z),Y,Z));r.position.set(0,y,0);r.scale.setScalar(1/S);luu.add(r);return r}
 // Kiinnittää esineen luuhun GLB:n lepoasennon mallikoordinaateissa (p) annetulla mallin suuntaisella kierrolla.
 function ghKiinnita(skel,luu,obj,p,S){const i=skel.bones.indexOf(luu),inv=skel.boneInverses[i],m=new T.Matrix4().copy(inv),pos=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3();
@@ -102,7 +123,7 @@ function ghPuku(type,m){const tp=GH_TYYPIT[type];if(!tp||!m||m.glb)return false;
       o.material=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();
       for(const x of [].concat(o.material)){x.metalness=0;x.metalnessMap=null;x.roughness=Math.max(x.roughness,.75);if(x.map)x.map.anisotropy=ANI;
         if(sv){x.color.multiply(col(sv[0]));x.emissive=col(sv[1]);x.emissiveIntensity=1;if(sv[2]){x.emissiveMap=typeof veinTex!=='undefined'?veinTex:null;x.emissiveIntensity=sv[2]}}
-        x.userData.e0=x.emissive.clone();mats.push(x)}}});
+        x.userData.e0=x.emissive.clone();x.userData.glb=true;mats.push(x)}}});
     const luu={};for(const k in M_.L)luu[k]=ghEtsi(malli,M_.L[k]);
     const mixer=new T.AnimationMixer(malli),toim={};
     for(const n in M_.klipit){const c=M_.klipit[n],t={};for(const h of ['y','a']){const a=mixer.clipAction(c[h]);a.enabled=false;a.setEffectiveWeight(0);a.play();
@@ -117,8 +138,8 @@ function ghPuku(type,m){const tp=GH_TYYPIT[type];if(!tp||!m||m.glb)return false;
       for(let k=0;k<5;k++){const z=.55-k*.22,y=selka(z);if(y==null)continue;const p=new T.Vector3(0,y-.02,z);
         let paras=ketju[0],pd=1e9;for(const b of ketju){const bp=new T.Vector3().setFromMatrixPosition(new T.Matrix4().copy(skel.boneInverses[skel.bones.indexOf(b)]).invert()),d=Math.abs(bp.z-z);if(d<pd){pd=d;paras=b}}
         const o=new T.Mesh(cg,pm);o.castShadow=true;o.rotation.x=-.4;ghKiinnita(skel,paras,o,p,1)}}
-    // nuija (Musta peikko, Vuoripeikko) vanhasta ranteesta käsiluuhun; heitettävä kivi kiinnittyy samaan rasiaan
-    let kasi=null;if(luu.kasi){kasi=ghRasia(luu.kasi,S,M_.id==='vuoripeikko'?.16:.08);if(m.club)kasi.add(m.club);m.kasi=kasi}
+    // nuija (Musta peikko, Vuoripeikko) tai miekka (luurangot) vanhasta ranteesta käsiluuhun; heitettävä kivi kiinnittyy samaan rasiaan
+    let kasi=null;if(luu.kasi){const ase=GH_ASE[M_.id]||GH_ASE.peikko;kasi=ghRasia(luu.kasi,S,ase[0],ase[1]);if(m.club)kasi.add(m.club);if(m.sword)kasi.add(m.sword);m.kasi=kasi}
     (m.body||m.hips).visible=false;m.g.add(juuri);
     m.glb={M:M_,juuri,malli,luu,mixer,toim,mats,paino:{},kasi,acc:0,osumaT:0,fl0:0,aggro:false,reakT:0,reak:null,actRef:null,actN:0,isku:null,deadT:0,ts:{},nid:0};
     for(const n in toim)m.glb.paino[n]={y:0,a:0};m.glb.paino.idle={y:1,a:1};
@@ -146,7 +167,7 @@ function ghAnimoi(e,dt,mv,run,eng){const m=e.m,G=m.glb;if(!G)return;ghKehys();
       if(vs){let ok=vs.filter(v=>!v[2]&&on(v[0]));if(!ok.length)ok=vs.filter(v=>on(v[0]));if(ok.length){G.isku=ok[(G.actN+e.nid)%ok.length];G.actN++}}}}
   const charge=a&&a.a&&a.a.kind==='charge'&&on('charge');
   // aggro alkaa: reaktio (ei pomolla, jolla on oma roar-act)
-  if(!dead&&eng&&!G.aggro&&!e.def.boss){const rs=(GH_AGGRO[M_.id==='susi'?'susi':'peikko']||[]).filter(r=>on(r[0]));if(rs.length){G.reak=rs[e.nid%rs.length];G.reakT=0}}
+  if(!dead&&eng&&!G.aggro&&!e.def.boss){const rs=(GH_AGGRO[ghLaji(M_.id)]||[]).filter(r=>on(r[0]));if(rs.length){G.reak=rs[e.nid%rs.length];G.reakT=0}}
   G.aggro=!!eng;
   if(G.reak){G.reakT+=dt;if(G.reakT>G.reak[1]||a||dead)G.reak=null}
   // osuma: e.flash nousee
@@ -209,7 +230,7 @@ function krAnimoi(fl,U){if(!KR.valmis)return;
   else{KR.ist.rotation.set(0,U.hd.rotation.y*.45,U.hd.rotation.z*.25);KR.ist.position.y=0}}
 
 if(typeof ladattuMalli==='function'){
-  for(const id of ['susi','peikko','vuoripeikko'])ladattuMalli(id).then(g=>{
+  for(const id of ['susi','peikko','vuoripeikko','luuranko','luusoturi'])ladattuMalli(id).then(g=>{
     if(!g){if(typeof malliPuuttuu==='function')malliPuuttuu(id);return}
     try{const M_=ghValmistele(id,g);if(M_){GH.malli[id]=M_;console.info('GLB-malli käytössä: '+id+' ('+Object.keys(M_.klipit).join(', ')+')')}}catch(e){console.info('GLB-mallia '+id+' ei voitu käyttää: '+e.message)}});
   Promise.all([ladattuMalli('korppi'),ladattuMalli('korppi-lento')]).then(([a,b])=>{if(!a||!b){if(typeof malliPuuttuu==='function')malliPuuttuu(!a?'korppi':'korppi-lento');return}krValmistele(a,b)})}
