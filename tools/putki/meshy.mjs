@@ -186,6 +186,15 @@ async function main() {
     return;
   }
 
+  if (l.listaa) {
+    // Viimeisimmät tehtävät (esim. verkkokatkon jälkeen): node putki/meshy.mjs --listaa [multi-image-to-3d|image-to-3d|rigging|animations]
+    const laji = typeof l.listaa === 'string' ? l.listaa : 'multi-image-to-3d';
+    if (!AVAIN) { console.log(keltainen('MESHY_API_KEY puuttuu.')); return; }
+    const { data } = await pyynto('GET', `/tasks?type=${laji}&page_size=20&sort_by=-created_at`);
+    for (const t of (data?.data || data || [])) console.log(`${t.id}  ${String(t.status).padEnd(11)} ${String(t.progress ?? '').padStart(3)}%  ${new Date(t.created_at).toISOString()}`);
+    return;
+  }
+
   const id = tarkistaId(l.id);
   const malli = etsiMalli(lueManifesti(), id);
   if (!malli) throw new Error(`Mallia "${id}" ei ole manifestissa. Lisää se ensin (tila "suunnitteilla").`);
@@ -272,6 +281,13 @@ async function main() {
   };
 
   let malliTask = l['malli-task'] || null;
+  if (malliTask && !teeMalli && !fs.existsSync(path.join(p.source, 'meshy-malli.glb'))) {
+    // Jatketaan keskeytynyttä generointia: odotetaan olemassa oleva tehtävä ja ladataan malli (ei uusia krediittejä).
+    console.log(`\n1) Jatketaan tehtävää ${malliTask}`);
+    const t = await odotaTehtava(malliTask, 'Kuva → 3D');
+    await lataa(t.output?.model_urls?.glb, path.join(p.source, 'meshy-malli.glb'));
+    kirjaa(genPolku.slice(1), t, { jatkettu: malliTask });
+  }
   if (teeMalli) {
     if (!kuvat.length) throw new Error('Anna --kuva tai --kuvat.');
     console.log(`\n1) ${monikuva ? `Monikuva (${kuvat.length})` : 'Kuva'} → 3D (${gen.kuvaus})`);
