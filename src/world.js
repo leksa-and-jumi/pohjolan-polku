@@ -32,12 +32,16 @@ pineMs.forEach((m,k)=>m.lehva=k>0);birchMs.forEach((m,k)=>m.lehva=k>0);
 const pineCols=['#3e6a42','#486f44','#355f3c','#52783f'].map(col),birchCols=['#7f9a3c','#8fa440','#c49a34','#6f8d36'].map(col),darkCols=['#16241c','#1b2a24','#202a2a','#141d18'].map(col),snowCols=['#c4d2d6','#aebfbb','#d6e0e4','#9aaea6'].map(col);
 const stumpM=inst((()=>{const g=new T.CylinderGeometry(.27,.33,.5,9);g.translate(0,.2,0);return g})(),M('#ffffff',{map:barkTex}),trees.length);
 trees.forEach(t=>setI(stumpM,t.gi,0,-80,0,0,0));
-// Kanto näkyviin kaatuneelle puulle: stumpM indeksillä t.gi, tai GLB-kannot (kanto-a kuuselle, kanto-b koivulle) sarjassa t.km indeksillä t.ki
-function setStump(t){if(t.km){for(const m of t.km){setI(m,t.ki,t.x,t.y,t.z,t.s,t.ry);m.instanceMatrix.needsUpdate=true}return}
+// Kanto näkyviin kaatuneelle puulle: stumpM indeksillä t.gi, tai GLB-kannot (kanto-a kuuselle, kanto-b koivulle) ruudun ryhmässä t.kr.
+// GLB-kannoissa instanssi varataan vasta kaatuessa (t.ki), joten piilossa olevia kantoja ei piirretä lainkaan.
+function setStump(t){const r=t.kr;if(r){if(t.ki===undefined){t.ki=r.n++;for(const m of r.ms)m.count=r.n;lodNayta(r.s,r.ruutu.taso<0?2:r.ruutu.taso)}
+    for(const m of r.ms){setI(m,t.ki,t.x,t.y,t.z,t.s,t.ry);m.instanceMatrix.needsUpdate=true}return}
   setI(stumpM,t.gi,t.x,t.y,t.z,t.s,t.ry);stumpM.instanceMatrix.needsUpdate=true}
-// Puun instanssit: GLB-muunnelman sarja t.ms indeksillä t.mi, kun mallit on ladattu, muuten proseduraalinen indeksillä t.i
+// Puun instanssit: GLB-muunnelman sarjat t.ms (lähi- ja LOD1-taso) indeksillä t.mi, kun mallit on ladattu, muuten proseduraalinen indeksillä t.i.
+// Kaatuva puu pakottaa ruutunsa (t.ruutu) täyteen malliin, vaikka ruutu olisi kaukana (esim. toisen pelaajan kaatama).
 function setTree(t,s,ry,tilt){const ms=t.ms||(t.type===0?pineMs:birchMs),i=t.ms?t.mi:t.i;
-  ms.forEach(m=>{setI(m,i,t.x,t.y,t.z,(t.zn&&t.type===1&&m.lehva)?0:s,ry,tilt);m.instanceMatrix.needsUpdate=true})}
+  ms.forEach(m=>{setI(m,i,t.x,t.y,t.z,(t.zn&&t.type===1&&m.lehva)?0:s,ry,tilt);m.instanceMatrix.needsUpdate=true});
+  if(t.ruutu&&t.fall&&t.alive){t.ruutu.kaatuu=performance.now();if(t.ruutu.taso!==0)t.ruutu.taso=-1}}
 function drawTree(t,tilt=0,hide=false){setTree(t,hide?0:t.s,t.fallDir!==undefined?t.fallDir:t.ry,tilt)}
 for(const t of trees){drawTree(t);const ms=t.type===0?pineMs:birchMs,cs=t.w2?snowCols:t.zn?darkCols:t.type===0?pineCols:birchCols,cc=cs[Math.floor(rnd()*cs.length)];
   for(let k=1;k<ms.length;k++)ms[k].setColorAt(t.i,cc);ms[0].setColorAt(t.i,new T.Color(1,1,1).multiplyScalar(t.zn?.35:.85+rnd()*.3));}
@@ -89,10 +93,9 @@ rocks.forEach(r=>{drawRock(r);r.mesh.setColorAt(r.i,new T.Color(1,1,1).multiplyS
  * Muunnelmat: <tyyppi>.glb ja <tyyppi>-a ... -d.glb. Puu tai kivi saa muunnelman paikkansa hashista (glbHash),
  * ei rnd():stä eikä latausjärjestyksestä, joten moninpelissä kaikki näkevät saman puun samassa paikassa.
  * Puiden ja kivien indeksit (t.i, t.gi, r.i), hp:t ja verkkoviestit eivät muutu: GLB-sarja ja sen indeksi ovat
- * erillisissä kentissä (t.ms/t.mi, t.km/t.ki, r.gm/r.gj). Instanssien matriisit ja värit kopioidaan proseduraalisista
+ * erillisissä kentissä (t.ms/t.mi/t.ruutu, t.kr/t.ki, r.gm/r.gj). Instanssien matriisit ja värit kopioidaan proseduraalisista
  * InstancedMesheistä, joten rnd()-kutsuja ei tehdä ja kaatuneet puut ja louhitut kivet pysyvät sellaisinaan.
- * Jokaisesta muunnelman mesh-osasta tulee yksi InstancedMesh per maailma (piirtokutsut per osa, ei per puu);
- * muiden maailmojen sarjat karsitaan rajauspallolla, joten näkyvissä on vain oman maailman sarjat.
+ * Instanssit jaetaan ruutuihin ja etäisyystasoihin (ks. "Aluepaloittelu ja LOD" alempana).
  * Malmit (oreMs, frostM, bogM, fireM, kideM) pitävät vanhan rGeos-geometrian, koska hehkuva veinTex tarvitsee
  * pallomaiset UV:t; Meshyn UV-atlaksessa suonikuvio pirstoutuisi saarekkeiksi. */
 const glbHash=(x,z,n)=>((Math.imul(Math.round(x*64),73856093)^Math.imul(Math.round(z*64),19349663))>>>0)%n;
@@ -111,7 +114,12 @@ function glbOsat(g){const root=g&&(g.scene||(g.scenes&&g.scenes[0]));if(!root)re
 function glbLaatikko(geos){const b=new T.Box3();geos.forEach(g=>{g.computeBoundingBox();b.union(g.boundingBox)});return b}
 // Onko mallilla oma väri (tekstuuri tai värillinen materiaali)? Silloin sävytetään hillitysti, muuten kuten ennen.
 const glbOmaVari=m=>!!(m&&(m.map||(m.color&&Math.min(m.color.r,m.color.g,m.color.b)<.85)));
-function glbMat(src,tuuli,lumi){const m=src.clone();m.metalness=0;m.metalnessMap=null;if(m.roughness!==undefined)m.roughness=Math.max(m.roughness,.7);if(m.map)m.map.anisotropy=ANI;
+// kevyt = MeshLambertMaterial (puut): valaistus kärkipisteissä, mikä puolittaa puiden pikselikustannuksen. Meshyn puut ovat
+// avoimia kaksipuolisia pintoja, joita on päällekkäin paljon. Karkeilla (roughness >= .7) puilla ero Standardiin ei juuri näy.
+function glbMat(src,tuuli,lumi,kevyt){let m;
+  if(kevyt){m=new T.MeshLambertMaterial();for(const k of ['name','color','map','side','alphaTest','transparent','opacity','vertexColors','emissive','emissiveMap','aoMap'])if(src[k]!==undefined&&m[k]!==undefined)m[k]=src[k]&&src[k].isColor?src[k].clone():src[k]}
+  else{m=src.clone();m.metalness=0;m.metalnessMap=null;if(m.roughness!==undefined)m.roughness=Math.max(m.roughness,.7)}
+  if(m.map)m.map.anisotropy=ANI;
   if(tuuli)windify(m,tuuli);const ennen=m.onBeforeCompile;
   // Huurremaan kuusille lunta ylöspäin osoittaville pinnoille (instanssikohtainen aLumi 0/1)
   if(lumi)m.onBeforeCompile=s=>{ennen(s);s.vertexShader='attribute float aLumi;\nvarying float vLumi;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',
@@ -121,7 +129,7 @@ vLumi=aLumi*smoothstep(.15,.6,normalize(mat3(modelMatrix)*mat3(instanceMatrix)*o
 #else
 vLumi=0.;
 #endif`);s.fragmentShader='varying float vLumi;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.84,.9),vLumi*.8);')};
-  m.customProgramCacheKey=()=>'glb'+tuuli+(lumi?'L':'');return m}
+  m.customProgramCacheKey=()=>'glb'+tuuli+(lumi?'L':'')+(kevyt?'K':'');return m}
 function glbInst(geo,mat,n){const m=new T.InstancedMesh(geo,mat,Math.max(1,n));m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(!n)m.count=0;return m}
 // Värisävy, jonka maksimikanava on L (vanhan instanssivärin sävy ilman sen tummuutta)
 function glbSavy(c,L){const mx=Math.max(c.r,c.g,c.b,1e-4);return new T.Color(c.r/mx*L,c.g/mx*L,c.b/mx*L)}
@@ -132,61 +140,99 @@ function puuSavy(c,t,lehva,oma){if(!oma)return c.clone();
   if(t.w2)return VALKO.clone().lerp(glbSavy(c,1),.35);             // Huurremaa: vaalea sinertävä (+ lumi varjostimessa)
   if(t.zn)return glbSavy(c,.42);                                   // Musta metsä ja muut tummat: sävy säilyy, ei mustaksi
   return VALKO.clone().lerp(glbSavy(c,1),.3)}                      // tavallinen: lähellä valkoista, vähän vaihtelua ja syksyn keltaa
-// Puumallin osat: runko vai lehvästö (ensin materiaalin/meshin nimestä, muuten kapein osa on runko) ja mittakaava
-function puuOsat(g,kork){const osat=glbOsat(g);if(!osat.length)return osat;
+// Puumallin osat: runko vai lehvästö (ensin materiaalin/meshin nimestä, muuten kapein osa on runko) ja mittakaava.
+// k = mittakaava; LOD1-mallille annetaan täyden mallin k, jotta tasot ovat täsmälleen samankokoiset.
+function puuOsat(g,kork,k){const osat=glbOsat(g);if(!osat.length)return osat;
   let lehvaNimi=false,runkoNimi=false;osat.forEach(o=>{if(GLB_LEHVA.test(o.nimi)){o.lehva=true;lehvaNimi=true}else if(GLB_RUNKO.test(o.nimi)){o.lehva=false;runkoNimi=true}});
   if(lehvaNimi||runkoNimi)osat.forEach(o=>{if(o.lehva===undefined)o.lehva=!lehvaNimi});
   else if(osat.length>1){const lev=o=>{o.geo.computeBoundingBox();const b=o.geo.boundingBox;return(b.max.x-b.min.x)+(b.max.z-b.min.z)};let kapein=osat[0];osat.forEach(o=>{o.lehva=true;if(lev(o)<lev(kapein))kapein=o});kapein.lehva=false}
   else osat[0].lehva=true;
   // GLB:n korkeus = nykyisen proseduraalisen puun korkeus (ennen t.s-kerrointa)
-  const b=glbLaatikko(osat.map(o=>o.geo)),h=b.max.y>.01?b.max.y:b.max.y-b.min.y,k=kork/h;osat.forEach(o=>o.geo.scale(k,k,k));return osat}
-// Jakaa kohteet (puut/kivet) ryhmiin: muunnelma (hash) × maailma (maailmat ovat 6000 u:n välein, kamera näkee 1000 u).
-// Ryhmän InstancedMeshin rajauspallo kattaa sen instanssit, joten muiden maailmojen ryhmät karsitaan (frustumCulled)
-// sekä kuvasta että varjokartasta. Ryhmät jakavat muunnelman geometriapuskurit (glbGeo).
-function glbJako(lista,n){const rs=new Map();lista.forEach(o=>{const v=glbHash(o.x,o.z,n),k=v+':'+Math.round(o.x/6000);let r=rs.get(k);if(!r)rs.set(k,r={v,lista:[]});r.lista.push(o)});return[...rs.values()]}
+  if(k===undefined){const b=glbLaatikko(osat.map(o=>o.geo)),h=b.max.y>.01?b.max.y:b.max.y-b.min.y;k=kork/h}
+  osat.forEach(o=>o.geo.scale(k,k,k));osat.k=k;return osat}
+
+/* Aluepaloittelu ja LOD. Maailma jaetaan LOD_RUUTU-kokoisiin ruutuihin. Jokaisella ruudulla on omat InstancedMeshinsä
+ * (muunnelma × mesh-osa × taso) ja oikea rajauspallo, joten three.js karsii näkymän ulkopuoliset ruudut myös
+ * varjokartan kamerasta. Tasot: 0 = täysi GLB (heittää varjon), 1 = LOD1 (<id>-lod1.glb, ei varjoa), 2 = piilossa
+ * (sumun takana). Taso vaihtuu ruutu kerrallaan pelkällä visible-lipulla, uutta ei varata.
+ * Jos LOD1-tiedostoa ei ole, kaukana käytetään samaa täyttä mallia ilman varjoa: ulkonäkö pysyy samana, eikä
+ * vanhan koodimallin ja Meshy-mallin välillä näy hyppäystä. Paloittelu, sumuraja ja varjottomuus tuovat silloinkin
+ * suurimman osan säästöstä.
+ * Arvot (mitattu 1280x720): ruutu 32 u ja lähiraja 40 u ruudun lähimpään reunaan. Täysi malli on siis aina
+ * vähintään 40 u:n säteellä kamerasta (varjokameran ±40 u alue pelaajan ympärillä mahtuu siihen), ja LOD1 alkaa
+ * aikaisintaan 40 u:n päästä, jossa 256 px:n LOD1 ei erotu täydestä. LOD_VIIVE estää vilkkumisen rajalla. */
+const LOD_RUUTU=32,LOD_LAHI=40,LOD_VIIVE=6,LOD_SUMU=2.4;
+const lodRuudut=new Map();
+function lodRuutu(x,z){const cx=Math.floor(x/LOD_RUUTU),cz=Math.floor(z/LOD_RUUTU),k=cx+','+cz;let r=lodRuudut.get(k);
+  if(!r)lodRuudut.set(k,r={x0:cx*LOD_RUUTU,z0:cz*LOD_RUUTU,sarjat:[],taso:-1,kaatuu:-1e9});return r}
+// sarja = {lahi:[InstancedMesh], kauko:[InstancedMesh] tai null}. Tyhjiä (count 0, esim. kannot ennen kaatamista) ei piirretä.
+function lodNayta(s,taso){const lahi=taso===0,kauko=s.kauko;
+  for(const m of s.lahi){m.visible=taso<2&&m.count>0&&(lahi||!kauko);m.castShadow=lahi}
+  if(kauko)for(const m of kauko){m.visible=taso===1&&m.count>0;m.castShadow=false}}
+function lodLisaa(ru,s){ru.sarjat.push(s);lodNayta(s,ru.taso<0?2:ru.taso)}
+// Kutsutaan joka kuvassa ennen piirtoa (scene.onBeforeRender). Etäisyys = kameran etäisyys ruudun lähimpään reunaan (xz).
+// Sumuraja: FogExp2 peittää yli 99 % etäisyydellä LOD_SUMU/tiheys (saari päivällä noin 350 u, Huurremaa noin 220 u, yöllä vähemmän).
+function lodPaivita(cam){const px=cam.position.x,pz=cam.position.z,d=scene.fog&&scene.fog.density,raja=d?Math.min(LOD_SUMU/d,cam.far):cam.far,nyt=performance.now();
+  for(const r of lodRuudut.values()){const dx=Math.max(r.x0-px,px-r.x0-LOD_RUUTU,0),dz=Math.max(r.z0-pz,pz-r.z0-LOD_RUUTU,0),e=Math.sqrt(dx*dx+dz*dz);
+    const taso=e>raja?2:(e<LOD_LAHI+(r.taso===0?LOD_VIIVE:0)||nyt-r.kaatuu<3000)?0:1;
+    if(taso!==r.taso){r.taso=taso;for(const s of r.sarjat)lodNayta(s,taso)}}}
+scene.onBeforeRender=(_r,_s,cam)=>{if(cam&&cam.isPerspectiveCamera)lodPaivita(cam)};
+// Jakaa kohteet (puut/kivet) ryhmiin: muunnelma (hash) × ruutu. Ryhmät jakavat muunnelman geometriapuskurit (glbGeo) ja materiaalit (o.mt).
+function lodJako(lista,n){const rs=new Map();lista.forEach(o=>{const v=glbHash(o.x,o.z,n),ru=lodRuutu(o.x,o.z),k=v+'|'+ru.x0+','+ru.z0;let r=rs.get(k);if(!r)rs.set(k,r={v,ruutu:ru,lista:[]});r.lista.push(o)});return[...rs.values()]}
 function glbGeo(geo){const g=new T.BufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);g.setIndex(geo.index);return g}
 function glbRajaa(m,lista,sade){const b=new T.Box3(),p=new T.Vector3(),s=new T.Sphere();lista.forEach(o=>b.expandByPoint(p.set(o.x,o.y,o.z)));b.getBoundingSphere(s);s.radius+=sade;m.geometry.boundingSphere=s;m.frustumCulled=true}
-// ms = proseduraaliset InstancedMeshit (pineMs/birchMs), lista = puut (pines/birches), mallit = gltf-muunnelmat
-function vaihdaPuut(ms,lista,mallit,tuuli){
+// Materiaali kerran per muunnelman osa (ja lumi/ei lumi), ei per ruutu
+const glbOsaMat=(o,i,f)=>(o.mt||(o.mt=[]))[i]||(o.mt[i]=f());
+// Tekee ryhmän tasot (lahi aina, kauko jos LOD1 on) ja lisää ne ruutuun. Palauttaa kaikki meshit: tasoilla on sama instanssijärjestys.
+function lodRyhma(r,mu,tee){const L=tee(mu.lahi,0),K=mu.kauko?tee(mu.kauko,1):null;K&&K.forEach(m=>m.receiveShadow=false);r.s={lahi:L,kauko:K};r.ms=K?L.concat(K):L;lodLisaa(r.ruutu,r.s);return r}
+// ms = proseduraaliset InstancedMeshit (pineMs/birchMs), lista = puut (pines/birches), mallit = gltf-muunnelmat, lodit = niiden LOD1 tai null
+function vaihdaPuut(ms,lista,mallit,lodit,tuuli){
   const kork=glbLaatikko(ms.map(m=>m.geometry)).max.y,vR=ms.find(m=>!m.lehva)||ms[0],vL=ms.find(m=>m.lehva)||ms[0];
-  const muun=mallit.map(g=>puuOsat(g,kork)).filter(o=>o.length),n=muun.length;if(!n)return 0;
-  const ryhmat=glbJako(lista,n).map(r=>{const osat=muun[r.v],pu=r.lista,N=pu.length,runkoja=osat.some(o=>!o.lehva),lumia=pu.some(t=>t.w2);
-    r.ms=osat.map(o=>{const lumi=lumia&&o.lehva,geo=glbGeo(o.geo),m=glbInst(geo,glbMat(o.mat,o.lehva?tuuli:0,lumi),N);
+  const muun=[];mallit.forEach((g,v)=>{const lahi=puuOsat(g,kork);if(!lahi.length)return;const kauko=lodit[v]?puuOsat(lodit[v],kork,lahi.k):[];muun.push({lahi,kauko:kauko.length?kauko:null})});
+  const n=muun.length;if(!n)return 0;
+  const ryhmat=lodJako(lista,n).map(r=>{const pu=r.lista,N=pu.length,lumia=pu.some(t=>t.w2);
+    return lodRyhma(r,muun[r.v],osat=>{const runkoja=osat.some(o=>!o.lehva);return osat.map(o=>{const lumi=lumia&&o.lehva,geo=glbGeo(o.geo),m=glbInst(geo,glbOsaMat(o,lumi?1:0,()=>glbMat(o.mat,o.lehva?tuuli:0,lumi,true)),N);
       // Jos mallissa ei ole erillistä runkoa, koko puu näkyy aina (Mustan metsän kuolleet koivut eivät katoa kokonaan)
       m.lehva=o.lehva&&runkoja;const lahde=m.lehva?vL:vR,vari=o.lehva?vL:vR,oma=glbOmaVari(o.mat),ca=vari.instanceColor&&vari.instanceColor.array,c=new T.Color(),a=lumi?new Float32Array(N):null;
       pu.forEach((t,j)=>{m.instanceMatrix.array.set(lahde.instanceMatrix.array.subarray(t.i*16,t.i*16+16),j*16);if(ca)c.fromArray(ca,t.i*3);else c.setRGB(1,1,1);m.setColorAt(j,puuSavy(c,t,o.lehva,oma));if(a)a[j]=t.w2?1:0});
       if(a)geo.setAttribute('aLumi',new T.InstancedBufferAttribute(a,1));
-      glbRajaa(m,pu,kork*2.2);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;return m});return r});
+      glbRajaa(m,pu,kork*2.2);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;return m})})});
   ms.forEach(m=>scene.remove(m));
-  ryhmat.forEach(r=>{r.ms.forEach(m=>scene.add(m));r.lista.forEach((t,j)=>{t.ms=r.ms;t.mi=j})});return n}
-function vaihdaKivet(mallit){
-  // mittakaava: vaakasäde ja korkeus kuten rockGeo (säde noin 1, litistetty, alaosa maan alla), jotta törmäyssäteet r pysyvät
+  ryhmat.forEach(r=>{r.ms.forEach(m=>scene.add(m));r.lista.forEach((t,j)=>{t.ms=r.ms;t.mi=j;t.ruutu=r.ruutu})});return n}
+function vaihdaKivet(mallit,lodit){
+  // mittakaava: vaakasäde ja korkeus kuten rockGeo (säde noin 1, litistetty, alaosa maan alla), jotta törmäyssäteet r pysyvät.
+  // LOD1 saa täsmälleen saman muunnoksen kuin täysi malli.
   const vb=glbLaatikko(rGeos),vr=(vb.max.x-vb.min.x+vb.max.z-vb.min.z)/4,vh=vb.max.y-vb.min.y;
-  const muun=mallit.map(g=>{const osat=glbOsat(g);if(!osat.length)return osat;const b=glbLaatikko(osat.map(o=>o.geo)),gr=(b.max.x-b.min.x+b.max.z-b.min.z)/4||1,kxz=vr/gr,ky=clamp(vh/((b.max.y-b.min.y)||1),kxz*.6,kxz*1.6);
-    osat.forEach(o=>{o.geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);o.geo.scale(kxz,ky,kxz);o.geo.translate(0,vb.min.y,0)});return osat}).filter(o=>o.length),n=muun.length;
-  if(!n)return 0;
-  const ryhmat=glbJako(rocks.filter(r=>rockMs.includes(r.mesh)),n).map(r=>{const pu=r.lista,N=pu.length;
-    r.ms=muun[r.v].map(o=>{const m=glbInst(glbGeo(o.geo),glbMat(o.mat,0,false),N),oma=glbOmaVari(o.mat),c=new T.Color();
+  const muun=[];mallit.forEach((g,v)=>{const osat=glbOsat(g);if(!osat.length)return;const b=glbLaatikko(osat.map(o=>o.geo)),gr=(b.max.x-b.min.x+b.max.z-b.min.z)/4||1,kxz=vr/gr,ky=clamp(vh/((b.max.y-b.min.y)||1),kxz*.6,kxz*1.6);
+    const muunna=o=>{o.geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);o.geo.scale(kxz,ky,kxz);o.geo.translate(0,vb.min.y,0)};
+    const kauko=lodit[v]?glbOsat(lodit[v]):[];osat.forEach(muunna);kauko.forEach(muunna);muun.push({lahi:osat,kauko:kauko.length?kauko:null})});
+  const n=muun.length;if(!n)return 0;
+  const ryhmat=lodJako(rocks.filter(r=>rockMs.includes(r.mesh)),n).map(r=>{const pu=r.lista,N=pu.length;
+    lodRyhma(r,muun[r.v],osat=>osat.map(o=>{const m=glbInst(glbGeo(o.geo),glbOsaMat(o,0,()=>glbMat(o.mat,0,false)),N),oma=glbOmaVari(o.mat),c=new T.Color();
       pu.forEach((q,j)=>{m.instanceMatrix.array.set(q.mesh.instanceMatrix.array.subarray(q.i*16,q.i*16+16),j*16);const ca=q.mesh.instanceColor&&q.mesh.instanceColor.array;
         if(ca)c.fromArray(ca,q.i*3);else c.setRGB(1,1,1);m.setColorAt(j,oma?new T.Color().setScalar(lerp(1,c.g,.6)):c.clone())});
-      glbRajaa(m,pu,5);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;return m});
+      glbRajaa(m,pu,5);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;return m}));
     r.ms[0].osat=r.ms;return r});
   rockMs.forEach(m=>scene.remove(m));
   ryhmat.forEach(r=>{r.ms.forEach(m=>scene.add(m));r.lista.forEach((q,j)=>{q.gm=r.ms[0];q.gj=j})});return n}
-// Kannot: korkeus kuten stumpM (noin 0,5 u, alaosa vähän maan alla). gA kuuselle, gB koivulle (voi olla sama malli).
-function vaihdaKannot(gA,gB){
+// Kannot: korkeus kuten stumpM (noin 0,5 u, alaosa vähän maan alla). gA kuuselle, gB koivulle (voi olla sama malli), lA/lB niiden LOD1.
+// Ryhmä per ruutu ja puulaji; instanssit varataan setStumpissa vasta kaatuessa (count kasvaa), joten piilokantoja ei piirretä.
+function vaihdaKannot(gA,gB,lA,lB){
   const vb=glbLaatikko([stumpM.geometry]),mat=stumpM.instanceMatrix.array;
-  const osat=g=>{const os=glbOsat(g),b=glbLaatikko(os.map(o=>o.geo)),h=b.max.y>.01?b.max.y:b.max.y-b.min.y,k=(vb.max.y-vb.min.y)/h;os.forEach(o=>{o.geo.scale(k,k,k);o.geo.translate(0,vb.min.y,0)});return os};
-  const oA=osat(gA),oB=gB===gA?oA:osat(gB);if(!oA.length||!oB.length)return 0;
-  const ryhmat=[...glbJako(pines,1).map(r=>(r.osat=oA,r)),...glbJako(birches,1).map(r=>(r.osat=oB,r))].map(r=>{
-    r.ms=r.osat.map(o=>{const m=glbInst(glbGeo(o.geo),glbMat(o.mat,0,false),r.lista.length);
-      r.lista.forEach((t,j)=>m.instanceMatrix.array.set(mat.subarray(t.gi*16,t.gi*16+16),j*16));glbRajaa(m,r.lista,3);m.instanceMatrix.needsUpdate=true;return m});return r});
-  scene.remove(stumpM);ryhmat.forEach(r=>{r.ms.forEach(m=>scene.add(m));r.lista.forEach((t,j)=>{t.km=r.ms;t.ki=j})});return gA===gB?1:2}
+  const osat=(g,l)=>{const os=glbOsat(g);if(!os.length)return null;const b=glbLaatikko(os.map(o=>o.geo)),h=b.max.y>.01?b.max.y:b.max.y-b.min.y,k=(vb.max.y-vb.min.y)/h,f=o=>{o.geo.scale(k,k,k);o.geo.translate(0,vb.min.y,0)};
+    const ko=l?glbOsat(l):[];os.forEach(f);ko.forEach(f);return{lahi:os,kauko:ko.length?ko:null}};
+  const oA=osat(gA,lA),oB=gB===gA?oA:osat(gB,lB);if(!oA||!oB)return 0;
+  const ryhmat=[...lodJako(pines,1).map(r=>(r.mu=oA,r)),...lodJako(birches,1).map(r=>(r.mu=oB,r))].map(r=>{
+    lodRyhma(r,r.mu,os=>os.map(o=>{const m=glbInst(glbGeo(o.geo),glbOsaMat(o,0,()=>glbMat(o.mat,0,false)),r.lista.length);m.count=0;glbRajaa(m,r.lista,3);return m}));r.n=0;return r});
+  scene.remove(stumpM);
+  // Jo kaatuneet puut (stumpM:ssä näkyvä kanto) saavat GLB-kannon heti
+  ryhmat.forEach(r=>{r.ms.forEach(m=>scene.add(m));r.lista.forEach(t=>{t.kr=r;if(mat[t.gi*16+5]!==0)setStump(t)})});return gA===gB?1:2}
 if(typeof ladatutMuunnelmat==='function'){
-  const glbVaihda=(tyyppi,f)=>ladatutMuunnelmat(tyyppi).then(gs=>{if(!gs.length)return;try{const n=f(gs);if(n)console.info('GLB-mallit käytössä: '+tyyppi+' ('+n+' muunnelmaa)')}catch(e){console.info('GLB-malleja '+tyyppi+' ei voitu käyttää: '+e.message)}});
-  glbVaihda('kuusi',gs=>vaihdaPuut(pineMs,pines,gs,.012));glbVaihda('koivu',gs=>vaihdaPuut(birchMs,birches,gs,.014));glbVaihda('kivi',vaihdaKivet);
+  const lodit=gs=>typeof ladatutLodit==='function'?ladatutLodit(gs):Promise.resolve(gs.map(()=>null));
+  const glbVaihda=(tyyppi,f)=>ladatutMuunnelmat(tyyppi).then(gs=>{if(!gs.length)return;return lodit(gs).then(ls=>{try{const n=f(gs,ls);if(n)console.info('GLB-mallit käytössä: '+tyyppi+' ('+n+' muunnelmaa, LOD1: '+ls.filter(Boolean).length+'/'+gs.length+')')}catch(e){console.info('GLB-malleja '+tyyppi+' ei voitu käyttää: '+e.message)}})});
+  glbVaihda('kuusi',(gs,ls)=>vaihdaPuut(pineMs,pines,gs,ls,.012));glbVaihda('koivu',(gs,ls)=>vaihdaPuut(birchMs,birches,gs,ls,.014));glbVaihda('kivi',vaihdaKivet);
   // kanto-a kuuselle ja kanto-b koivulle; jos vain toinen (tai kanto.glb) on olemassa, sitä käytetään molemmille
-  glbVaihda('kanto',gs=>{const id=k=>gs.find(g=>g.malliId===k),a=id('kanto-a'),p=id('kanto'),b=id('kanto-b');return vaihdaKannot(a||p||b,b||p||a)});
+  glbVaihda('kanto',(gs,ls)=>{const id=k=>gs.find(g=>g.malliId===k),lod=g=>ls[gs.indexOf(g)]||null,a=id('kanto-a'),p=id('kanto'),b=id('kanto-b'),A=a||p||b,B=b||p||a;return vaihdaKannot(A,B,lod(A),lod(B))});
 }
 
 
