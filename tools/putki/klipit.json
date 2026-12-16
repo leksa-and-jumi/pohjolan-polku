@@ -5,18 +5,96 @@
     "viikinki": {
       "luukartta": "humanoidi",
       "klipit": [
-        { "peli": "idle",  "meshy_id": 0,   "meshy_avain": "Idle",                   "era": 1, "kuvaus": "Seisoo paikallaan, hengittää." },
-        { "peli": "walk",  "meshy_id": 692, "meshy_avain": "walking_2_inplace",      "era": 1, "vaihtoehdot": ["Walking"], "kuvaus": "Kävely paikallaan (peli liikuttaa hahmoa itse)." },
-        { "peli": "run",   "meshy_id": 658, "meshy_avain": "run_fast_2_inplace",     "era": 1, "vaihtoehdot": ["Running"], "kuvaus": "Juoksu paikallaan." },
-        { "peli": "jump",  "meshy_id": 466, "meshy_avain": "Regular_Jump",           "era": 1, "kuvaus": "Hyppy (P.vy). Peli hoitaa korkeuden, klippi vain asennon." },
-        { "peli": "chop",  "meshy_id": 237, "meshy_avain": "Charged_Axe_Chop",       "era": 1, "kuvaus": "Kirveellä puuhun (CHOP)." },
-        { "peli": "mine",  "meshy_id": 128, "meshy_avain": "Heavy_Hammer_Swing",     "era": 1, "kuvaus": "Hakku kiveen (MINE): kahden käden lyönti ylhäältä." },
-        { "peli": "slash", "meshy_id": 219, "meshy_avain": "Right_Hand_Sword_Slash", "era": 1, "kuvaus": "Miekan tai kirveen isku vihollista kohti (SLASH)." },
-        { "peli": "block", "meshy_id": 138, "meshy_avain": "Block1",                 "era": 1, "kuvaus": "Kilpi ylös (P.block)." },
-        { "peli": "bow",   "meshy_id": 224, "meshy_avain": "Archery_Shot",           "era": 1, "kuvaus": "Jousen jännitys ja laukaus (P.drawing)." },
-        { "peli": "hurt",  "meshy_id": 178, "meshy_avain": "Hit_Reaction",           "era": 1, "kuvaus": "Osuman nytkähdys." },
-        { "peli": "punch", "meshy_id": 192, "meshy_avain": "Right_Jab_from_Guard",   "era": 2, "kuvaus": "Nyrkkilyönti ilman asetta (PUNCH)." },
-        { "peli": "death", "meshy_id": 8,   "meshy_avain": "Dead",                   "era": 2, "kuvaus": "Varalla. Peli käyttää kuolemaan ragdollia (mkRag)." }
+        {
+          "peli": "idle",
+          "meshy_id": 0,
+          "meshy_avain": "Idle",
+          "era": 1,
+          "kuvaus": "Seisoo paikallaan, hengittää."
+        },
+        {
+          "peli": "walk",
+          "meshy_id": 692,
+          "meshy_avain": "walking_2_inplace",
+          "era": 1,
+          "vaihtoehdot": [
+            "Walking"
+          ],
+          "kuvaus": "Kävely paikallaan (peli liikuttaa hahmoa itse)."
+        },
+        {
+          "peli": "run",
+          "meshy_id": 658,
+          "meshy_avain": "run_fast_2_inplace",
+          "era": 1,
+          "vaihtoehdot": [
+            "Running"
+          ],
+          "kuvaus": "Juoksu paikallaan."
+        },
+        {
+          "peli": "jump",
+          "meshy_id": 466,
+          "meshy_avain": "Regular_Jump",
+          "era": 1,
+          "kuvaus": "Hyppy (P.vy). Peli hoitaa korkeuden, klippi vain asennon."
+        },
+        {
+          "peli": "chop",
+          "meshy_id": 237,
+          "meshy_avain": "Charged_Axe_Chop",
+          "era": 1,
+          "kuvaus": "Kirveellä puuhun (CHOP)."
+        },
+        {
+          "peli": "mine",
+          "meshy_id": 128,
+          "meshy_avain": "Heavy_Hammer_Swing",
+          "era": 1,
+          "kuvaus": "Hakku kiveen (MINE): kahden käden lyönti ylhäältä."
+        },
+        {
+          "peli": "slash",
+          "meshy_id": 219,
+          "meshy_avain": "Right_Hand_Sword_Slash",
+          "era": 1,
+          "kuvaus": "Miekan tai kirveen isku vihollista kohti (SLASH)."
+        },
+        {
+          "peli": "block",
+          "meshy_id": 138,
+          "meshy_avain": "Block1",
+          "era": 1,
+          "kuvaus": "Kilpi ylös (P.block)."
+        },
+        {
+          "peli": "bow",
+          "meshy_id": 224,
+          "meshy_avain": "Archery_Shot",
+          "era": 1,
+          "kuvaus": "Jousen jännitys ja laukaus (P.drawing)."
+        },
+        {
+          "peli": "hurt",
+          "meshy_id": 178,
+          "meshy_avain": "Hit_Reaction",
+          "era": 1,
+          "kuvaus": "Osuman nytkähdys."
+        },
+        {
+          "peli": "punch",
+          "meshy_id": 192,
+          "meshy_avain": "Right_Jab_from_Guard",
+          "era": 2,
+          "kuvaus": "Nyrkkilyönti ilman asetta (PUNCH)."
+        },
+        {
+          "peli": "death",
+          "meshy_id": 8,
+          "meshy_avain": "Dead",
+          "era": 2,
+          "kuvaus": "Varalla. Peli käyttää kuolemaan ragdollia (mkRag)."
+        }
       ],
       "proseduraaliset": {
         "tap": "Vasaran naputus rakentaessa (TAP) jää pose-järjestelmälle.",
@@ -27,16 +105,270 @@
       "luukartta": "nelijalkainen",
       "huomio": "Kirjaston quadruped-klipit (rig_type quadruped). Meshyn dokumentaation mukaan mikä tahansa quadruped-klippi toimii millä tahansa nelijalkarigillä eläimestä riippumatta, joten leopardin klipit käyvät sudelle. 'meshy_avain' on kirjaston key; tarkista nimet oikeasta GLB:stä ja poista 'tarkistettava'.",
       "klipit": [
-        { "peli": "idle",        "meshy_id": 1251, "meshy_avain": "wolf_idle",                 "era": 1, "tarkistettava": true, "kuvaus": "Seisoo paikallaan, hengittää." },
-        { "peli": "combat_idle", "meshy_id": 1253, "meshy_avain": "wolf_idle_fight",           "era": 1, "tarkistettava": true, "kuvaus": "Taisteluvalmiina, pää alhaalla (aggro, ei vielä hyökkää)." },
-        { "peli": "walk",        "meshy_id": 1264, "meshy_avain": "wolf_walk_forward",         "era": 1, "tarkistettava": true, "vaihtoehdot": ["Walking"], "kuvaus": "Kävely. Liikkuu eteenpäin: siivoa lipulla --paikallaan." },
-        { "peli": "run",         "meshy_id": 1257, "meshy_avain": "wolf_run_fight_forward",    "era": 1, "tarkistettava": true, "vaihtoehdot": ["Running"], "kuvaus": "Juoksu kohti pelaajaa. Liikkuu eteenpäin: --paikallaan." },
-        { "peli": "alert",       "meshy_id": 1249, "meshy_avain": "wolf_alert",                "era": 1, "tarkistettava": true, "kuvaus": "Huomaa pelaajan, korvat pystyyn." },
-        { "peli": "attack",      "meshy_id": 1196, "meshy_avain": "leopard_pounce02",          "era": 1, "tarkistettava": true, "kuvaus": "Loikkahyökkäys (leopardin klippi)." },
-        { "peli": "attack2",     "meshy_id": 1192, "meshy_avain": "leopard_skill2",            "era": 1, "tarkistettava": true, "kuvaus": "Toinen hyökkäys, vaihtelua (leopardin klippi)." },
-        { "peli": "howl",        "meshy_id": 1200, "meshy_avain": "leopard_roar_skyward_loop", "era": 1, "tarkistettava": true, "kuvaus": "Ulvonta taivaalle (leopardin karjaisu)." },
-        { "peli": "death",       "meshy_id": 1250, "meshy_avain": "wolf_dead",                 "era": 1, "tarkistettava": true, "kuvaus": "Kuolema. Peli käyttää nyt ragdollia (mkRag), tämä on varalla." },
-        { "peli": "jump",        "meshy_id": 1256, "meshy_avain": "wolf_jump_start",           "era": 1, "tarkistettava": true, "kuvaus": "Hypyn alku." }
+        {
+          "peli": "idle",
+          "meshy_id": 1251,
+          "meshy_avain": "wolf_idle",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Seisoo paikallaan, hengittää."
+        },
+        {
+          "peli": "combat_idle",
+          "meshy_id": 1253,
+          "meshy_avain": "wolf_idle_fight",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Taisteluvalmiina, pää alhaalla (aggro, ei vielä hyökkää)."
+        },
+        {
+          "peli": "walk",
+          "meshy_id": 1264,
+          "meshy_avain": "wolf_walk_forward",
+          "era": 1,
+          "tarkistettava": true,
+          "vaihtoehdot": [
+            "Walking"
+          ],
+          "kuvaus": "Kävely. Liikkuu eteenpäin: siivoa lipulla --paikallaan."
+        },
+        {
+          "peli": "run",
+          "meshy_id": 1257,
+          "meshy_avain": "wolf_run_fight_forward",
+          "era": 1,
+          "tarkistettava": true,
+          "vaihtoehdot": [
+            "Running"
+          ],
+          "kuvaus": "Juoksu kohti pelaajaa. Liikkuu eteenpäin: --paikallaan."
+        },
+        {
+          "peli": "alert",
+          "meshy_id": 1249,
+          "meshy_avain": "wolf_alert",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Huomaa pelaajan, korvat pystyyn."
+        },
+        {
+          "peli": "attack",
+          "meshy_id": 1196,
+          "meshy_avain": "leopard_pounce02",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Loikkahyökkäys (leopardin klippi)."
+        },
+        {
+          "peli": "attack2",
+          "meshy_id": 1192,
+          "meshy_avain": "leopard_skill2",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Toinen hyökkäys, vaihtelua (leopardin klippi)."
+        },
+        {
+          "peli": "howl",
+          "meshy_id": 1200,
+          "meshy_avain": "leopard_roar_skyward_loop",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Ulvonta taivaalle (leopardin karjaisu)."
+        },
+        {
+          "peli": "death",
+          "meshy_id": 1250,
+          "meshy_avain": "wolf_dead",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kuolema. Peli käyttää nyt ragdollia (mkRag), tämä on varalla."
+        },
+        {
+          "peli": "jump",
+          "meshy_id": 1256,
+          "meshy_avain": "wolf_jump_start",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Hypyn alku."
+        }
+      ]
+    },
+    "peikko": {
+      "luukartta": "humanoidi",
+      "klipit": [
+        {
+          "peli": "idle",
+          "meshy_id": 253,
+          "meshy_avain": "Idle_13",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Seisoo ja huohottaa."
+        },
+        {
+          "peli": "walk",
+          "meshy_id": 669,
+          "meshy_avain": "Slow_Orc_Walk_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Raskas peikon kävely paikallaan."
+        },
+        {
+          "peli": "run",
+          "meshy_id": 658,
+          "meshy_avain": "run_fast_2_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Juoksu pelaajaa kohti."
+        },
+        {
+          "peli": "combat_idle",
+          "meshy_id": 89,
+          "meshy_avain": "Combat_Stance",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Valmiusasento lähellä pelaajaa."
+        },
+        {
+          "peli": "swipe",
+          "meshy_id": 195,
+          "meshy_avain": "Right_Upper_Hook_from_Guard",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kynsi-isku (ET.troll atk swipe)."
+        },
+        {
+          "peli": "swipe2",
+          "meshy_id": 193,
+          "meshy_avain": "Left_Hook_from_Guard",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Toisen käden isku vaihteluksi."
+        },
+        {
+          "peli": "roar",
+          "meshy_id": 386,
+          "meshy_avain": "Zombie_Scream",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Karjaisu kun huomaa pelaajan (aggro)."
+        },
+        {
+          "peli": "taunt",
+          "meshy_id": 88,
+          "meshy_avain": "Chest_Pound_Taunt",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Rinnan takominen."
+        },
+        {
+          "peli": "hurt",
+          "meshy_id": 178,
+          "meshy_avain": "Hit_Reaction",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Osuman nytkähdys."
+        },
+        {
+          "peli": "death",
+          "meshy_id": 187,
+          "meshy_avain": "Knock_Down",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kaatuu kuollessa (tai peli käyttää ragdollia)."
+        }
+      ]
+    },
+    "vuoripeikko": {
+      "luukartta": "humanoidi",
+      "klipit": [
+        {
+          "peli": "idle",
+          "meshy_id": 253,
+          "meshy_avain": "Idle_13",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Seisoo ja huohottaa."
+        },
+        {
+          "peli": "walk",
+          "meshy_id": 669,
+          "meshy_avain": "Slow_Orc_Walk_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Raskas kävely paikallaan."
+        },
+        {
+          "peli": "charge",
+          "meshy_id": 673,
+          "meshy_avain": "Standard_Forward_Charge_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Rynnäkkö (atk charge)."
+        },
+        {
+          "peli": "smash",
+          "meshy_id": 127,
+          "meshy_avain": "Charged_Ground_Slam",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kaksikätinen isku maahan (atk smash)."
+        },
+        {
+          "peli": "sweep",
+          "meshy_id": 128,
+          "meshy_avain": "Heavy_Hammer_Swing",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Laaja sivuttaislyönti nuijalla (atk sweep)."
+        },
+        {
+          "peli": "stomp",
+          "meshy_id": 255,
+          "meshy_avain": "Angry_Ground_Stomp",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Maan polkaisu, shokkiaalto (atk stomp)."
+        },
+        {
+          "peli": "throw",
+          "meshy_id": 421,
+          "meshy_avain": "Over_Shoulder_Throw",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kiven heitto (atk throw)."
+        },
+        {
+          "peli": "roar",
+          "meshy_id": 386,
+          "meshy_avain": "Zombie_Scream",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Taistelun alun karjaisu."
+        },
+        {
+          "peli": "hurt",
+          "meshy_id": 178,
+          "meshy_avain": "Hit_Reaction",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Osuman nytkähdys."
+        },
+        {
+          "peli": "death",
+          "meshy_id": 189,
+          "meshy_avain": "dying_backwards",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kaatuu selälleen."
+        },
+        {
+          "peli": "taunt",
+          "meshy_id": 88,
+          "meshy_avain": "Chest_Pound_Taunt",
+          "era": 2,
+          "tarkistettava": true,
+          "kuvaus": "Rinnan takominen vaiheen vaihtuessa."
+        }
       ]
     }
   }

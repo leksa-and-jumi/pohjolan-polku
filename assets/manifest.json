@@ -204,6 +204,74 @@
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": null,
       "muistiinpanot": "Korvaa stumpM:n koivuille."
+    },
+    {
+      "id": "peikko",
+      "nimi": "Metsäpeikko",
+      "tyyppi": "vihollinen",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 10000,
+        "kt": 1800,
+        "tekstuuri": 1024
+      },
+      "luukartta": "humanoidi",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Saaren peikko (ET.troll, rig troll). Monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, Mixamo-kirjastoklipit."
+    },
+    {
+      "id": "vuoripeikko",
+      "nimi": "Vuoripeikko",
+      "tyyppi": "vihollinen",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 15000,
+        "kt": 2500,
+        "tekstuuri": 1024
+      },
+      "luukartta": "humanoidi",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Saaren päävastus (ET.boss1, rig troll_boss, sc 2.6). Nuija lisätään pelissä käteen."
+    },
+    {
+      "id": "korppi",
+      "nimi": "Korppi Kraak (istuu)",
+      "tyyppi": "apuri",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 5000,
+        "kt": 900,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Apurikorppi maassa. Ei rigiä (Meshy rigaa vain kaksi- ja nelijalkaiset); pään ja hypyn liike proseduraalisesti."
+    },
+    {
+      "id": "korppi-lento",
+      "nimi": "Korppi Kraak (lentää)",
+      "tyyppi": "apuri",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 5000,
+        "kt": 900,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Siivet levällään. Siivet erotetaan Blenderissä omiksi osikseen räpyttelyä varten."
     }
   ]
 }
