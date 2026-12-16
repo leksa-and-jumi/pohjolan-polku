@@ -6,7 +6,9 @@
  * osoitteessa /_blob/<id>. Pelin juuren blobit.json kertoo, mikä repopolku vastaa mitäkin blob-osoitetta.
  * Paikallisessa kehityksessä blobit.json puuttuu, ja malli haetaan suhteellisella polulla.
  * Jos mallia ei ole tai lataus epäonnistuu, Promise ratkeaa null-arvoon hiljaa: peli käyttää silloin
- * koodilla piirrettyjä malleja. Puuttuvista malleista tulee yksi yhteinen console.info-rivi. */
+ * koodilla piirrettyjä malleja. Puuttuvista malleista tulee yksi yhteinen console.info-rivi.
+ * ladatutLodit(gs) hakee jokaiselle ladatulle mallille kevyen etäisyysversion <id>-lod1.glb (myös blobit.json-kartan
+ * kautta) samassa järjestyksessä. Puuttuva LOD1 = null, jolloin world.js käyttää kaukana täyttä mallia. */
 const malliVarasto={},MALLI_MUUNNELMAT=['','-a','-b','-c','-d'];
 let blobKartta=null;
 const puuttuvatMallit=[];let puuttuvatInfo=0;
@@ -35,3 +37,4 @@ function ladattuMalli(id){
 function ladatutMuunnelmat(tyyppi){
   return Promise.all(MALLI_MUUNNELMAT.map(k=>ladattuMalli(tyyppi+k))).then(gs=>{const ok=gs.filter(Boolean);if(!ok.length)malliPuuttuu(tyyppi);return ok});
 }
+function ladatutLodit(gs){return Promise.all(gs.map(g=>g&&g.malliId?ladattuMalli(g.malliId+'-lod1'):null))}
