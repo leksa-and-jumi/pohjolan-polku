@@ -906,7 +906,8 @@
     const j = S.jousi, avaimet = j ? j.muotoavaimet : [];
     const onKasvot = !!j && (avaimet.length > 0 || (j.asetukset && j.asetukset.silmat));
     const onJouset = !!j && j.nivelia > 0;
-    $('hahmo').hidden = !(onJouset || onKasvot);
+    const onAsusteet = asetaAsusteet();
+    $('hahmo').hidden = !(onJouset || onKasvot || onAsusteet);
     $('jousiluut').closest('label').hidden = !onJouset;
     $('kasvosaatimet').hidden = !onKasvot;
     $('silmatkiinni').closest('label').hidden = !avaimet.includes('silmat_kiinni');
@@ -916,6 +917,40 @@
     ['silmatkiinni', 'suuauki', 'katsex', 'katsey'].forEach(id => { $(id).value = 0; $(id + 'o').textContent = '0'; });
     paivitaJousitieto();
   }
+  // Asusteet: jokainen asuste_*-node päälle/pois; puukko vaihtaa kiinnityspistettä (tuppi ↔ oikea käsi).
+  function asetaAsusteet() {
+    const m = S.malli, lista = $('asustelista');
+    lista.textContent = '';
+    const asusteet = [];
+    m.root.traverse(o => { if (/^asuste_/.test(o.name) && !asusteet.some(a => a.name === o.name)) asusteet.push(o); });
+    for (const o of asusteet) {
+      const l = document.createElement('label'), c = document.createElement('input');
+      c.type = 'checkbox'; c.checked = o.visible; c.onchange = () => { o.visible = c.checked; };
+      l.append(c, ' ' + o.name.replace(/^asuste_/, ''));
+      lista.append(l);
+    }
+    const p = puukko();
+    $('puukkokateen').hidden = !p;
+    if (p) $('puukkokateen').textContent = p.puukko.parent === p.kasi ? 'Puukko tuppeen' : 'Puukko käteen';
+    $('asusteet').hidden = !asusteet.length;
+    return asusteet.length > 0;
+  }
+  function puukko() {
+    const r = S.malli && S.malli.root;
+    const o = r && { puukko: r.getObjectByName('asuste_puukko'), tuppi: r.getObjectByName('kiinnitys_puukko_tuppi'), kasi: r.getObjectByName('kiinnitys_puukko_kasi') };
+    return o && o.puukko && o.tuppi && o.kasi ? o : null;
+  }
+  // kateen: true = käteen, false = tuppeen, undefined = vaihda
+  function puukkoKateen(kateen) {
+    const p = puukko(); if (!p) return false;
+    if (kateen === undefined) kateen = p.puukko.parent !== p.kasi;
+    const kohde = kateen ? p.kasi : p.tuppi;
+    kohde.add(p.puukko);                       // kiinnityspisteen koordinaatisto = puukon ote
+    p.puukko.position.set(0, 0, 0); p.puukko.quaternion.identity(); p.puukko.scale.set(1, 1, 1);
+    $('puukkokateen').textContent = kateen ? 'Puukko tuppeen' : 'Puukko käteen';
+    return kateen;
+  }
+  $('puukkokateen').onclick = () => puukkoKateen();
   function paivitaJousitieto() {
     const j = S.jousi, e = $('jousitieto');
     if (!j || !j.nivelia) { e.textContent = window.luoJousiluut ? '' : 'Jousiluumoduuli ei latautunut.'; return; }
@@ -1004,7 +1039,7 @@
   // testauksen apu konsolista
   // askella(n, dt): n ruutua kiinteällä dt:llä (testeihin ja kuviin, kun selain hidastaa requestAnimationFramea)
   const askella = (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) askel(dt); kello2.getDelta(); };
-  window.mallistudio = { S, A, scene, renderer, camera, ohjaus, kamera, soita, asetaLiike, askella, vieGlb, lataaPuskuri, lataaUrl, analysoi: () => S.malli && analysoi() };
+  window.mallistudio = { S, A, scene, renderer, camera, ohjaus, kamera, soita, asetaLiike, askella, vieGlb, lataaPuskuri, lataaUrl, puukkoKateen, analysoi: () => S.malli && analysoi() };
 
   koko(); asetaValo('paiva'); alusta(); yhdistaDb(); ruutu();
 })();
