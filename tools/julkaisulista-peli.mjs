@@ -6,6 +6,8 @@
 //  - kaikki src/-kansion tiedostot (js, css)
 //  - muut index.html:n viittaamat paikalliset tiedostot (script src, link href), jos niitä tulee lisää
 //  - tools/peli-blobit.json nimellä blobit.json, jos se on olemassa
+//  - maastotekstuurit assets/textures/*.jpg tavallisina tiedostoina (src/maasto.js; ~1,9 Mt). Jos kartassa
+//    on niille /_blob/-osoite, peli käyttää sitä; muuten suhteellista polkua.
 //
 // GLB-malleja EI listata: artifakti ei jaa .glb-tiedostoja tavallisina tiedostoina, ja julkaisu hylkää ne.
 // Mallit (assets/models/*.glb) ladataan artifaktin assets-tiedostoiksi (upload_asset), ja niiden
@@ -40,6 +42,10 @@ function lisaa(as) {
 
 lisaa('index.html');
 for (const t of readdirSync(join(JUURI, 'src')).sort()) if (!t.startsWith('.') && onTiedosto(join(JUURI, 'src', t))) lisaa('src/' + t);
+
+// Maastotekstuurit (src/maasto.js): kuvatiedostot julkaistaan sellaisinaan
+const tekstuurit = join(JUURI, 'assets', 'textures');
+if (existsSync(tekstuurit)) for (const t of readdirSync(tekstuurit).sort()) if (/\.(jpe?g|png|webp)$/i.test(t)) lisaa('assets/textures/' + t);
 
 // index.html:n paikalliset viittaukset (ulkoiset https://-osoitteet ja #-ankkurit ohitetaan)
 const html = readFileSync(join(JUURI, 'index.html'), 'utf8');

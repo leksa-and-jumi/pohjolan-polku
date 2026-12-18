@@ -14,7 +14,7 @@ function updSky(dt){
   skyU.moonC.value.copy(D.moon).multiplyScalar(1-day);
   cloudU.tint.value.copy(D.cnight).lerp(D.cday,day).lerp(D.cdusk,dusk*.7*clamp(el*5+1)).lerp(D.zfog,zf*.7);cloudU.op.value=.45+.4*day;
   scene.fog.color.copy(hor);scene.fog.density=.0068+(1-day)*.009+zf*.026+(W2(P.x)?.004:W3(P.x)?.016:W4(P.x)?.011:W5(P.x)?.005:W6(P.x)?(boss7Dead?.02:.06):0);
-  water.material.color.copy(waterBase).lerp(hor,.25*day);
+  vesiTaivas();
   const ld=el>-.05?sd:tmpV.copy(sd).negate();
   sun.position.set(P.x+ld.x*120,P.y+ld.y*120,P.z+ld.z*120);sun.target.position.set(P.x,P.y,P.z);
   if(el>-.05){sun.intensity=2.7*clamp(el*4+.15);sun.color.copy(D.sunset).lerp(D.sun,clamp(el*3))}else{sun.intensity=.45*clamp(-el*4);sun.color.copy(D.moon)}
@@ -132,7 +132,7 @@ function update(dt){
   if(ffM.opacity>0){for(let i=0;i<80;i++){const s=ffSeed[i],x=P.x+s[0]+Math.sin(t0*.7+s[2])*2,z=P.z+s[1]+Math.cos(t0*.6+s[2])*2;ffP[i*3]=x;ffP[i*3+1]=Math.max(H(x,z),0)+.8+Math.sin(t0*1.3+s[2])*.6;ffP[i*3+2]=z}ffG.attributes.position.needsUpdate=true}
   runes.forEach(r=>{if(!r.read)r.light.intensity=1.2+Math.sin(t0*2+r.k)*.4});
   portal3a.g.visible=boss3Dead;portal3a.disc.rotation.z-=dt*1.6;portal3b.disc.rotation.z-=dt*1.6;if(!P.dead&&tpCd<=0){if(boss3Dead&&Math.hypot(P.x-PORT3a.x,P.z-PORT3a.z)<1.5)teleport(portal3b);else if(Math.hypot(P.x-PORT3b.x,P.z-PORT3b.z)<1.5)teleport(portal3a)}
-  if(bellSwing>0){bellSwing-=dt;bellP.rotation.z=Math.sin(bellSwing*5)*.35*Math.min(1,bellSwing)}bogWaterNm.offset.set(t0*.004,t0*.003);lavaEm.offset.set(t0*.006,t0*.004);
+  if(bellSwing>0){bellSwing-=dt;bellP.rotation.z=Math.sin(bellSwing*5)*.35*Math.min(1,bellSwing)}
   portal4a.g.visible=boss4Dead;portal4a.disc.rotation.z-=dt*1.6;portal4b.disc.rotation.z-=dt*1.6;if(!P.dead&&tpCd<=0){if(boss4Dead&&Math.hypot(P.x-PORT4a.x,P.z-PORT4a.z)<1.5)teleport(portal4b);else if(Math.hypot(P.x-PORT4b.x,P.z-PORT4b.z)<1.5)teleport(portal4a)}
   if(nestEgg&&!boss5)nestEgg.visible=!boss5Dead;
   portal5a.g.visible=boss5Dead;portal5a.disc.rotation.z-=dt*1.6;portal5b.disc.rotation.z-=dt*1.6;portal6a.g.visible=boss6Dead;portal6a.disc.rotation.z-=dt*1.6;portal6b.disc.rotation.z-=dt*1.6;
@@ -154,7 +154,7 @@ function update(dt){
   for(const d of decals){d.t+=dt;if(d.grow)d.m.scale.setScalar(d.size*Math.min(1,.1+d.t/2.5));if(d.t>80)d.m.material.opacity=Math.max(0,1-(d.t-80)/10)}
   crystal.rotation.y+=dt*.8;alt1Flames.forEach(fl=>fl.scale.set(1,.8+rnd()*.45,1));alt1L.intensity=1.4+Math.sin(t0*9)*.2+rnd()*.2;crystal.position.y=2.6+Math.sin(t0*1.5)*.15;altarL.intensity=boss2Dead?.4:2+Math.sin(t0*3)*.5;
   if(gateOpen&&gateAnim<1){gateAnim=Math.min(1,gateAnim+dt*.5)}doors.forEach(d=>d.pv.rotation.y=-d.s*gateAnim*PI*.5);
-  waterNm.offset.set(t0*.012,t0*.007);water.position.y=-.05+Math.sin(t0*.6)*.03;
+  water.position.y=-.05+Math.sin(t0*.6)*.03;water.material.userData.u.uVY.value=water.position.y;
   if(P.tool==='hammer'&&!P.dead){place=computePlace();if(ghostId!==place.id)setGhost(place.id);ghost.visible=true;ghost.position.set(place.x,place.y,place.z);ghost.rotation.y=place.rot*PI/2;ghostMat.color.set(place.ok?0x66ff88:0xff5544)}
   else if(ghost)ghost.visible=false;
   if(Math.hypot(P.x-gcx,P.z-gcz)>6)rebuildGrass();

@@ -8,11 +8,11 @@
  * varjostimia ei käännetä uudelleen kesken pelin. */
 const GFX_TASOT={
   kaunis:   {n:'Kaunis',   d:'Terävin kuva ja pehmeät varjot. Vaatii tehokkaan koneen.',
-             prMax:1.75,msaa:true,  varjo:2048,pehmea:true, varjoVali:1,varjoAla:40,ruoho:38,ruohoTiheys:1,  valot:10,sumu:1},
+             prMax:1.75,msaa:true,  varjo:2048,pehmea:true, varjoVali:1,varjoAla:40,ruoho:38,ruohoTiheys:1,  valot:10,sumu:1,maasto:2},
   tasapaino:{n:'Tasapaino',d:'Hyvä kuva ja tasainen liike. Suositus.',
-             prMax:2,   msaa:'auto',varjo:2048,pehmea:false,varjoVali:2,varjoAla:34,ruoho:32,ruohoTiheys:1,  valot:7, sumu:1},
+             prMax:2,   msaa:'auto',varjo:2048,pehmea:false,varjoVali:2,varjoAla:34,ruoho:32,ruohoTiheys:1,  valot:7, sumu:1,maasto:2},
   nopea:    {n:'Nopea',    d:'Kevein. Vähemmän ruohoa ja varjoja.',
-             prMax:1.25,msaa:false, varjo:1024,pehmea:false,varjoVali:3,varjoAla:28,ruoho:24,ruohoTiheys:.6,valot:4, sumu:1.15}};
+             prMax:1.25,msaa:false, varjo:1024,pehmea:false,varjoVali:3,varjoAla:28,ruoho:24,ruohoTiheys:.6,valot:4, sumu:1.15,maasto:0}};
 let GFX_K='tasapaino';try{const k=localStorage.getItem('pp-gfx');if(GFX_TASOT[k])GFX_K=k}catch(e){}
 let GFX=GFX_TASOT[GFX_K];
 // 'auto' = MSAA vain, jos kuva piirretään alle 1,5-kertaisella tarkkuudella (Retinalla tarkkuus riittää ilman)
@@ -80,7 +80,7 @@ function gfxFrame(){
 function gfxValitse(k){if(!GFX_TASOT[k])return;GFX_K=k;GFX=GFX_TASOT[k];try{localStorage.setItem('pp-gfx',k)}catch(e){}
   DR.max=drMax();DR.min=Math.min(.75,DR.max);DR.epa={};DR.nosto={};DR.hyva=0;drAseta(DR.max);varjotAseta();gcx=1e9;
   if(scene.fog&&scene.fog.density===gfxSumuOma)scene.fog.density=gfxSumuPohja;gfxSumuOma=-1;
-  if(!running)rebuildGrass();gfxNapit()}
+  maastoLaatu();if(!running)rebuildGrass();gfxNapit()}
 function gfxNapit(){for(const[id,mid]of [['sgfx','sgfxmsg'],['pgfx','pgfxmsg']]){const el=$(id);if(!el)continue;el.innerHTML='';
   for(const k in GFX_TASOT){const g=GFX_TASOT[k],b=document.createElement('button');b.type='button';b.className='alt'+(k===GFX_K?' on':'');
     const bb=document.createElement('b');bb.textContent=g.n;const sm=document.createElement('small');sm.textContent=g.d;b.append(bb,sm);b.onclick=()=>gfxValitse(k);el.appendChild(b)}
