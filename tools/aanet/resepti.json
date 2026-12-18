@@ -1,6 +1,53 @@
 {
-  "_ohje": "avain -> lähde (kansio assets/source/aanet/raw/<lahde>), tiedostot (kuviot), max, jaa, alku/loppu/pituus (s), looppi, mono, kbps, huippu (dBFS). Ks. kasittele.py.",
-  "susi_ulvonta": {"lahde": "wolf-howl", "max": 3, "kbps": 64},
+  "_ohje": "avain -> lähde (kansio assets/source/aanet/raw/<lahde>), tiedostot (kuviot), max, ohita, jaa (+kynnys, tauko, min), alku/loppu/pituus (s), looppi (+risti), ei_trim, mono, kbps, huippu (dBFS). Ks. kasittele.py.",
+
+  "kirves_puu": {"lahde": "axe-chopping-wood", "tiedostot": ["*[1-5].wav"], "max": 5, "pituus": 0.9},
+  "vasara": {"lahde": "axe-chopping-wood", "tiedostot": ["*[6-8].wav"], "max": 3, "pituus": 0.5, "huippu": -3},
+  "puu_kaatuu": {"lahde": "tree-falling", "tiedostot": ["Tree Falling [13].wav"], "pituus": 3.2},
+  "puu_maahan": {"lahde": "tree-falling", "tiedostot": ["Tree Falling [24].wav"], "alku": 0.25, "loppu": 1.8, "haivytys": 0.4},
+  "hakku_kivi": {"lahde": "pickaxe"},
+  "kivi_hajoaa": {"lahde": "rock-debris", "max": 3, "pituus": 1.6, "haivytys": 0.3},
+  "heilautus": {"lahde": "sword-whoosh", "pituus": 0.8},
+  "miekka_osuma": {"lahde": "sword-hit", "pituus": 1.0, "haivytys": 0.2},
+  "kilpi_torjunta": {"lahde": "shield-hit", "max": 4, "pituus": 1.0, "haivytys": 0.2},
+  "jousi_veto": {"lahde": "bow-and-arrow-shooting-a-target", "tiedostot": ["*01 Draw Arrow.wav"]},
+  "jousi_laukaus": {"lahde": "bow-and-arrow-shooting-a-target", "tiedostot": ["*03 Loose.wav"]},
+  "nuoli_osuu": {"lahde": "bow-and-arrow-shooting-a-target", "tiedostot": ["*04 Target Hit.wav"], "pituus": 0.7},
+  "keraa": {"lahde": "war-ui-inventory-backpack-small-item-pickup-2", "kbps": 48},
+  "syo": {"lahde": "apple-bite", "kbps": 48},
+
   "askel_maa": {"lahde": "footsteps-grass", "tiedostot": ["Footsteps Grass [0-9]*.wav"], "max": 6, "kbps": 48, "huippu": -3},
-  "askel_lumi": {"lahde": "footsteps-snow", "tiedostot": ["Footstep Snow [0-9]*.wav"], "max": 6, "kbps": 48, "huippu": -3}
+  "askel_lumi": {"lahde": "footsteps-snow", "tiedostot": ["Footstep Snow [0-9]*.wav"], "max": 6, "kbps": 48, "huippu": -3},
+  "askel_kivi": {"lahde": "footsteps-gravel", "tiedostot": ["Footsteps Gravel [0-9]*.wav"], "max": 6, "kbps": 48, "huippu": -3},
+  "askel_vesi": {"lahde": "footsteps-water", "tiedostot": ["Footsteps Water [0-9]*.wav"], "max": 6, "kbps": 48, "huippu": -3},
+  "askel_puu": {"lahde": "footsteps-boots-on-wooden-floor", "tiedostot": ["*100 fpm*.wav"], "jaa": true, "kynnys": -30, "tauko": 0.12, "ohita": 1, "max": 6, "pituus": 0.45, "kbps": 48, "huippu": -3},
+
+  "susi_ulvonta": {"lahde": "wolf-howl", "max": 3, "kbps": 64},
+  "susi_murina": {"lahde": "wolf-vicious-growls-and-snarls", "tiedostot": ["*.wav"], "jaa": true, "kynnys": -28, "tauko": 0.3, "min": 0.6, "max": 5, "pituus": 2.2, "haivytys": 0.3},
+  "susi_kuolee": {"lahde": "hellhound-monster-death-1-dog-wolf-creature"},
+  "peikko_murina": {"lahde": "orc-ogre-attack-grunt"},
+  "peikko_kuolee": {"lahde": "monster-death", "loppu": 4.5, "haivytys": 0.8},
+  "pomo_karjunta": {"lahde": "giant-monster", "tiedostot": ["Giant Monster Growl *.wav"], "max": 4, "pituus": 3.5, "haivytys": 0.5},
+  "maa_jysahtaa": {"lahde": "body-hits-huge-giant-slamming-impacts", "jaa": true, "kynnys": -42, "tauko": 0.4, "min": 0.15, "pituus": 1.5, "haivytys": 0.3},
+  "luut_kalina": {"lahde": "creature-sea-skeleton-warrior-undead-bones-break-s"},
+  "korppi": {"lahde": "crow-raven-caw-bird-call", "max": 4, "pituus": 1.6, "haivytys": 0.3},
+  "pelaaja_kipu": {"lahde": "male-voice-hurt-die", "tiedostot": ["*(edit [2346]).wav", "male voice hurt die.wav"]},
+  "pelaaja_kuolee": {"lahde": "male-voice-hurt-die", "tiedostot": ["*(edit 8).wav", "*(edit 5).wav"]},
+
+  "ui_klik": {"lahde": "ui-click-wood-generic-01", "kbps": 48, "pituus": 0.3},
+  "ui_tehtava": {"lahde": "quest-complete"},
+  "ui_valmistus": {"lahde": "craft-item", "pituus": 1.0},
+  "arkku_auki": {"lahde": "wooden-chest-container-open-and-close", "tiedostot": ["*0[1-4].wav"], "loppu": 1.3, "max": 3, "haivytys": 0.2},
+
+  "amb_tuuli": {"lahde": "cold-wind-winter-ambience-loop", "loppu": 42, "looppi": true, "risti": 2, "mono": false, "kbps": 64},
+  "amb_metsa": {"lahde": "forest-daytime-ambience-birds", "loppu": 42, "looppi": true, "risti": 2, "mono": false, "kbps": 64},
+  "amb_yo": {"lahde": "tawny-owls-and-crickets-at-night-loop", "loppu": 42, "looppi": true, "risti": 2, "mono": false, "kbps": 64},
+  "amb_meri": {"lahde": "sea-waves-on-a-rocky-shore-1", "tiedostot": ["*/wav/*Sound - 1.wav"], "loppu": 42, "looppi": true, "risti": 2, "mono": false, "kbps": 64},
+  "amb_mustametsa": {"lahde": "drone-strange-forest", "loppu": 42, "looppi": true, "risti": 2, "mono": false, "kbps": 64},
+  "amb_nuotio": {"lahde": "crackling-small-campfire-loop", "loppu": 22, "looppi": true, "risti": 1.5, "kbps": 56},
+
+  "mus_rauha": {"lahde": "nordic-motive", "ei_trim": true, "mono": false, "kbps": 112, "haivytys": 3},
+  "mus_rauha_2": {"_huom": "tulos nimetään mus_rauha-2 (ks. kasittele.py: kohde)", "kohde": "mus_rauha", "numero": 2, "lahde": "nordic", "tiedostot": ["90 sec Verion.wav"], "ei_trim": true, "mono": false, "kbps": 112, "haivytys": 3},
+  "mus_taistelu": {"lahde": "viking-stomp-drums", "tiedostot": ["*.wav"], "loppu": 64, "looppi": true, "risti": 2, "mono": false, "kbps": 112},
+  "mus_pomo": {"lahde": "boss-battle-video-game-loop", "tiedostot": ["*.wav"], "ei_trim": true, "mono": false, "kbps": 112, "haivytys": 0.01}
 }

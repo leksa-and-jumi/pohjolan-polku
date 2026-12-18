@@ -10,15 +10,16 @@
  * aaniPaivita(dt) (loop.js, joka ruudussa): musiikin tila (rauha/taistelu/pomo) ristihäivytyksellä, taustaäänet
  * (tuuli, metsä, yö, meri, Musta metsä, nuotio) paikan ja vuorokaudenajan mukaan, askeleet maaston mukaan.
  *
- * Tiedostot: assets/aanet/<avain>-<n>.m4a (AAC), tehdään työkalulla tools/aanet/kasittele.py. Artifaktissa ne ovat assets-blobeja, ja blobit.json kertoo
- * osoitteet (sama kartta kuin GLB-malleilla, src/assets.js). Paikallisesti tiedostot ovat gitignoroituja
+ * Tiedostot: assets/aanet/<avain>-<n>.m4a (AAC), tehdään työkalulla tools/aanet/kasittele.py. Artifaktissa saman avaimen
+ * tiedostot ovat yhtenä JSON-pakettina (base64, koska assets-blobit eivät hyväksy äänitiedostoja), ja blobit.json kertoo
+ * osoitteet nimellä assets/aanet/<avain>.json (sama kartta kuin GLB-malleilla, src/assets.js). Paikallisesti tiedostot ovat gitignoroituja
  * (Envaton lisenssi ei salli raakatiedostojen jakamista julkisessa repossa); jos niitä ei ole, peli käyttää
  * vanhoja ääniä eikä taustaääniä tai musiikkia kuulu.
  *
  * Ei rnd()-kutsuja (simulaatio ja moninpeli pysyvät ennallaan): kaikki arvonta Math.randomilla.
  * AudioContext luodaan vasta Aloita-painalluksella (net.js begin), joten selainten autoplay-esto ei haittaa. */
 // Pelin käyttämät avaimet. Tiedostoja (variaatioita) on 1–n: assets/aanet/<avain>-<n>.m4a. Mitkä tiedostot on olemassa,
-// kertoo artifaktissa blobit.json ja paikallisesti assets/aanet/lista.json (tools/aanet/kasittele.py kirjoittaa sen),
+// kertoo artifaktissa blobit.json (assets/aanet/<avain>.json) ja paikallisesti assets/aanet/lista.json (tools/aanet/kasittele.py kirjoittaa sen),
 // joten puuttuvia tiedostoja ei edes yritetä hakea.
 const AANI_AVAIMET=('kirves_puu puu_kaatuu puu_maahan hakku_kivi kivi_hajoaa heilautus miekka_osuma kilpi_torjunta jousi_veto jousi_laukaus '+
   'nuoli_osuu vasara keraa syo askel_maa askel_kivi askel_lumi askel_puu askel_vesi susi_ulvonta susi_murina susi_kuolee '+
@@ -49,26 +50,40 @@ function aaniAlusta(){
   // Käyttöliittymän napit napsahtavat
   addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('button');if(b&&!b.disabled)aani('ui_klik')},true);
   haeBlobKartta().then(async kartta=>{
-    let nimet=kartta?Object.keys(kartta).filter(p=>/^assets\/aanet\/.+\.m4a$/.test(p)).map(p=>p.slice(13,-4))
-      :await fetch('assets/aanet/lista.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+    // Artifaktissa: yksi blob (JSON-paketti) avainta kohden, ks. aaniPaketti. Paikallisesti: erilliset .m4a-tiedostot.
+    if(kartta){
+      const avaimet=AANI_AVAIMET.filter(k=>typeof kartta['assets/aanet/'+k+'.json']==='string');
+      aaniPuuttuu(avaimet);
+      for(const k of aaniJarjestys(avaimet)){const ok=await aaniPaketti(kartta['assets/aanet/'+k+'.json']);if(ok.length)AA.puskurit[k]=ok}
+      return}
+    let nimet=await fetch('assets/aanet/lista.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
     if(!Array.isArray(nimet))nimet=[];
     const ryhmat={};for(const n of nimet){const m=/^(.+)-(\d+)$/.exec(n);if(m&&AANI_AVAIMET.includes(m[1]))(ryhmat[m[1]]=ryhmat[m[1]]||[]).push(n)}
-    const puuttuu=AANI_AVAIMET.filter(k=>!ryhmat[k]);
-    if(puuttuu.length)console.info('Äänitiedostoja ei ole: '+puuttuu.join(', ')+'. Niiden tilalla käytetään koodilla tehtyjä ääniä.');
-    // Tehosteet ensin (pienet), sitten taustaäänet ja musiikki
-    const jarj=Object.keys(ryhmat).sort((a,b)=>(/^(amb|mus)_/.test(a)?1:0)-(/^(amb|mus)_/.test(b)?1:0));
-    for(const k of jarj){const lista=[];
-      await Promise.all(ryhmat[k].map((n,i)=>aaniLataa(kartta,n).then(b=>{if(b)lista[i]=b})));
+    aaniPuuttuu(Object.keys(ryhmat));
+    for(const k of aaniJarjestys(Object.keys(ryhmat))){const lista=[];
+      await Promise.all(ryhmat[k].map((n,i)=>aaniLataa(n).then(b=>{if(b)lista[i]=b})));
       const ok=lista.filter(Boolean);if(ok.length)AA.puskurit[k]=ok}
   });
 }
-function aaniLataa(kartta,nimi){
-  const polku='assets/aanet/'+nimi+'.m4a',b=kartta&&kartta[polku];
-  if(kartta&&!(typeof b==='string'&&b.startsWith('/_blob/')))return Promise.resolve(null);
-  return fetch(kartta?b:polku).then(r=>r.ok?r.arrayBuffer():null).then(buf=>{
-    if(!buf||buf.byteLength<64)return null;
-    return new Promise(res=>{try{const p=ac.decodeAudioData(buf,res,()=>res(null));if(p&&p.catch)p.catch(()=>res(null))}catch(e){res(null)}});
-  }).catch(()=>null)}
+function aaniPuuttuu(on){const puuttuu=AANI_AVAIMET.filter(k=>!on.includes(k));
+  if(puuttuu.length)console.info('Äänitiedostoja ei ole: '+puuttuu.join(', ')+'. Niiden tilalla käytetään koodilla tehtyjä ääniä.')}
+// Tehosteet ensin (pienet), sitten taustaäänet ja musiikki
+function aaniJarjestys(avaimet){return avaimet.slice().sort((a,b)=>(/^(amb|mus)_/.test(a)?1:0)-(/^(amb|mus)_/.test(b)?1:0))}
+function aaniPurku(buf){
+  if(!buf||buf.byteLength<64)return Promise.resolve(null);
+  return new Promise(res=>{try{const p=ac.decodeAudioData(buf,res,()=>res(null));if(p&&p.catch)p.catch(()=>res(null))}catch(e){res(null)}})}
+/* Artifaktin assets-blobit eivät hyväksy äänitiedostoja, joten tools/aanet/kasittele.py pakkaa avaimen variaatiot
+ * JSONiksi {"<avain>-1":"<base64 m4a>",...}. Palauttaa puretut puskurit numerojärjestyksessä. */
+function aaniPaketti(url){
+  if(!(typeof url==='string'&&url.startsWith('/_blob/')))return Promise.resolve([]);
+  return fetch(url).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||typeof j!=='object')return [];
+    const nimet=Object.keys(j).sort((a,b)=>parseInt(a.split('-').pop())-parseInt(b.split('-').pop()));
+    return Promise.all(nimet.map(n=>{try{const t=atob(j[n]),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return aaniPurku(u.buffer)}catch(e){return null}}))
+      .then(l=>l.filter(Boolean))}).catch(()=>[])}
+// Paikallinen kehitys: assets/aanet/<nimi>.m4a
+function aaniLataa(nimi){
+  return fetch('assets/aanet/'+nimi+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(aaniPurku).catch(()=>null)}
 
 function aaniVoimakkuus(){if(!AA.teho)return;const t=ac.currentTime;
   AA.teho.gain.setTargetAtTime(AANI_ASET.tehosteet,t,.05);AA.musa.gain.setTargetAtTime(AANI_ASET.musiikki*.55,t,.05)}
@@ -120,7 +135,7 @@ function aaniMusiikki(tila){
   if(AA.kappale){const vanha=AA.kappale;vanha.g.gain.setTargetAtTime(0,t,.9);setTimeout(()=>{try{vanha.s.stop()}catch(e){}},5000);AA.kappale=null}
   if(!tila)return;
   const k=tila==='pomo'?'mus_pomo':tila==='taistelu'?'mus_taistelu':'mus_rauha',lista=AA.puskurit[k];if(!lista)return;
-  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=lista[Math.floor(Math.random()*lista.length)];s.loop=tila!=='rauha';
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=lista[Math.floor(Math.random()*lista.length)];s.loop=tila!=='rauha';if(s.loop){s.loopStart=.06;s.loopEnd=Math.max(.2,s.buffer.duration-.06)}
   g.gain.value=0;s.connect(g);g.connect(AA.musa);s.start(t);g.gain.setTargetAtTime(1,t+.3,tila==='rauha'?1.5:.5);
   const kap={s,g};AA.kappale=kap;
   // Rauhallinen kappale soi kerran, sitten tauko (Valheimin tapaan musiikki ei soi koko ajan)

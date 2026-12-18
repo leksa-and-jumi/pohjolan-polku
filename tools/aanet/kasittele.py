@@ -3,6 +3,7 @@
 
 Käyttö (repon juuresta):  python3 tools/aanet/kasittele.py [avain ...]
 Ilman avaimia käsitellään kaikki tools/aanet/resepti.json -tiedoston avaimet.
+Reseptin "kohde" + "numero" tuottaa toisen lähteen versiot samalle äänelle (esim. mus_rauha-2).
 
 Lähteet: assets/source/aanet/raw/<lähde>/... (gitignoroitu: Envaton lisenssi ei salli raakatiedostojen jakamista).
 Tulos:   assets/aanet/ (gitignoroitu; peliin nämä menevät artifaktin blobeina, ks. tools/aanet/lataa-blobit.md).
@@ -103,7 +104,9 @@ def saumaton_looppi(kanavat, sr, risti=1.5):
 def muunna(lahde, wav, mono, sr):
     args = ['afconvert', '-f', 'WAVE', '-d', f'LEI16@{sr}']
     if mono: args += ['-c', '1', '--mix']
-    subprocess.run(args + [lahde, wav], check=True, capture_output=True)
+    if subprocess.run(args + [lahde, wav], capture_output=True).returncode:
+        # afconvert ei osaa "--mix" valmiiksi monolle tiedostolle: yritetään ilman
+        subprocess.run([a for a in args if a != '--mix'] + [lahde, wav], check=True, capture_output=True)
 
 
 def koodaa(wav, m4a, kbps):
@@ -154,9 +157,31 @@ def kasittele(avain, r):
             else: k = hairahdys(k, sr, .003, r.get('haivytys', .03))
             k = normalisoi(k, r.get('huippu', -1.0))
             w = os.path.join(tmp, 'b.wav'); kirjoita_wav(w, sr, k)
-            nimi = f'{avain}-{i + 1}.m4a'; koodaa(w, os.path.join(ULOS, nimi), kbps)
+            nimi = f'{r.get("kohde", avain)}-{i + r.get("numero", 1)}.m4a'; koodaa(w, os.path.join(ULOS, nimi), kbps)
             tulos.append((nimi, len(k[0]) / sr))
     return tulos
+
+
+def paketoi(nimet):
+    """Artifaktin assets-blobit eivät hyväksy äänitiedostoja (.m4a), joten jokaisen avaimen variaatiot pakataan
+    yhteen JSON-tiedostoon assets/aanet/paketit/<avain>.json = {"<avain>-1": "<base64 m4a>", ...}.
+    Nämä ladataan artifaktiin upload_assetilla ja kirjataan tools/peli-blobit.json -karttaan nimellä assets/aanet/<avain>.json."""
+    import base64, re
+    kansio = os.path.join(ULOS, 'paketit'); os.makedirs(kansio, exist_ok=True)
+    ryhmat = {}
+    for n in nimet:
+        m = re.match(r'^(.+)-(\d+)$', n)
+        if m: ryhmat.setdefault(m.group(1), []).append(n)
+    for f in os.listdir(kansio):
+        if f.endswith('.json') and f[:-5] not in ryhmat: os.remove(os.path.join(kansio, f))
+    yht = 0
+    for avain, lista in ryhmat.items():
+        lista.sort(key=lambda n: int(n.rsplit('-', 1)[1]))
+        d = {n: base64.b64encode(open(os.path.join(ULOS, n + '.m4a'), 'rb').read()).decode() for n in lista}
+        polku = os.path.join(kansio, avain + '.json')
+        with open(polku, 'w') as f: json.dump(d, f, separators=(',', ':'))
+        yht += os.path.getsize(polku)
+    print(f'Paketit (artifaktiin): {len(ryhmat)} kpl, {yht / 1024 / 1024:.2f} Mt, assets/aanet/paketit/')
 
 
 def main():
@@ -165,15 +190,21 @@ def main():
     os.makedirs(ULOS, exist_ok=True)
     maarat = {}
     for avain in avaimet:
+        r = resepti[avain]; kohde = r.get('kohde', avain); alku = r.get('numero', 1)
+        # Toinen resepti voi tuottaa saman äänen myöhempiä numeroita ("kohde" + "numero"): niitä ei poisteta
+        raja = min([x.get('numero', 1) for k, x in resepti.items() if not k.startswith('_') and k != avain
+                    and x.get('kohde', k) == kohde and x.get('numero', 1) > alku] or [10 ** 6])
         for f in os.listdir(ULOS):
-            if f.startswith(avain + '-') and f.endswith('.m4a') and f[len(avain) + 1:-4].isdigit(): os.remove(os.path.join(ULOS, f))
-        t = kasittele(avain, resepti[avain]); maarat[avain] = len(t)
+            n = f[len(kohde) + 1:-4]
+            if f.startswith(kohde + '-') and f.endswith('.m4a') and n.isdigit() and alku <= int(n) < raja: os.remove(os.path.join(ULOS, f))
+        t = kasittele(avain, r); maarat[avain] = len(t)
         koko = sum(os.path.getsize(os.path.join(ULOS, n)) for n, _ in t)
         print(f'{avain}: {len(t)} kpl, {koko / 1024:.0f} kt, ' + ', '.join(f'{d:.2f}s' for _, d in t))
     kaikki = sorted(f[:-4] for f in os.listdir(ULOS) if f.endswith('.m4a'))
     json.dump(kaikki, open(os.path.join(ULOS, 'lista.json'), 'w'), indent=0)   # paikallinen kehitys: src/aanet.js lukee tämän
     yht = sum(os.path.getsize(os.path.join(ULOS, f)) for f in os.listdir(ULOS) if f.endswith('.m4a'))
     print(f'Yhteensä assets/aanet: {yht / 1024 / 1024:.2f} Mt')
+    paketoi(kaikki)
     print('Käsitellyt:', json.dumps(maarat))
 
 

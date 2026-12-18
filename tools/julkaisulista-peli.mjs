@@ -13,6 +13,7 @@
 //   { "assets/models/kuusi-a.glb": "/_blob/<id>", ... }
 // Peli (src/assets.js) lukee kartan ja hakee mallit blob-osoitteista. Jokaisesta assets/models/*.glb-
 // tiedostosta, joka puuttuu kartasta, tulostetaan varoitus stderriin.
+// Äänet ovat samoin blobeja: assets/aanet/paketit/<avain>.json -> kartan avain assets/aanet/<avain>.json.
 // Ei mukana: tools/, docs/, assets/source/, assets/staging/.
 // Repon juuri päätellään tämän skriptin sijainnista. Ei riippuvuuksia.
 
@@ -62,6 +63,16 @@ if (existsSync(mallit)) {
     if (!/\.glb$/i.test(t)) continue;
     const as = 'assets/models/' + t, b = blobit[as];
     if (!(typeof b === 'string' && b.startsWith('/_blob/'))) console.error(`HUOM: ${as} puuttuu tools/peli-blobit.json:sta. Lataa se upload_assetilla ja lisää osoite.`);
+  }
+}
+
+// Äänet (src/aanet.js): assets/aanet/paketit/<avain>.json -> blob-kartan avain assets/aanet/<avain>.json
+const paketit = join(JUURI, 'assets', 'aanet', 'paketit');
+if (existsSync(paketit)) {
+  for (const t of readdirSync(paketit).sort()) {
+    if (!/\.json$/i.test(t)) continue;
+    const as = 'assets/aanet/' + t, b = blobit[as];
+    if (!(typeof b === 'string' && b.startsWith('/_blob/'))) console.error(`HUOM: ${as} puuttuu tools/peli-blobit.json:sta. Lataa assets/aanet/paketit/${t} upload_assetilla ja lisää osoite.`);
   }
 }
 
