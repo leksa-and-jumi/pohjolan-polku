@@ -13,11 +13,14 @@ Käyttö (repon juuresta; macOS:llä blender = /Applications/Blender.app/Content
         --ulos assets/source/viikinki-v2/viikinki-v2-siivottu.glb \\
         --jousi tools/putki/jousiluut/viikinki-v2.json
   3) cd tools && node putki/optimoi.mjs --id viikinki-v2 --sisaan ../assets/source/viikinki-v2/viikinki-v2-siivottu.glb \\
-        --kuvamuoto jpeg --harva
+        --kuvamuoto jpeg --harva --karsi-kanavat
   4) node putki/tarkista.mjs --id viikinki-v2
 
 Mitä skripti tekee (Blender-koordinaatit: Z ylös, hahmo katsoo -Y, hahmon vasen = +X):
-  1. Karsii vartalon kolmiot (pää suojattu, kasvot säilyvät tarkkoina).
+  0. Siivoaa sormipainot ja vartalon painot, rajaa klippien sormikulmat (viikinki_v2_siivous.py) ja
+     irrottaa laukun, tupen, vyön ja soljen vartalosta omiksi asusteikseen; alle jäävä pinta
+     täytetään (viikinki_v2_asusteet.py). Tekee puukon ja rannerenkaan.
+  1. Karsii vartalon kolmiot (pää ja kädet suojattu, kasvot ja sormet säilyvät).
   2. Tekee viitan (ohut kangasverkko, kaksipuolinen materiaali, rispaantunut helma, laskokset),
      pronssisoljen oikeaan olkapäähän ja sovittaa susiturkkiolkaimen olkapäille.
      Vaatteet työnnetään vartalon ulkopuolelle (ei puhkaisuja lepoasennossa).
@@ -27,7 +30,9 @@ Mitä skripti tekee (Blender-koordinaatit: Z ylös, hahmo katsoo -Y, hahmon vase
      "silmat_kiinni" ja "suu_auki".
   5. Uusi 2048-atlas: kaikki osat yhteen materiaaliin. Pään UV-saaret saavat suhteessa
      enemmän tilaa. Leivotaan 4096:een ja pienennetään (väri 2048, normaali 2048, MR 1024).
-  6. Vie GLB:n (klipit NLA-raidoilta kuten siivoa.py).
+  6. Erottaa asusteet omiksi verkoikseen (asuste_*; sama materiaali), kiinnittää jäykät luihin ja
+     puukon kiinnityspisteeseen kiinnitys_puukko_tuppi (käteen: kiinnitys_puukko_kasi).
+  7. Vie GLB:n (klipit NLA-raidoilta kuten siivoa.py).
 """
 
 import json
@@ -42,6 +47,9 @@ from mathutils import Matrix, Vector, kdtree
 from mathutils.bvhtree import BVHTree
 
 SKRIPTI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SKRIPTI)
+import viikinki_v2_asusteet as ASU   # noqa: E402  (asusteiden irrotus, puukko, rannerengas)
+import viikinki_v2_siivous as SII    # noqa: E402  (painojen ja sormikulmien siivous)
 
 
 def viesti(t):
@@ -52,7 +60,7 @@ def liput():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     l = {"lahde": "assets/source/viikinki-v2", "olkain": "assets/source/viikinki-v2-olkain/meshy-malli.glb",
          "ulos": None, "jousi": os.path.join(SKRIPTI, "jousiluut", "viikinki-v2.json"),
-         "kolmiot": "23000", "atlas": "4096", "vaihe": "kaikki", "blend": None}
+         "kolmiot": "21500", "atlas": "4096", "vaihe": "kaikki", "blend": None}
     i = 0
     while i < len(argv):
         k = argv[i][2:]
@@ -156,10 +164,13 @@ def karsi_vartalo(tavoite):
     if alku <= tavoite:
         return alku, alku
     vg = VARTALO.vertex_groups.new(name="_suojaa")
+    kadet = {g.index for g in VARTALO.vertex_groups if "Hand" in g.name}
     for v in VARTALO.data.vertices:
         z = (VARTALO.matrix_world @ v.co).z
-        vg.add([v.index], smooth(1.44, 1.50, z), "REPLACE")
-    # suojaa myös kämmenet/sormet hieman (ne näkyvät aseiden kanssa)
+        # pää ja kädet suojattu: sormissa on valmiiksi vain ~6 kärkeä kehällä, ja karsinta repisi
+        # sormien välit (Leon kuvakaappauksen reiät ja piikit)
+        kasi = min(1.0, 3.0 * sum(g.weight for g in v.groups if g.group in kadet))
+        vg.add([v.index], max(smooth(1.44, 1.50, z), kasi), "REPLACE")
     mod = VARTALO.modifiers.new("_karsi", "DECIMATE")
     mod.decimate_type = "COLLAPSE"
     mod.vertex_group = vg.name
@@ -202,8 +213,136 @@ def hitsaa_saumat(o):
 
 
 viesti("Saumat hitsattu: %d kahdennettua kärkeä" % hitsaa_saumat(VARTALO))
+
+# ---------------------------------------------------------------- vaihe 0b: painot ja sormikulmat
+#
+# Meshyn sormipainot: yksi kärki saattoi painottua 2–3 sormelle (≈ 200 kärkeä / käsi). Jokainen
+# kärki saa enintään kaksi sormea ja sormen sisällä kaksi vierekkäistä luuta, sitten kevyt tasoitus.
+# Vartalon painot tasoitetaan kevyesti (Meshyn painot ovat kohinaisia: kainalot, lantio, selkä).
+# Klippien sormikierrot rajataan (kierto luun akselin ympäri ja sivuttaistaivutus pieniksi,
+# taivutus enintään 80/95/75°) ja tasoitetaan. Mittari (kaikki 12 klippiä, särmien venymä yli
+# 1,3×): kädet 0,96 → 0,68 m, ylävartalo 16,5 → 12,4 m, lantio 9,6 → 6,3 m, pää 6,4 → 5,5 m.
+
+def siivoa_painot():
+    W, nimet = SII.lue_painot(VARTALO, ARM)
+    r1 = SII.siivoa_sormipainot_kevyt(VARTALO, ARM, W, nimet, kierrokset=1)
+    P = SII._paikat(VARTALO)
+    suoj = SII.kasimaski(W, nimet) | (P[:, 2] > 1.50)
+    r2 = SII.tasoita_painot(VARTALO, W, suoj, kierrokset=3)
+    SII.kirjoita_painot(VARTALO, W, nimet)
+    r3 = SII.rajaa_sormikulmat(ARM)
+    lepoon(ARM)
+    return r1, r2, max(r3.values()) if r3 else 0
+
+
+viesti("Painot ja sormikulmat siivottu: %s" % (siivoa_painot(),))
+
+# ---------------------------------------------------------------- vaihe 0c: asusteet irti vartalosta
+#
+# Laukku ja tuppi (+ Meshyn puukonkahva) kopioidaan omiksi verkoikseen ja poistetaan vartalosta;
+# reikä täytetään ja täytteen UV:t haetaan helmasta/vyöstä viereltä (kierretty pystyakselin ympäri).
+# Vyö kopioidaan; vartalossa sen alle jäävä pinta painuu 3 mm ja saa tunikan tekstuurin.
+# Vyön solki erotetaan vyöstä metallisuuden (MR-kartta) perusteella.
+
+LAHDEPINTA = ASU.Lahdepinta(VARTALO)
+TUPPI_A = Vector((0.152, -0.137, 1.145))      # Meshyn puukon kahvan pää
+TUPPI_B = Vector((0.229, -0.085, 0.755))      # tupen kärki
+TUPPI_SUU_Z = 1.0                             # tupen suu (metallihela), kahva alkaa tästä
+
+
+def _laukku(p):
+    return -0.285 < p.x < -0.095 and -0.23 < p.y < 0.01 and 0.85 < p.z < 1.045
+
+
+def _tuppi(p):
+    ab = TUPPI_B - TUPPI_A
+    t = max(0.0, min(1.0, (p - TUPPI_A).dot(ab) / ab.length_squared))
+    return (p - (TUPPI_A + ab * t)).length < 0.05
+
+
+def _vyo(p):
+    if math.hypot(p.x - ASU.AKSELI[0], p.y - ASU.AKSELI[1]) > 0.30:
+        return False                              # kädet ja kyynärvarret pois
+    if 0.985 < p.z < 1.085:
+        return True
+    return -0.085 < p.x < -0.015 and 0.80 < p.z <= 0.99 and p.y < -0.12   # roikkuva hihnanpää
+
+
+def _vyon_solki(p):
+    return -0.11 < p.x < 0.0 and 0.97 < p.z < 1.09 and p.y < -0.08
+
+
+def tuppi_akseli():
+    """Tupen suu (piste) ja akselin suunta (kahvasta kärkeen)."""
+    d = (TUPPI_B - TUPPI_A).normalized()
+    t = (TUPPI_SUU_Z - TUPPI_A.z) / (TUPPI_B.z - TUPPI_A.z)
+    return TUPPI_A.lerp(TUPPI_B, t), d
+
+
+def irrota_asusteet():
+    tulos = {}
+    D = ASU.valitse_kohouma(VARTALO, _laukku, 0.012, laajenna=1)
+    laukku = ASU.kopioi_tahkot(VARTALO, D, "asuste_laukku")
+    tulos["laukku"] = (len(D), ASU.poista_ja_tayta(VARTALO, D, LAHDEPINTA, lambda th, z, r: (th - 0.75, z), tunnus=1))
+    D = ASU.valitse_kohouma(VARTALO, _tuppi, 0.006, laajenna=2)
+    tuppi = ASU.kopioi_tahkot(VARTALO, D, "asuste_tuppi")
+    tulos["tuppi"] = (len(D), ASU.poista_ja_tayta(VARTALO, D, LAHDEPINTA, lambda th, z, r: (th + 0.8, z), tunnus=2))
+    # Meshyn puukonkahva pois tupesta (uusi puukko tulee tilalle)
+    suu, d = tuppi_akseli()
+    kahva = {p.index for p in tuppi.data.polygons if (p.center - suu).dot(d) < -0.006}
+    ASU.poista_tahkot_ja_paikkaa(tuppi, kahva)
+    tulos["kahva_pois"] = len(kahva)
+    D = ASU.nauha_valinta(VARTALO, _vyo)
+    vyo = ASU.kopioi_tahkot(VARTALO, D, "asuste_vyo")
+    tulos["vyo"] = (len(D), ASU.painu_ja_uv(VARTALO, D, LAHDEPINTA,
+                                            lambda th, z, r: (th, z + 0.11) if z > 0.985 else (th + 0.35, z)))
+    mr = [im for im in bpy.data.images if "metallic" in im.name.lower() or "rough" in im.name.lower()][0]
+    S = ASU.erota_metalli(vyo, mr, _vyon_solki)
+    solki = ASU.kopioi_tahkot(vyo, S, "asuste_solki")
+    tulos["solki"] = (len(S), ASU.poista_tahkot_ja_paikkaa(vyo, S))
+    # kopiot kevyemmiksi (laukku, tuppi, vyö)
+    for ob, suhde in ((laukku, 0.65), (tuppi, 0.7), (vyo, 0.55)):
+        m = ob.modifiers.new("_karsi", "DECIMATE")
+        m.decimate_type = "COLLAPSE"
+        m.ratio = suhde
+        with ohita(ob):
+            bpy.ops.object.modifier_apply(modifier=m.name)
+    return laukku, tuppi, vyo, solki, tulos
+
+
+LAUKKU, TUPPI, VYO, VYON_SOLKI, _r = irrota_asusteet()
+viesti("Asusteet irrotettu: %s; kolmiot laukku %d, tuppi %d, vyö %d, solki %d" % (
+    _r, kolmioita(LAUKKU), kolmioita(TUPPI), kolmioita(VYO), kolmioita(VYON_SOLKI)))
+
 a, b = karsi_vartalo(int(L["kolmiot"]))
-viesti("Vartalo karsittu %d → %d kolmiota (pää z>1.50 suojattu)" % (a, b))
+viesti("Vartalo karsittu %d → %d kolmiota (pää z>1.50 ja kädet suojattu)" % (a, b))
+
+
+def kehys(origo, y, z_vihje):
+    """4×4-matriisi: Y-akseli y, Z mahdollisimman lähellä z_vihjettä, X = Y × Z."""
+    y = y.normalized()
+    z = (z_vihje - y * z_vihje.dot(y)).normalized()
+    x = y.cross(z)
+    m = Matrix((x, y, z)).transposed().to_4x4()
+    m.translation = origo
+    return m
+
+
+# Puukko: Blenderissä tehty low-poly (Meshyn kahva oli sulanut tuppeen). Tupen kiinnityspiste on
+# puukon origo (kahvan keskikohta), +Y kohti kärkeä tupen akselia pitkin, terän lape vartaloa vasten.
+PUUKKO = ASU.tee_puukko("asuste_puukko", skaala=1.3)
+_suu, _d = tuppi_akseli()
+_ulos = Vector((_suu.x - ASU.AKSELI[0], _suu.y - ASU.AKSELI[1], 0.0))
+PUUKKO_TUPPI_M = kehys(_suu - _d * 0.058 * 1.3, _d, _ulos)
+PUUKKO.matrix_world = PUUKKO_TUPPI_M
+
+# Rannerengas: vasen kyynärvarsi 5 cm ranteesta, jäykästi LeftForeArm-luuhun.
+_kasi = ARM.matrix_world @ ARM.data.bones[MX + "LeftHand"].head_local
+_kv = ARM.data.bones[MX + "LeftForeArm"]
+_akseli = (ARM.matrix_world.to_3x3() @ (_kv.tail_local - _kv.head_local)).normalized()
+_keski = _kasi - _akseli * 0.05
+RANNERENGAS = ASU.tee_rannerengas(_keski, _akseli, ASU.ranteen_sade(VARTALO, _keski, _akseli) + 0.0035)
+viesti("Puukko %d ja rannerengas %d kolmiota" % (kolmioita(PUUKKO), kolmioita(RANNERENGAS)))
 
 BVH_V, BM_V = bvh_objekti(VARTALO)
 
@@ -1004,6 +1143,12 @@ def painota():
 
     # vartalo: helma, palmikko, parta
     laskuri = {"helma": 0, "palmikko": 0, "parta": 0, "kasvot": 0}
+    # jäykät asusteet (laukku, tuppi) eivät heilu helman mukana: helma niiden alla jäykempi
+    jaykat = [VARTALO.matrix_world @ v.co for o in (LAUKKU, TUPPI) for v in o.data.vertices]
+    kd_j = kdtree.KDTree(len(jaykat))
+    for i, q in enumerate(jaykat):
+        kd_j.insert(q, i)
+    kd_j.balance()
     helma_kulmat = sorted(HELMA_KULMAT.items(), key=lambda kv: kv[1])
     for v in VARTALO.data.vertices:
         p = VARTALO.matrix_world @ v.co
@@ -1019,14 +1164,18 @@ def painota():
                 laskuri["kasvot"] += 1
         lisat = None
         jousi = 0.0
-        # helma: hameen kuori vyön alla
-        if 0.62 < p.z < 0.93:
+        # helma: hameen kuori vyön alla. Roikkuvat kädet ja sormet (x ≈ ±0,6, z 0,84–0,93) ovat
+        # samalla korkeudella: ilman tätä ehtoa sormenpäät saivat ~20 % helman jousiluista ja niiden
+        # oma sormipaino putosi neljän suurimman ulkopuolelle → nyrkissä pitkät piikit kohti lantiota.
+        kasivarsi = sum(w for n, w in d0.items() if "Arm" in n or "Hand" in n)
+        if 0.62 < p.z < 0.93 and kasivarsi < 0.01 and math.hypot(p.x, p.y) < 0.40:
             r = math.hypot(p.x - HELMA_KESKI.x, p.y - HELMA_KESKI.y)
             kulma = math.degrees(math.atan2(p.x - HELMA_KESKI.x, -(p.y - HELMA_KESKI.y)))
             ulko = (helma_pinta(kulma, max(0.67, min(0.92, p.z))) - Vector((HELMA_KESKI.x, HELMA_KESKI.y, p.z))).length
             if r > ulko * 0.78:
                 # pehmeä raja sisäänpäin: kova raja repisi pinnan, kun helma heilahtaa
                 jousi = 0.85 * smooth(0.90, 0.72, p.z) * smooth(0.78, 0.88, r / ulko)
+                jousi *= 0.25 + 0.75 * smooth(0.015, 0.08, kd_j.find(p)[2])
                 if jousi > 0:
                     # kaksi lähintä ketjua kulman mukaan
                     ks = helma_kulmat + [(helma_kulmat[0][0], helma_kulmat[0][1] + 360)]
@@ -1067,6 +1216,29 @@ def painota():
 
 
 viesti("Painotettu: %s" % painota())
+
+
+def painot_lahimmasta(ob):
+    """Vyö ja solki seuraavat vartaloa täsmälleen: kärki saa alla olevan vartalokärjen painot
+    (myös helman jousiluut roikkuvaan hihnanpäähän)."""
+    kd = kdtree.KDTree(len(VARTALO.data.vertices))
+    for v in VARTALO.data.vertices:
+        kd.insert(VARTALO.matrix_world @ v.co, v.index)
+    kd.balance()
+    ob.vertex_groups.clear()
+    for v in ob.data.vertices:
+        d = {}
+        for (_, idx, dist) in kd.find_n(ob.matrix_world @ v.co, 3):
+            for n, w in painot_sanakirjaksi(VARTALO, idx).items():
+                lisaa(d, n, w / (dist + 0.002))
+        aseta_painot(ob, v.index, d)
+    ob.parent = ARM
+    am = ob.modifiers.new("Armature", "ARMATURE")
+    am.object = ARM
+
+
+painot_lahimmasta(VYO)
+painot_lahimmasta(VYON_SOLKI)
 
 def sovita_sateet():
     """Lepoasennossa yksikään nivel ei saa olla törmääjän sisällä, muuten jousi on jatkuvasti
@@ -1123,7 +1295,21 @@ if L["vaihe"] == "luut":
 
 # ---------------------------------------------------------------- vaihe 5: atlas ja leivonta
 
-OSAT = [VARTALO, OLKAIN, VIITTA, SOLKI, SILMAMUNAT["O"], SILMAMUNAT["V"], SUUONTELO]
+OSAT = [VARTALO, OLKAIN, VIITTA, SOLKI, SILMAMUNAT["O"], SILMAMUNAT["V"], SUUONTELO,
+        LAUKKU, TUPPI, VYO, VYON_SOLKI, PUUKKO, RANNERENGAS]
+# Leivonnan jälkeen nämä erotetaan omiksi verkoikseen (sama materiaali ja atlas).
+ASUSTEET = {
+    "asuste_olkain": {"osa": OLKAIN, "tyyppi": "skinnattu", "luu": MX + "Spine2"},
+    "asuste_viittasolki": {"osa": SOLKI, "tyyppi": "skinnattu", "luu": MX + "Spine2"},
+    "asuste_vyo": {"osa": VYO, "tyyppi": "skinnattu", "luu": MX + "Hips"},
+    "asuste_solki": {"osa": VYON_SOLKI, "tyyppi": "skinnattu", "luu": MX + "Hips"},
+    "asuste_laukku": {"osa": LAUKKU, "tyyppi": "jaykka", "luu": MX + "Hips"},
+    "asuste_tuppi": {"osa": TUPPI, "tyyppi": "jaykka", "luu": MX + "Hips"},
+    "asuste_puukko": {"osa": PUUKKO, "tyyppi": "jaykka", "luu": MX + "Hips", "kiinnitys": "kiinnitys_puukko_tuppi"},
+    "asuste_rannerengas": {"osa": RANNERENGAS, "tyyppi": "jaykka", "luu": MX + "LeftForeArm"},
+}
+for _t in ASUSTEET.values():      # indeksi talteen nyt: liitoksen jälkeen objektiviitteet ovat kuolleita
+    _t["indeksi"] = OSAT.index(_t.pop("osa"))
 ATLAS = "atlas"
 
 
@@ -1171,14 +1357,18 @@ def tiheys(o, uvnimi):
 
 
 def valmistele_uv():
-    # soljelle oma purku
-    valitse([SOLKI], SOLKI)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.02)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    # soljelle, puukolle ja rannerenkaalle oma purku (puukon ja renkaan värit tulevat kulmaväreistä)
+    for o in (SOLKI, PUUKKO, RANNERENGAS):
+        if "UVMap" not in o.data.uv_layers:
+            o.data.uv_layers.new(name="UVMap")
+        valitse([o], o)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.02)
+        bpy.ops.object.mode_set(mode="OBJECT")
     d_vartalo = tiheys(VARTALO, "UVMap")[0]
-    kertoimet = {OLKAIN.name: 0.6, VIITTA.name: 0.45, SOLKI.name: 1.5, "silma_O": 5.0, "silma_V": 5.0, SUUONTELO.name: 0.4}
+    kertoimet = {OLKAIN.name: 0.6, VIITTA.name: 0.45, SOLKI.name: 1.5, "silma_O": 5.0, "silma_V": 5.0, SUUONTELO.name: 0.4,
+                 PUUKKO.name: 0.25, RANNERENGAS.name: 0.25}
     raportti = {}
     for o in OSAT:
         me = o.data
@@ -1329,7 +1519,46 @@ def leivontamateriaali(o, kohteet):
         t = N.new("ShaderNodeTexImage")
         t.image = lah["vari"]
         Lk.new(uvn.outputs["UV"], t.inputs["Vector"])
-        Lk.new(t.outputs["Color"], em_vari.inputs["Color"])
+        vari_ulos = t.outputs["Color"]
+        if o == VARTALO:
+            # Iho tummemmaksi ja ruskettuneemmaksi (konseptit: ulkoilmassa elävä soturi; Meshyn iho
+            # oli vaaleanpunertava). Ihon tunnistus HSV:stä: sävy < 0,05, kylläisyys 0,12–0,38,
+            # kirkkaus > 0,40 (parta, hiukset, nahka ja kangas jäävät ulkopuolelle).
+            hsv = N.new("ShaderNodeSeparateColor")
+            hsv.mode = "HSV"
+            Lk.new(vari_ulos, hsv.inputs["Color"])
+
+            def kaista(lahto, a, b):
+                m = N.new("ShaderNodeMapRange")
+                m.inputs["From Min"].default_value = a
+                m.inputs["From Max"].default_value = b
+                m.clamp = True
+                Lk.new(lahto, m.inputs["Value"])
+                return m.outputs["Result"]
+
+            def kerro(a, b):
+                m = N.new("ShaderNodeMath")
+                m.operation = "MULTIPLY"
+                Lk.new(a, m.inputs[0])
+                Lk.new(b, m.inputs[1])
+                return m.outputs["Value"]
+            maski = kerro(kerro(kaista(hsv.outputs[0], 0.06, 0.045), kaista(hsv.outputs[1], 0.10, 0.14)),
+                          kerro(kaista(hsv.outputs[1], 0.40, 0.34), kaista(hsv.outputs[2], 0.35, 0.45)))
+            ihon = N.new("ShaderNodeHueSaturation")
+            ihon.inputs["Hue"].default_value = 0.505
+            ihon.inputs["Saturation"].default_value = 1.18
+            ihon.inputs["Value"].default_value = 0.80
+            Lk.new(maski, ihon.inputs["Fac"])
+            Lk.new(vari_ulos, ihon.inputs["Color"])
+            vari_ulos = ihon.outputs["Color"]
+        elif o == OLKAIN:
+            # susiturkki hieman tummemmaksi (konsepteissa harmaanruskea, ei vaalea)
+            tu = N.new("ShaderNodeHueSaturation")
+            tu.inputs["Value"].default_value = 0.86
+            tu.inputs["Saturation"].default_value = 1.05
+            Lk.new(vari_ulos, tu.inputs["Color"])
+            vari_ulos = tu.outputs["Color"]
+        Lk.new(vari_ulos, em_vari.inputs["Color"])
         t2 = N.new("ShaderNodeTexImage")
         t2.image = lah.get("mr")
         if t2.image:
@@ -1345,6 +1574,14 @@ def leivontamateriaali(o, kohteet):
             nm.uv_map = "UVMap"
             Lk.new(tn.outputs["Color"], nm.inputs["Color"])
             Lk.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    elif "vari" in o.data.color_attributes:
+        # Blenderissä tehdyt asusteet (puukko, rannerengas): värit ja MR kulmaväreistä
+        av = N.new("ShaderNodeAttribute")
+        av.attribute_name = "vari"
+        Lk.new(av.outputs["Color"], em_vari.inputs["Color"])
+        am_ = N.new("ShaderNodeAttribute")
+        am_.attribute_name = "mr"
+        Lk.new(am_.outputs["Color"], em_mr.inputs["Color"])
     elif o == VIITTA:
         # villakangas: tumma vihreä, kirjava, kudos, likainen ja kulunut helma
         tc = N.new("ShaderNodeTexCoord")
@@ -1461,8 +1698,10 @@ def leivo():
     # Leivontamateriaalit jokaiselle osalle, sitten osat yhdeksi verkoksi ENNEN leivontaa:
     # monen objektin leivonnassa yhden objektin marginaali (EXTEND) kirjoittaisi toisten saarten päälle.
     tiedot = {o.name: leivontamateriaali(o, kuvat) for o in OSAT}
-    for o in OSAT:
+    for i, o in enumerate(OSAT):
         o.data.uv_layers.active = o.data.uv_layers[ATLAS]
+        at = o.data.attributes.get("osa") or o.data.attributes.new("osa", "INT", "FACE")
+        at.data.foreach_set("value", [i] * len(o.data.polygons))
     valitse(OSAT, VARTALO)
     bpy.ops.object.join()
     for uvl in VARTALO.data.uv_layers:
@@ -1526,10 +1765,157 @@ VARTALO.data.materials.clear()
 VARTALO.data.materials.append(MAT)
 for uvl in [u for u in VARTALO.data.uv_layers if u.name != ATLAS]:
     VARTALO.data.uv_layers.remove(uvl)
+# puukon ja renkaan kulmavärit on leivottu atlakseen: pois, muuten glTF saisi turhan COLOR_0:n
+for ca in list(VARTALO.data.color_attributes):
+    VARTALO.data.color_attributes.remove(ca)
 VARTALO.data.uv_layers[ATLAS].name = "UVMap"
 VARTALO.name = "viikinki_v2"
 VARTALO.data.name = "viikinki_v2"
 viesti("Yhdistetty: %d kolmiota, muotoavaimet %s" % (kolmioita(VARTALO), [k.name for k in VARTALO.data.shape_keys.key_blocks]))
+
+# ---------------------------------------------------------------- vaihe 5b: asusteet omiksi verkoikseen
+
+def otteen_kehys():
+    """Puukon ote oikeassa kädessä RightHand-luun koordinaateissa. Lasketaan punch-klipin
+    tiukimman nyrkin sormiluista: kahvan keskipiste = sormiluiden (1–4) alkupisteiden keskiarvo,
+    kahvan akseli pikkusormesta etusormeen (kärki peukalon puolelta ulos), terä koukistuneiden
+    sormien puolelle."""
+    act = [a for a in bpy.data.actions if a.name.lower().startswith("punch")][0]
+    ad = ARM.animation_data
+    for t in ad.nla_tracks:
+        t.mute = True
+    ad.action = act
+    sc = bpy.context.scene
+    if hasattr(ad, "action_slot") and ad.action_slot is None and len(act.slots):
+        ad.action_slot = act.slots[0]
+    sc.frame_set(int(act.frame_range[0]))
+    a = ARM.pose.bones[MX + "RightHandMiddle4"].head.copy()
+    sc.frame_set(int(act.frame_range[1]) // 2)
+    if (ARM.pose.bones[MX + "RightHandMiddle4"].head - a).length < 1e-6 and ARM.pose.bones[MX + "RightHand"].matrix_basis == Matrix.Identity(4):
+        raise SystemExit("punch-klippi ei animoi luita (action slot?)")
+    sc = bpy.context.scene
+    paras = None
+    sormet = ("Index", "Middle", "Ring", "Pinky")
+    for f in range(int(act.frame_range[0]), int(act.frame_range[1]) + 1):
+        sc.frame_set(f)
+        pb = ARM.pose.bones
+        # koukistus: keskisormen tyven ja kärjen etäisyys kämmenen keskelle
+        k = (pb[MX + "RightHandMiddle4"].head - pb[MX + "RightHandMiddle1"].head).length
+        if paras is None or k < paras[0]:
+            paras = (k, f)
+    sc.frame_set(paras[1])
+    pb = ARM.pose.bones
+    mw = ARM.matrix_world
+    pist = [mw @ pb[MX + "RightHand%s%d" % (s, i)].head for s in sormet for i in (1, 2, 3, 4)]
+    c = sum(pist, Vector()) / len(pist)
+    y = (mw @ pb[MX + "RightHandIndex1"].head) - (mw @ pb[MX + "RightHandPinky1"].head)
+    keski2 = sum((mw @ pb[MX + "RightHand%s2" % s].head for s in sormet), Vector()) / 4
+    x = -(keski2 - c)                   # terä (-X) koukistuneiden sormien suuntaan
+    m = kehys(c, y, y.cross(x).normalized())
+    kasi_pose = mw @ pb[MX + "RightHand"].matrix
+    paikallinen = kasi_pose.inverted() @ m
+    lepoon(ARM)
+    sc.frame_set(1)
+    kasi_lepo = mw @ ARM.data.bones[MX + "RightHand"].matrix_local
+    return kasi_lepo @ paikallinen, paras[1]
+
+
+def kiinnita_luuhun(ob, luu, maailma):
+    ob.parent = ARM
+    ob.parent_type = "BONE"
+    ob.parent_bone = luu
+    ob.matrix_parent_inverse.identity()
+    bpy.context.view_layer.update()
+    ob.matrix_world = maailma
+    bpy.context.view_layer.update()
+
+
+def erota_asusteet():
+    ARM.data.pose_position = "POSE"          # ote lasketaan animoidusta nyrkistä
+    lepoon(ARM)
+    kasi_m, kehysnro = otteen_kehys()
+    ARM.data.pose_position = "REST"
+    bpy.context.view_layer.update()
+    tyhjat = {}
+    for nimi, luu, m in (("kiinnitys_puukko_tuppi", MX + "Hips", PUUKKO_TUPPI_M),
+                         ("kiinnitys_puukko_kasi", MX + "RightHand", kasi_m)):
+        e = bpy.data.objects.new(nimi, None)
+        e.empty_display_type = "ARROWS"
+        e.empty_display_size = 0.05
+        bpy.context.scene.collection.objects.link(e)
+        kiinnita_luuhun(e, luu, m)
+        tyhjat[nimi] = e
+    tulos = {}
+    for nimi, t in ASUSTEET.items():
+        i = t["indeksi"]
+        valitse([VARTALO], VARTALO)
+        bpy.context.tool_settings.mesh_select_mode = (False, False, True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="DESELECT")
+        bm = bmesh.from_edit_mesh(VARTALO.data)
+        kerros = bm.faces.layers.int["osa"]
+        n = 0
+        for f in bm.faces:
+            if f[kerros] == i:
+                f.select_set(True)
+                n += 1
+        bmesh.update_edit_mesh(VARTALO.data)
+        if not n:
+            raise SystemExit("Asusteen %s tahkoja ei löytynyt (osa %d)" % (nimi, i))
+        bpy.ops.mesh.separate(type="SELECTED")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        uusi = [o for o in bpy.context.selected_objects if o != VARTALO][0]
+        vanha = bpy.data.meshes.get(nimi)          # liitetyn osan orpo verkko varaa nimen
+        if vanha and vanha.users == 0:
+            bpy.data.meshes.remove(vanha)
+        uusi.name = nimi
+        uusi.data.name = nimi
+        with ohita(uusi):
+            bpy.ops.object.shape_key_remove(all=True)
+        # turhat kärjet pois (separate jättää kaikki kärjet, jos yhteisiä ei ole: varmistus)
+        uusi.data.attributes.remove(uusi.data.attributes["osa"])
+        if t["tyyppi"] == "jaykka":
+            for m in list(uusi.modifiers):
+                uusi.modifiers.remove(m)
+            uusi.vertex_groups.clear()
+            mw = uusi.matrix_world.copy()
+            if "kiinnitys" in t:
+                e = tyhjat[t["kiinnitys"]]
+                # paikallinen origo kiinnityspisteeseen: verkko kiinnityksen koordinaatistoon
+                uusi.parent = None
+                uusi.matrix_world = Matrix.Identity(4)
+                uusi.data.transform(e.matrix_world.inverted() @ mw)
+                uusi.parent = e
+                uusi.matrix_parent_inverse.identity()
+                uusi.matrix_basis.identity()
+            else:
+                # origo luun kohdalle, jotta Mallistudion lähikuva ja kierrot ovat järkeviä
+                luu_mw = ARM.matrix_world @ ARM.data.bones[t["luu"]].matrix_local
+                c = sum((v.co for v in uusi.data.vertices), Vector()) / len(uusi.data.vertices)
+                mm = luu_mw.copy()
+                mm.translation = mw @ c
+                uusi.parent = None
+                uusi.matrix_world = Matrix.Identity(4)
+                uusi.data.transform(mm.inverted() @ mw)
+                kiinnita_luuhun(uusi, t["luu"], mm)
+        tulos[nimi] = kolmioita(uusi)
+    ARM.data.pose_position = "POSE"
+    bpy.context.view_layer.update()
+    return tulos, tyhjat, kehysnro
+
+
+_asuste_kolmiot, KIINNITYKSET, _otekehys = erota_asusteet()
+VARTALO.data.attributes.remove(VARTALO.data.attributes["osa"])
+viesti("Asusteet erotettu: %s (ote punch-kehyksestä %d)" % (_asuste_kolmiot, _otekehys))
+ASUSTETIEDOT = {
+    "asusteet": [{"nimi": n, "tyyppi": t["tyyppi"], "luu": t["luu"], **({"kiinnitys": t["kiinnitys"]} if "kiinnitys" in t else {})}
+                 for n, t in ASUSTEET.items()],
+    "kiinnitykset": {
+        "kiinnitys_puukko_tuppi": {"luu": MX + "Hips", "kuvaus": "puukko tupessa (oletus)"},
+        "kiinnitys_puukko_kasi": {"luu": MX + "RightHand", "kuvaus": "puukko oikeassa kädessä"},
+    },
+    "ohje": "Puukko käteen: liitä node asuste_puukko kiinnitys_puukko_kasi-noden lapseksi ja nollaa sen paikallinen muunnos (paikka 0, kierto 0, skaala 1). Takaisin tuppeen samoin kiinnitys_puukko_tuppi-nodeen.",
+}
 
 if L["vaihe"] == "atlas":
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(L["blend"]))
@@ -1554,6 +1940,9 @@ def siivoa_ominaisuudet():
 def vie(polku):
     siivoa_ominaisuudet()
     bpy.context.scene["jousiluut"] = json.dumps(JOUSIASETUS, ensure_ascii=False)
+    bpy.context.scene["asusteet"] = json.dumps(ASUSTETIEDOT, ensure_ascii=False)
+    for e in KIINNITYKSET.values():
+        e["kiinnitys"] = 1          # extras: pitää tyhjän noden optimoinnissa (prune keepExtras)
     # NLA-raidat takaisin päälle (lepoasento mykisti ne)
     if ARM.animation_data:
         for t in ARM.animation_data.nla_tracks:
@@ -1592,6 +1981,11 @@ with open(os.path.abspath(L["jousi"]), "w") as f:
     json.dump(JOUSIASETUS, f, ensure_ascii=False, indent=1)
     f.write("\n")
 viesti("Jousiluuasetukset: " + L["jousi"])
+_asustepolku = os.path.abspath(L["jousi"]).replace(".json", "-asusteet.json")
+with open(_asustepolku, "w") as f:
+    json.dump(ASUSTETIEDOT, f, ensure_ascii=False, indent=1)
+    f.write("\n")
+viesti("Asusteet ja kiinnityspisteet: " + _asustepolku)
 vie(L["ulos"])
 if L["blend"]:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(L["blend"]))
@@ -1602,5 +1996,7 @@ raportti = {
     "ketjut": len(KETJUT),
     "klipit": sorted(a.name for a in bpy.data.actions),
     "muotoavaimet": [k.name for k in VARTALO.data.shape_keys.key_blocks[1:]],
+    "asusteet": _asuste_kolmiot,
+    "kolmiot_yhteensa": kolmioita(VARTALO) + sum(_asuste_kolmiot.values()),
 }
 print("[viikinki-v2] RAPORTTI " + json.dumps(raportti, ensure_ascii=False), flush=True)

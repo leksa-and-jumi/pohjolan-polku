@@ -392,6 +392,14 @@ AI-malli tekee puun ja kiven alle usein laatan tai kiekon. Se poistetaan siivouk
 - `--korkeus` on puun kokonaiskorkeus leikkauksen jälkeen. Pelin nykyinen kuusi (`pineMs`, src/world.js) on noin 7,5 korkea latvaan (runko 3, ylin kartio y 7 + 0,55) ennen instanssin skaalaa `t.s`.
 - Staattisen mallin muunnokset leivotaan verkkoon, ja origo on rungon tyvellä keskellä (y = 0).
 
+### Resepti: viikinki v2 (jousiluut, kasvot, irralliset asusteet)
+
+Koko kokoaminen on skriptissä `tools/putki/rakenna-viikinki-v2.py` (käyttö skriptin alussa). Apumoduulit: `viikinki_v2_siivous.py` (sormi- ja vartalopainot, sormikulmien rajaus klipeissä) ja `viikinki_v2_asusteet.py` (asusteiden irrotus vartalosta, reikien täyttö, puukko ja rannerengas).
+- Optimointi: `node putki/optimoi.mjs --id viikinki-v2 --sisaan ../assets/source/viikinki-v2/viikinki-v2-siivottu.glb --kuvamuoto jpeg --harva --karsi-kanavat`. `--karsi-kanavat` on pakollinen: muuten jousiluiden vakiokanavat kasvattavat tiedoston yli budjetin.
+- Asusteet ovat omia nodejaan (`asuste_*`), ja ne käyttävät samaa materiaalia ja atlasta. Jäykät asusteet ovat luun lapsia, skinnatut käyttävät samaa skeletonia. Tiedot löytyvät scenen extrasista `asusteet` ja tiedostosta `tools/putki/jousiluut/viikinki-v2-asusteet.json`.
+- Puukko vaihdetaan käteen liittämällä `asuste_puukko` noden `kiinnitys_puukko_kasi` lapseksi ja nollaamalla sen paikallinen muunnos. Tuppeen se palautetaan samalla tavalla nodeen `kiinnitys_puukko_tuppi`. Mallistudion Hahmo-paneelissa on tähän painike sekä asusteiden näkyvyysruksit.
+- `optimoi.mjs` ajaa prunen asetuksella `keepExtras`. Tyhjät kiinnityspiste-nodet on merkitty extrasilla, jotta prune ei poista niitä.
+
 ---
 
 ## 7. Tarkistuslista jokaiselle mallille

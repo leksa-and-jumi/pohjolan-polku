@@ -50,7 +50,9 @@ export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', 
   const doc = await io.read(sisaan);
   const vaiheet = [
     dedup(),
-    prune(),
+    // keepExtras: tyhjät kiinnityspiste-nodet (esim. kiinnitys_puukko_kasi) ovat lehtiä ilman verkkoa;
+    // ne merkitään extrasilla, jotta prune ei poista niitä.
+    prune({ keepExtras: true }),
     resample(), // poistaa animaatioista turhat avainkehykset (häviötön)
     textureCompress({
       encoder: sharp,
@@ -59,7 +61,7 @@ export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', 
       quality: laatu,
     }),
   ];
-  if (karsiKanavat) vaiheet.push(karsiVakiokanavat(), prune());
+  if (karsiKanavat) vaiheet.push(karsiVakiokanavat(), prune({ keepExtras: true }));
   if (harva) vaiheet.push(sparse({ ratio: 0.5 }));
   if (pakkaus === 'meshopt') vaiheet.push(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   if (pakkaus === 'draco') vaiheet.push(draco({ method: 'edgebreaker' }));

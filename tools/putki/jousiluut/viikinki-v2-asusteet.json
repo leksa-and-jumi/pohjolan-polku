@@ -1,0 +1,56 @@
+{
+ "asusteet": [
+  {
+   "nimi": "asuste_olkain",
+   "tyyppi": "skinnattu",
+   "luu": "mixamorig:Spine2"
+  },
+  {
+   "nimi": "asuste_viittasolki",
+   "tyyppi": "skinnattu",
+   "luu": "mixamorig:Spine2"
+  },
+  {
+   "nimi": "asuste_vyo",
+   "tyyppi": "skinnattu",
+   "luu": "mixamorig:Hips"
+  },
+  {
+   "nimi": "asuste_solki",
+   "tyyppi": "skinnattu",
+   "luu": "mixamorig:Hips"
+  },
+  {
+   "nimi": "asuste_laukku",
+   "tyyppi": "jaykka",
+   "luu": "mixamorig:Hips"
+  },
+  {
+   "nimi": "asuste_tuppi",
+   "tyyppi": "jaykka",
+   "luu": "mixamorig:Hips"
+  },
+  {
+   "nimi": "asuste_puukko",
+   "tyyppi": "jaykka",
+   "luu": "mixamorig:Hips",
+   "kiinnitys": "kiinnitys_puukko_tuppi"
+  },
+  {
+   "nimi": "asuste_rannerengas",
+   "tyyppi": "jaykka",
+   "luu": "mixamorig:LeftForeArm"
+  }
+ ],
+ "kiinnitykset": {
+  "kiinnitys_puukko_tuppi": {
+   "luu": "mixamorig:Hips",
+   "kuvaus": "puukko tupessa (oletus)"
+  },
+  "kiinnitys_puukko_kasi": {
+   "luu": "mixamorig:RightHand",
+   "kuvaus": "puukko oikeassa kädessä"
+  }
+ },
+ "ohje": "Puukko käteen: liitä node asuste_puukko kiinnitys_puukko_kasi-noden lapseksi ja nollaa sen paikallinen muunnos (paikka 0, kierto 0, skaala 1). Takaisin tuppeen samoin kiinnitys_puukko_tuppi-nodeen."
+}
