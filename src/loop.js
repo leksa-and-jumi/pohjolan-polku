@@ -80,8 +80,8 @@ function update(dt){
     applyPoseTo(V,curP);
     V.cape.rotation.x=.1+sp*.05+Math.sin(t0*2.6)*.04;
   }
+  V.g.position.set(P.x,P.y,P.z);V.g.rotation.y=P.ry;   // ennen vkAnimoita: jousiluut tarvitsevat tämän ruudun paikan
   vkAnimoi(V,{sp,ground:P.ground,vy:P.vy,ak:P.act?P.act.kind:'',at:P.act?P.act.t:0,blk:P.block,drw:P.drawing,draw:P.draw,dead:P.dead,aim:P.drawing?vkTahtays():0},dt);
-  V.g.position.set(P.x,P.y,P.z);V.g.rotation.y=P.ry;
   // trees
   for(const t of trees){
     if(t.shake>0&&!t.fall){t.shake=Math.max(0,t.shake-dt);const s=Math.sin(t.shake*60)*t.shake*.08;setTree(t,t.s,t.ry,s)}

@@ -399,6 +399,7 @@ Koko kokoaminen on skriptissä `tools/putki/rakenna-viikinki-v2.py` (käyttö sk
 - Asusteet ovat omia nodejaan (`asuste_*`), ja ne käyttävät samaa materiaalia ja atlasta. Jäykät asusteet ovat luun lapsia, skinnatut käyttävät samaa skeletonia. Tiedot löytyvät scenen extrasista `asusteet` ja tiedostosta `tools/putki/jousiluut/viikinki-v2-asusteet.json`.
 - Puukko vaihdetaan käteen liittämällä `asuste_puukko` noden `kiinnitys_puukko_kasi` lapseksi ja nollaamalla sen paikallinen muunnos. Tuppeen se palautetaan samalla tavalla nodeen `kiinnitys_puukko_tuppi`. Mallistudion Hahmo-paneelissa on tähän painike sekä asusteiden näkyvyysruksit.
 - `optimoi.mjs` ajaa prunen asetuksella `keepExtras`. Tyhjät kiinnityspiste-nodet on merkitty extrasilla, jotta prune ei poista niitä.
+- Pelissä (`src/viikinki.js`): jousiluuasetukset luetaan GLB:n scenen extrasista (`jousiluut`), joten julkaisu ei tarvitse `tools/`-kansion JSONia. Lataus yrittää ensin `viikinki-v2`:ta ja sitten vanhaa `viikinki`:ä. Asusteet yhdistetään latauksessa vartaloverkkoon (yksi piirtokutsu); `asuste_puukko` jää erilliseksi ja pysyy tupessa. Työkalu- ja kypärärasioiden kierrot on kalibroitu vanhan viikingin asentoihin (`VK_RASIAT`). Jos rigiä muutetaan, kalibrointi pitää mitata uudelleen.
 
 ---
 
