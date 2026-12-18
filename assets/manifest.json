@@ -374,6 +374,23 @@
       "lisenssi": null,
       "pvm": null,
       "muistiinpanot": "Vartalo + erilliset vaatteet (viitta, turkkiolkain, helma) jousiluilla, tarkka pää (lähikuvat), kasvojen muotoavaimet. Kehotteet viikinki-v2-a/-b, kasvot viikinki-v2-kasvot."
+    },
+    {
+      "id": "viikinki-v2-olkain",
+      "nimi": "Viikinki v2: susiturkkiolkain",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 5000,
+        "kt": 900,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Erillinen vaate: kiinnitetään viikinki-v2:n olkapäihin Blenderissä; sudenpää/hapsut jousiluilla."
     }
   ]
 }

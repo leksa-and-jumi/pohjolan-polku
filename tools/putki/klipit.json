@@ -540,6 +540,113 @@
           "kuvaus": "Torjunta (vaihtoehtoinen)."
         }
       ]
+    },
+    "viikinki-v2": {
+      "luukartta": "humanoidi",
+      "klipit": [
+        {
+          "peli": "idle",
+          "meshy_id": 0,
+          "meshy_avain": "Idle",
+          "era": 1,
+          "kuvaus": "Seisoo paikallaan, hengittää.",
+          "tarkistettava": true
+        },
+        {
+          "peli": "walk",
+          "meshy_id": 692,
+          "meshy_avain": "walking_2_inplace",
+          "era": 1,
+          "vaihtoehdot": [
+            "Walking"
+          ],
+          "kuvaus": "Kävely paikallaan (peli liikuttaa hahmoa itse).",
+          "tarkistettava": true
+        },
+        {
+          "peli": "run",
+          "meshy_id": 658,
+          "meshy_avain": "run_fast_2_inplace",
+          "era": 1,
+          "vaihtoehdot": [
+            "Running"
+          ],
+          "kuvaus": "Juoksu paikallaan.",
+          "tarkistettava": true
+        },
+        {
+          "peli": "jump",
+          "meshy_id": 466,
+          "meshy_avain": "Regular_Jump",
+          "era": 1,
+          "kuvaus": "Hyppy (P.vy). Peli hoitaa korkeuden, klippi vain asennon.",
+          "tarkistettava": true
+        },
+        {
+          "peli": "chop",
+          "meshy_id": 237,
+          "meshy_avain": "Charged_Axe_Chop",
+          "era": 1,
+          "kuvaus": "Kirveellä puuhun (CHOP).",
+          "tarkistettava": true
+        },
+        {
+          "peli": "mine",
+          "meshy_id": 128,
+          "meshy_avain": "Heavy_Hammer_Swing",
+          "era": 1,
+          "kuvaus": "Hakku kiveen (MINE): kahden käden lyönti ylhäältä.",
+          "tarkistettava": true
+        },
+        {
+          "peli": "slash",
+          "meshy_id": 219,
+          "meshy_avain": "Right_Hand_Sword_Slash",
+          "era": 1,
+          "kuvaus": "Miekan tai kirveen isku vihollista kohti (SLASH).",
+          "tarkistettava": true
+        },
+        {
+          "peli": "block",
+          "meshy_id": 138,
+          "meshy_avain": "Block1",
+          "era": 1,
+          "kuvaus": "Kilpi ylös (P.block).",
+          "tarkistettava": true
+        },
+        {
+          "peli": "bow",
+          "meshy_id": 224,
+          "meshy_avain": "Archery_Shot",
+          "era": 1,
+          "kuvaus": "Jousen jännitys ja laukaus (P.drawing).",
+          "tarkistettava": true
+        },
+        {
+          "peli": "hurt",
+          "meshy_id": 178,
+          "meshy_avain": "Hit_Reaction",
+          "era": 1,
+          "kuvaus": "Osuman nytkähdys.",
+          "tarkistettava": true
+        },
+        {
+          "peli": "punch",
+          "meshy_id": 192,
+          "meshy_avain": "Right_Jab_from_Guard",
+          "era": 1,
+          "kuvaus": "Nyrkkilyönti ilman asetta (PUNCH).",
+          "tarkistettava": true
+        },
+        {
+          "peli": "death",
+          "meshy_id": 8,
+          "meshy_avain": "Dead",
+          "era": 1,
+          "kuvaus": "Varalla. Peli käyttää kuolemaan ragdollia (mkRag).",
+          "tarkistettava": true
+        }
+      ]
     }
   }
 }

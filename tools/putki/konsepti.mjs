@@ -72,13 +72,23 @@ async function main() {
   const asento = l.asento === 'ei' ? null : (l.asento || (ihminen ? 'a-pose' : null));
   // --monikuva: sama hahmo edestä, sivulta ja takaa (Multi-image to 3D:n syötteeksi). Ei asentoa eikä kuvasuhdetta.
   const monikuva = !!l.monikuva;
-  const runko = monikuva ? { ai_model: aiMalli, prompt: kehote, generate_multi_view: true } : {
+  // --viitekuvat a.png,b.png: Image to Image (1–5 viitekuvaa) — sama hahmo/asu muokattuna kehotteen mukaan.
+  const viitteet = l.viitekuvat ? String(l.viitekuvat).split(',').map((s) => s.trim()).filter(Boolean) : [];
+  if (viitteet.length > 5) throw new Error('--viitekuvat: enintään 5 kuvaa.');
+  const dataUri = (k) => { const p = path.resolve(k); if (!fs.existsSync(p)) throw new Error(`Viitekuvaa ei löydy: ${k}`);
+    const t = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' }[path.extname(p).toLowerCase()];
+    return `data:${t};base64,${fs.readFileSync(p).toString('base64')}`; };
+  const runko0 = monikuva ? { ai_model: aiMalli, prompt: kehote, generate_multi_view: true } : {
     ai_model: aiMalli,
     prompt: kehote,
     ...(asento ? { pose_mode: asento } : { aspect_ratio: l.suhde || '1:1' }),
     ...(asento && aiMalli.startsWith('gpt-image') ? { aspect_ratio: '3:4' } : {}),
     background: l.tausta === 'opaque' ? 'opaque' : 'transparent',
   };
+  const polkuApi = viitteet.length ? '/image-to-image' : '/text-to-image';
+  const runko = viitteet.length
+    ? (({ pose_mode, ...r }) => ({ ...r, ...(monikuva ? {} : { aspect_ratio: l.suhde || (pose_mode ? '3:4' : '1:1') }), reference_image_urls: viitteet.map(dataUri) }))(runko0)
+    : runko0;
 
   const avain = lueMeshyAvain();
   const kuiva = !!l.kuivaharjoitus || !avain;
@@ -90,8 +100,8 @@ async function main() {
   console.log(`  Kohde: ${suhteellinen(kansio)}/`);
   if (kuiva) {
     console.log(keltainen(avain ? '\nKuivaharjoitus: mitään ei lähetetä.' : '\nAPI-avainta ei löytynyt, joten tämä on kuivaharjoitus. Mitään ei lähetetä.'));
-    console.log(lihava(`\n${maara} × POST ${API}/text-to-image`));
-    console.log(JSON.stringify({ ...runko, prompt: kehote.slice(0, 120) + '…' }, null, 2));
+    console.log(lihava(`\n${maara} × POST ${API}${polkuApi}`));
+    console.log(JSON.stringify({ ...runko, prompt: kehote.slice(0, 120) + '…', reference_image_urls: viitteet }, null, 2));
     return;
   }
 
@@ -101,7 +111,7 @@ async function main() {
   const leima = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15).replace('T', '-') + (kehoteNimi ? '-' + kehoteNimi : '');
   const tehtavat = [];
   for (let i = 1; i <= maara; i++) {
-    const { data } = await pyynto(avain, 'POST', '/text-to-image', runko);
+    const { data } = await pyynto(avain, 'POST', polkuApi, runko);
     tehtavat.push({ i, id: data.id });
     console.log(`  Kuva ${i}: tehtävä ${data.id}`);
   }

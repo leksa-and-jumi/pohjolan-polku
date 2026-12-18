@@ -226,7 +226,7 @@ async function main() {
   const rigRunko = (inputTask) => ({
     input_task_id: inputTask,
     animation_type: tyyppi,
-    ...(tyyppi === 'biped' ? { skeleton_template: 'mixamo', height_meters: Number(l.korkeus || 1.8) } : {}),
+    ...(tyyppi === 'biped' ? { skeleton_template: 'mixamo', height_meters: Number(l.korkeus || 1.8), ...(l.sormet ? { include_fingers: true } : {}) } : {}),
     // Nelijalkaiselle ei saa lähettää skeleton_templatea. Pituus vain, jos se on annettu.
     ...(tyyppi === 'quadruped' && l.korkeus ? { height_meters: Number(l.korkeus) } : {}),
   });
