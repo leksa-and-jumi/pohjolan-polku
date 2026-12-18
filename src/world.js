@@ -17,6 +17,7 @@ for(let tries=0,n=0;n<700&&tries<20000;tries++){const x=OFF+(rnd()*2-1)*440,z=(r
 
 for(let tries=0,n=0;n<550&&tries<20000;tries++){const x=OFF3+(rnd()*2-1)*440,z=(rnd()*2-1)*440,h=H(x,z);if(h<.5||h>30||Math.hypot(x-W3SP.x,z-W3SP.z)<12||onPad(x,z))continue;trees.push({x,z,y:h-.15,type:rnd()<.55?1:0,s:.9+rnd()*.6,ry:rnd()*TAU,hp:5,alive:true,fall:0,i:0,gi:trees.length,landed:false,zn:true,w3:true});n++}
 const pines=trees.filter(t=>t.type===0),birches=trees.filter(t=>t.type===1);
+maastoPuidenAlus(trees);   // metsänpohja puiden alle (src/maasto.js)
 pines.forEach((t,i)=>t.i=i);birches.forEach((t,i)=>t.i=i);
 const trunkG=new T.CylinderGeometry(.17,.32,3,8);trunkG.translate(0,1.5,0);
 const pineGs=[[1.9,2.6,2.4],[1.6,2.4,3.4],[1.3,2.2,4.4],[1,2,5.3],[.65,1.7,6.2],[.3,1.1,7]].map(([r,h,y],k)=>{const g=new T.ConeGeometry(r,h,9,1,true);g.rotateY(k*.7);g.translate(0,y,0);return g});

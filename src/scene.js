@@ -12,7 +12,6 @@ function tex(w,h,fn,srgb=true){const c=document.createElement('canvas');c.width=
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=fn(x,y),i=(y*w+x)*4;d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];d[i+3]=v.length>3?v[3]:255}
   g.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=ANI;return t}
 const grain=(x,y)=>(hash(x*7+1,y*13+5)-.5);
-const detailTex=tex(256,256,(x,y)=>{const n=tfbm(x/32,y/32,8,5),v=150+n*105+grain(x,y)*40;return[v,v,v]});
 const barkTex=tex(128,256,(x,y)=>{const n=tfbm(x/16,y/64,8,4),s=tvn(x/5,y/36,26),k=(.55+.7*n)*(s<.3?.55:1)+grain(x,y)*.12;return[96*k,70*k,48*k]});
 const birchTex=tex(128,256,(x,y)=>{const n=tfbm(x/32,y/32,4,3),dash=tvn(x/14,y/4,10)>.72&&tvn(x/40,y/9,4)>.4,k=dash?.18:.82+n*.22+grain(x,y)*.06;return[232*k,226*k,212*k]});
 const logTex=tex(128,256,(x,y)=>{const n=tvn(x/2.6,y/70,50),m=tfbm(x/16,y/32,8,3),k=.6+.35*n+.25*m+grain(x,y)*.1;return[132*k,92*k,58*k]});
@@ -76,12 +75,13 @@ const clouds=new T.Mesh(new T.PlaneGeometry(1700,1700),new T.ShaderMaterial({uni
  fragmentShader:'uniform sampler2D map;uniform vec2 off;uniform vec3 tint;uniform float op;varying vec2 vUv;void main(){float a=texture2D(map,vUv*3.+off).a*.8+texture2D(map,vUv*7.+off*1.7).a*.3;float e=1.-smoothstep(.18,.5,length(vUv-.5));gl_FragColor=vec4(tint*(.85+.15*a),clamp(a,0.,1.)*e*op);'+post}));
 clouds.rotation.x=-PI/2;clouds.renderOrder=-1;scene.add(clouds);
 
-/* terrain */
+/* terrain: kerrostekstuurit ja painot src/maasto.js:ssä, vertex-värit ovat biomin sävyvihje */
+maastoAlusta();
 const SZ=2*R+80,SEG=260,tg=new T.PlaneGeometry(SZ,SZ,SEG,SEG);tg.rotateX(-PI/2);
 const pos=tg.attributes.position;
 for(let i=0;i<pos.count;i++)pos.setY(i,H(pos.getX(i),pos.getZ(i)));
 tg.computeVertexNormals();
-const C={sand:col('#c0ab7c'),wet:col('#5d5440'),g1:col('#5f8034'),g2:col('#3a5a24'),dirt:col('#6b5638'),rock:col('#7d7a74'),snow:col('#f2f5f8'),dark:col('#2c3326'),dark2:col('#3a3446')};
+const C={sand:col('#b8a47c'),wet:col('#5a5240'),g1:col('#62783a'),g2:col('#3b5226'),dirt:col('#5e4a30'),rock:col('#77746c'),snow:col('#eef2f6'),dark:col('#2c3326'),dark2:col('#3a3446')};
 const nor=tg.attributes.normal,cols=new Float32Array(pos.count*3),c=new T.Color();
 for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ny=nor.getY(i);
@@ -95,36 +95,36 @@ for(let i=0;i<pos.count;i++){
   const zf=1-smooth(BR-6,BR+3,zoneD(x,z));if(zf>0&&y>-.5){c.lerp(C.dark,zf*.85);c.lerp(C.dark2,zf*fbm(x*.08,z*.08,2)*.5)}
   cols[i*3]=c.r;cols[i*3+1]=c.g;cols[i*3+2]=c.b;
 }
-tg.setAttribute('color',new T.BufferAttribute(cols,3));
-const terrain=new T.Mesh(tg,new T.MeshStandardMaterial({vertexColors:true,map:rep(detailTex,70,70),roughness:.96}));
+tg.setAttribute('color',new T.BufferAttribute(cols,3));maastoPainot(tg,0,MAASTO_PAINOT.saari);
+const terrain=new T.Mesh(tg,maastoMateriaali({vc:.32,marka:1,vesiY:-.05,kv:[[.92,.95,.8],[1,1,1],[.7,.7,.66],[1,.97,.92],[1,1,1],[1,1,1]]}));
 terrain.receiveShadow=true;scene.add(terrain);
-const waterNm=rep(waterN,90,90),waterBase=col('#163c48');
-const water=new T.Mesh(new T.PlaneGeometry(1500,1500),new T.MeshStandardMaterial({color:col('#1d4a58'),normalMap:waterNm,normalScale:new T.Vector2(.7,.7),transparent:true,opacity:.86,roughness:.06,metalness:.15}));
+const waterBase=col('#163c48'),waterNm=null;
+const water=new T.Mesh(new T.PlaneGeometry(1500,1500),vesiMateriaali({matala:'#3f6450',syva:'#08191f',samea:.8,aalto:.8,liike:1,vaahto:1,kork:maastoKorkeus(tg,0),y:-.05}));
 water.rotation.x=-PI/2;water.position.y=-.05;water.receiveShadow=true;scene.add(water);
 const tg2=new T.PlaneGeometry(1000,1000,280,280);tg2.rotateX(-PI/2);{const p=tg2.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i)+OFF,p.getZ(i)));tg2.computeVertexNormals();
   const n=tg2.attributes.normal,cs=new Float32Array(p.count*3),SN=col('#eef3f7'),SN2=col('#cfdbe6'),RK=col('#5d636b'),FG=col('#7d8a70'),IC=col('#9fc0d8');
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),ny=n.getY(i);c.copy(SN).lerp(SN2,fbm(x*.05,z*.05,2));if(y<4)c.lerp(FG,clamp((4-y)/3)*clamp(fbm(x*.08+3,z*.08,2)*1.4));if(y<.6)c.copy(IC);if(ny<.8)c.lerp(RK,clamp((.8-ny)*4));cs[i*3]=c.r;cs[i*3+1]=c.g;cs[i*3+2]=c.b}
-  tg2.setAttribute('color',new T.BufferAttribute(cs,3))}
-const terrain2=new T.Mesh(tg2,new T.MeshStandardMaterial({vertexColors:true,map:rep(detailTex,90,90),roughness:.9}));terrain2.position.x=OFF;terrain2.receiveShadow=true;scene.add(terrain2);
-const ice=new T.Mesh(new T.PlaneGeometry(1000,1000),new T.MeshStandardMaterial({color:col('#bcd6e6'),normalMap:rep(waterN,60,60),normalScale:new T.Vector2(.15,.15),roughness:.2,metalness:.1}));ice.rotation.x=-PI/2;ice.position.set(OFF,.02,0);ice.receiveShadow=true;scene.add(ice);
+  tg2.setAttribute('color',new T.BufferAttribute(cs,3));maastoPainot(tg2,OFF,MAASTO_PAINOT.huurre)}
+const terrain2=new T.Mesh(tg2,maastoMateriaali({vc:.35,spek:.8,kv:[[.7,.8,.78],[1,1,1],[.85,.9,1],[1,1,1],[1,1,1.02],[.9,.92,1]]}));terrain2.position.x=OFF;terrain2.receiveShadow=true;scene.add(terrain2);
+const ice=new T.Mesh(new T.PlaneGeometry(1000,1000),jaaMateriaali(maastoKorkeus(tg2,OFF)));ice.rotation.x=-PI/2;ice.position.set(OFF,.02,0);ice.receiveShadow=true;scene.add(ice);
 const tg3=new T.PlaneGeometry(1000,1000,280,280);tg3.rotateX(-PI/2);{const p=tg3.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i)+OFF3,p.getZ(i)));tg3.computeVertexNormals();
   const n=tg3.attributes.normal,cs=new Float32Array(p.count*3),MU=col('#4a3d28'),MO=col('#556528'),PE=col('#2e2618'),GR=col('#6e7c3a'),RK=col('#5a5a52');
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),ny=n.getY(i);c.copy(MU).lerp(MO,fbm(x*.04,z*.04,3));if(y>1.5)c.lerp(GR,clamp((y-1.5)/2)*.7);if(y<.2)c.lerp(PE,clamp((.2-y)*2));if(ny<.8)c.lerp(RK,clamp((.8-ny)*4));cs[i*3]=c.r;cs[i*3+1]=c.g;cs[i*3+2]=c.b}
-  tg3.setAttribute('color',new T.BufferAttribute(cs,3))}
-const terrain3=new T.Mesh(tg3,new T.MeshStandardMaterial({vertexColors:true,map:rep(detailTex,90,90),roughness:.85}));terrain3.position.x=OFF3;terrain3.receiveShadow=true;scene.add(terrain3);
-const bogWaterNm=rep(waterN,70,70);const bogWater=new T.Mesh(new T.PlaneGeometry(1000,1000),new T.MeshStandardMaterial({color:col('#2c3820'),normalMap:bogWaterNm,normalScale:new T.Vector2(.3,.3),transparent:true,opacity:.9,roughness:.12,metalness:.1}));
+  tg3.setAttribute('color',new T.BufferAttribute(cs,3));maastoPainot(tg3,OFF3,MAASTO_PAINOT.suo)}
+const terrain3=new T.Mesh(tg3,maastoMateriaali({vc:.55,marka:1,vesiY:-.05}));terrain3.position.x=OFF3;terrain3.receiveShadow=true;scene.add(terrain3);
+const bogWaterNm=null;const bogWater=new T.Mesh(new T.PlaneGeometry(1000,1000),vesiMateriaali({matala:'#3b4424',syva:'#12170b',samea:1.5,aalto:.3,liike:.22,vaahto:0,leva:1,heij:.55,kork:maastoKorkeus(tg3,OFF3),y:-.05}));
 bogWater.rotation.x=-PI/2;bogWater.position.set(OFF3,-.05,0);bogWater.receiveShadow=true;scene.add(bogWater);
 const tg4=new T.PlaneGeometry(1000,1000,280,280);tg4.rotateX(-PI/2);{const p=tg4.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i)+OFF4,p.getZ(i)));tg4.computeVertexNormals();
   const n=tg4.attributes.normal,cs=new Float32Array(p.count*3),BA=col('#1f1b1a'),AS=col('#4a4440'),RD=col('#5a2a1a'),EM=col('#9a3a10');
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),ny=n.getY(i);c.copy(BA).lerp(AS,clamp(fbm(x*.03+5,z*.03,3)*1.3-.2));if(ny<.82)c.lerp(RD,clamp((.82-ny)*3));if(y<.9)c.lerp(EM,clamp((.9-y)*1.2));if(y>40)c.lerp(AS,.5);cs[i*3]=c.r;cs[i*3+1]=c.g;cs[i*3+2]=c.b}
-  tg4.setAttribute('color',new T.BufferAttribute(cs,3))}
-const terrain4=new T.Mesh(tg4,new T.MeshStandardMaterial({vertexColors:true,map:rep(detailTex,90,90),roughness:.9}));terrain4.position.x=OFF4;terrain4.receiveShadow=true;scene.add(terrain4);
-const lavaEm=rep(veinTex,30,30);const lava=new T.Mesh(new T.PlaneGeometry(1000,1000),new T.MeshStandardMaterial({color:col('#ff6a1a'),emissive:col('#ff3a00'),emissiveMap:lavaEm,emissiveIntensity:2.2,roughness:.5,normalMap:rep(waterN,40,40),normalScale:new T.Vector2(.6,.6)}));
+  tg4.setAttribute('color',new T.BufferAttribute(cs,3));maastoPainot(tg4,OFF4,MAASTO_PAINOT.tuhka)}
+const terrain4=new T.Mesh(tg4,maastoMateriaali({vc:.7,spek:.2,hehku:[1.4,.38,.06],kv:[[1,1,1],[1,1,1],[.8,.5,.4],[.22,.21,.21],[1,1,1],[.55,.35,.25]]}));terrain4.position.x=OFF4;terrain4.receiveShadow=true;scene.add(terrain4);
+const lavaEm=null;const lava=new T.Mesh(new T.PlaneGeometry(1000,1000),laavaMateriaali(maastoKorkeus(tg4,OFF4)));
 lava.rotation.x=-PI/2;lava.position.set(OFF4,-.25,0);scene.add(lava);
-function worldTerrain(off,Hf,colf){const tg=new T.PlaneGeometry(1000,1000,280,280);tg.rotateX(-PI/2);const p=tg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i)+off,p.getZ(i)));tg.computeVertexNormals();
-  const n=tg.attributes.normal,cs=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){colf(p.getX(i),p.getY(i),p.getZ(i),n.getY(i));cs[i*3]=c.r;cs[i*3+1]=c.g;cs[i*3+2]=c.b}tg.setAttribute('color',new T.BufferAttribute(cs,3));
-  const m=new T.Mesh(tg,new T.MeshStandardMaterial({vertexColors:true,map:rep(detailTex,90,90),roughness:.9}));m.position.x=off;m.receiveShadow=true;scene.add(m);return m}
-{const G1=col('#5f8a7c'),G2=col('#9a8ac8'),RK=col('#6a6080'),WH=col('#e2dcf0');worldTerrain(OFF5,H5,(x,y,z,ny)=>{c.copy(G1).lerp(G2,clamp(fbm(x*.03+2,z*.03,3)*1.5-.3));if(y>18)c.lerp(WH,clamp((y-18)/6)*.8);if(ny<.8)c.lerp(RK,clamp((.8-ny)*4))})}
-{const B1=col('#0b0a0d'),B2=col('#18151c'),RK=col('#221a26');worldTerrain(OFF6,H6,(x,y,z,ny)=>{c.copy(B1).lerp(B2,clamp(fbm(x*.04,z*.04,3)));if(ny<.85)c.lerp(RK,clamp((.85-ny)*3))})}
+function worldTerrain(off,Hf,colf,paino,mo){const tg=new T.PlaneGeometry(1000,1000,280,280);tg.rotateX(-PI/2);const p=tg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i)+off,p.getZ(i)));tg.computeVertexNormals();
+  const n=tg.attributes.normal,cs=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){colf(p.getX(i),p.getY(i),p.getZ(i),n.getY(i));cs[i*3]=c.r;cs[i*3+1]=c.g;cs[i*3+2]=c.b}tg.setAttribute('color',new T.BufferAttribute(cs,3));maastoPainot(tg,off,paino);
+  const m=new T.Mesh(tg,maastoMateriaali(mo));m.position.x=off;m.receiveShadow=true;scene.add(m);return m}
+{const G1=col('#5f8a7c'),G2=col('#9a8ac8'),RK=col('#6a6080'),WH=col('#e2dcf0');worldTerrain(OFF5,H5,(x,y,z,ny)=>{c.copy(G1).lerp(G2,clamp(fbm(x*.03+2,z*.03,3)*1.5-.3));if(y>18)c.lerp(WH,clamp((y-18)/6)*.8);if(ny<.8)c.lerp(RK,clamp((.8-ny)*4))},MAASTO_PAINOT.kide,{vc:.75})}
+{const B1=col('#0b0a0d'),B2=col('#18151c'),RK=col('#221a26');worldTerrain(OFF6,H6,(x,y,z,ny)=>{c.copy(B1).lerp(B2,clamp(fbm(x*.04,z*.04,3)));if(ny<.85)c.lerp(RK,clamp((.85-ny)*3))},MAASTO_PAINOT.kuilu,{vc:.85,spek:.3})}
 const crysDecoM=new T.MeshStandardMaterial({color:col('#d8c0ff'),emissive:col('#8a4aff'),emissiveIntensity:1.3,roughness:.1,metalness:.1,transparent:true,opacity:.9});
 const crysDeco=new T.InstancedMesh(new T.OctahedronGeometry(1,0),crysDecoM,160);{let n=0;const d=new T.Object3D();for(let t=0;n<160&&t<4000;t++){const x=OFF5+(rnd()*2-1)*440,z=(rnd()*2-1)*440,h=H(x,z);if(h<1||h>40||onPad(x,z))continue;const r=.4+rnd()*1.1;d.position.set(x,h+r*1.2,z);d.rotation.set((rnd()-.5)*.6,rnd()*TAU,(rnd()-.5)*.6);d.scale.set(r,r*2.6,r);d.updateMatrix();crysDeco.setMatrixAt(n++,d.matrix)}crysDeco.count=n}crysDeco.castShadow=true;scene.add(crysDeco);
