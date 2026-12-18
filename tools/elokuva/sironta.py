@@ -173,7 +173,9 @@ def _gn_ryhma():
                          ("KameraPos", "NodeSocketVector"), ("KameraSuunta", "NodeSocketVector"),
                          ("KartioCos", "NodeSocketFloat"), ("LahiSade", "NodeSocketFloat"),
                          ("MinEtaisyys", "NodeSocketFloat"), ("MaxEtaisyys", "NodeSocketFloat"),
-                         ("Upotus", "NodeSocketFloat"), ("Vali", "NodeSocketFloat")]:
+                         ("Upotus", "NodeSocketFloat"), ("Vali", "NodeSocketFloat"),
+                         ("Vapaa", "NodeSocketFloat"), ("KaistaLeveys", "NodeSocketFloat"),
+                         ("KaistaPituus", "NodeSocketFloat"), ("KaistaSuunta", "NodeSocketVector")]:
         I.new_socket(nimi, in_out="INPUT", socket_type=tyyppi)
     N, L = ng.nodes, ng.links
     gi = N.new("NodeGroupInput"); gi.location = (-1600, 0)
@@ -209,6 +211,24 @@ def _gn_ryhma():
     alle_max = cmp(ln.outputs["Value"], gi.outputs["MaxEtaisyys"], "LESS_THAN", -600, -550)
     valissa = bool_op(yli_min, alle_max, "AND", -400, -150)
     ok = bool_op(nakyy, valissa, "AND", -250, -200)
+    # vapaa alue kameran ympärillä (ei puuta linssin edessä)
+    vapaa = cmp(ln.outputs["Value"], gi.outputs["Vapaa"], "GREATER_THAN", -600, -700)
+    ok = bool_op(ok, vapaa, "AND", -150, -250)
+    # näkökäytävä: ei puita kameran ja kohteen välissä (etäisyys säteestä < leveys, 0 < t < pituus)
+    kt = N.new("ShaderNodeVectorMath"); kt.operation = "DOT_PRODUCT"; kt.location = (-800, -900)
+    L.new(sub.outputs[0], kt.inputs[0]); L.new(gi.outputs["KaistaSuunta"], kt.inputs[1])
+    ks = N.new("ShaderNodeVectorMath"); ks.operation = "SCALE"; ks.location = (-650, -950)
+    L.new(gi.outputs["KaistaSuunta"], ks.inputs[0]); L.new(kt.outputs["Value"], ks.inputs["Scale"])
+    kp = N.new("ShaderNodeVectorMath"); kp.operation = "DISTANCE"; kp.location = (-500, -950)
+    L.new(sub.outputs[0], kp.inputs[0]); L.new(ks.outputs[0], kp.inputs[1])
+    sivulla = cmp(kp.outputs["Value"], gi.outputs["KaistaLeveys"], "LESS_THAN", -350, -900)
+    edessa = cmp(kt.outputs["Value"], gi.outputs["KaistaPituus"], "LESS_THAN", -350, -1000)
+    nolla = N.new("ShaderNodeValue"); nolla.outputs[0].default_value = 0.0; nolla.location = (-500, -1100)
+    takana = cmp(kt.outputs["Value"], nolla.outputs[0], "GREATER_THAN", -350, -1100)
+    kaistalla = bool_op(bool_op(sivulla, edessa, "AND", -200, -950), takana, "AND", -100, -1000)
+    ei_kaistalla = N.new("FunctionNodeBooleanMath"); ei_kaistalla.operation = "NOT"; ei_kaistalla.location = (0, -1000)
+    L.new(kaistalla, ei_kaistalla.inputs[0])
+    ok = bool_op(ok, ei_kaistalla.outputs[0], "AND", -50, -300)
     na = N.new("GeometryNodeInputNamedAttribute"); na.data_type = "FLOAT"; na.location = (-600, 100)
     L.new(gi.outputs["Paino"], na.inputs["Name"])
     dist = N.new("GeometryNodeDistributePointsOnFaces"); dist.location = (-50, 100)
@@ -291,15 +311,18 @@ KERROKSET = {
     "kannot": ("kannot", "metsa", 0.006, (0.8, 1.3), 0.08, 0.05, 1.0, 120.0),
     "pensaat": ("pensaat", "ruoho", 0.05, (0.6, 1.2), 0.1, 0.05, 0.6, 90.0),
     "ruoho": ("ruoho", "ruoho", 9.0, (0.6, 1.4), 0.25, 0.0, 0.0, 30.0),
+    "sora": ("kivet", "polku", 5.0, (0.025, 0.09), 0.6, 0.0, 0.0, 14.0),
 }
 
 
 def sirottele(kok, maasto, ryhmat, kamera_pos, kamera_suunta, kulma_aste=50.0, kerrokset=None,
-              lod_raja=140.0, lahi_sade=25.0, kerroin=None, ruoho_sade=30.0, nimi="sironta"):
+              lod_raja=140.0, lahi_sade=25.0, kerroin=None, ruoho_sade=30.0, nimi="sironta", vapaa=None,
+              kaista=None):
+    """kaista = (kohde, leveys, kerrokset): ei näitä kerroksia kameran ja kohteen välisellä käytävällä."""
     """Luo kuvalle sirontaobjektit. kamera_suunta = katseen suunta (normalisoidaan)."""
     ng = _gn_ryhma()
     kerroin = kerroin or {}
-    kerrokset = kerrokset or list(KERROKSET)
+    kerrokset = kerrokset or [k for k in KERROKSET if k != "sora"]
     obs = []
     for k in kerrokset:
         ryhma, paino, tiheys, (smin, smax), kall, upotus, vali, maxd = KERROKSET[k]
@@ -310,6 +333,8 @@ def sirottele(kok, maasto, ryhmat, kamera_pos, kamera_suunta, kulma_aste=50.0, k
             mind = lod_raja
         if k == "ruoho":
             maxd = ruoho_sade
+        if k == "sora":
+            maxd = min(maxd, ruoho_sade * 0.6)
         me = bpy.data.meshes.new(nimi + "_" + k)
         ob = bpy.data.objects.new(nimi + "_" + k, me)
         kok.objects.link(ob)
@@ -331,5 +356,13 @@ def sirottele(kok, maasto, ryhmat, kamera_pos, kamera_suunta, kulma_aste=50.0, k
         _aseta(mod, "MaxEtaisyys", maxd)
         _aseta(mod, "Upotus", upotus)
         _aseta(mod, "Vali", vali)
+        oletus_vapaa = {"kuuset": 4.0, "koivut": 3.0, "kannot": 1.0, "pensaat": 0.8, "kivet": 0.8,
+                        "ruoho": 0.25, "sora": 0.15}
+        _aseta(mod, "Vapaa", (vapaa or {}).get(k, oletus_vapaa.get(k, 0.0)))
+        if kaista and k in kaista[2]:
+            v = Vector(kaista[0]) - Vector(kamera_pos)
+            _aseta(mod, "KaistaSuunta", v.normalized())
+            _aseta(mod, "KaistaPituus", v.length)
+            _aseta(mod, "KaistaLeveys", kaista[1])
         obs.append(ob)
     return obs

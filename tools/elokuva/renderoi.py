@@ -23,6 +23,7 @@ LAADUT = {
     "esikatselu": dict(pros=25, naytteet=12, tiili="8", tilnayt=48),
     "keski": dict(pros=50, naytteet=24, tiili="8", tilnayt=64),
     "lopullinen": dict(pros=100, naytteet=40, tiili="4", tilnayt=96),
+    "nopea": dict(pros=100, naytteet=20, tiili="8", tilnayt=64),
 }
 
 
@@ -32,6 +33,7 @@ def main():
     ap.add_argument("--kuvat", default="")
     ap.add_argument("--ruudut", default="")
     ap.add_argument("--ulos", default="")
+    ap.add_argument("--animaatio", action="store_true", help="renderöi sarjana (nopein, lopulliseen)")
     a = ap.parse_args(Y.argumentit())
     L = LAADUT[a.laatu]
     kuvat = [s for s in bpy.data.scenes if s.name.startswith("k") and s.camera]
@@ -47,6 +49,25 @@ def main():
         sc.eevee.taa_render_samples = L["naytteet"]
         sc.eevee.volumetric_tile_size = L["tiili"]
         sc.eevee.volumetric_samples = L["tilnayt"]
+        if a.animaatio:
+            # yksi animaatiorenderöinti pitää depsgraphin elossa ruutujen välillä (paljon nopeampi kuin
+            # render() ruutu kerrallaan); valmiit ruudut ohitetaan (use_overwrite=False)
+            kansio = os.path.join(a.ulos or Y.RUUDUT, sc.name)
+            os.makedirs(kansio, exist_ok=True)
+            alku, loppu = sc.frame_start, sc.frame_end
+            if a.ruudut:
+                rr = [int(x) for x in a.ruudut.split(",")]
+                sc.frame_start, sc.frame_end = min(rr), max(rr)
+            r.filepath = os.path.join(kansio, "####")
+            r.use_file_extension = True
+            r.use_overwrite = False
+            r.use_placeholder = False
+            t0 = time.time()
+            bpy.ops.render.render(animation=True, scene=sc.name)
+            print("KUVA %s: ruudut %d-%d %.1f s" % (sc.name, sc.frame_start, sc.frame_end, time.time() - t0),
+                  flush=True)
+            sc.frame_start, sc.frame_end = alku, loppu
+            continue
         if a.laatu == "lopullinen" and not a.ruudut:
             kansio = os.path.join(a.ulos or Y.RUUDUT, sc.name)
             os.makedirs(kansio, exist_ok=True)

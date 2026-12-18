@@ -16,6 +16,10 @@ for k in kuvat:
     im = bpy.data.images.load(k)
     w, h = im.size
     px = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    # läpinäkyvät kuvat (otsikko) siniharmaata taustaa vasten
+    al = px[..., 3:4]
+    px[..., :3] = px[..., :3] * al + np.array([0.55, 0.6, 0.66], dtype=np.float32) * (1 - al)
+    px[..., 3] = 1.0
     imgs.append(px)
 h = max(i.shape[0] for i in imgs)
 w = max(i.shape[1] for i in imgs)

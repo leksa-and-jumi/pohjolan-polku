@@ -140,7 +140,7 @@ def rakenna_maasto(kok):
             metsa *= 1.0 - a["polku"]
             # polun reunoilla väljempää (ei puita keskellä polkua)
             dp = abs(xv - polun_x(yv)) if abs(yv) < 400 else 99.0
-            metsa *= Y.smoothstep(2.5, 6.0, dp)
+            metsa *= Y.smoothstep(5.0, 9.5, dp)
             attr["metsa"][i] = metsa
             attr["koivikko"][i] = Y.smoothstep(2.0, 6.0, h) * (1.0 - Y.smoothstep(40.0, 90.0, h)) * \
                 Y.smoothstep(0.05, 0.4, mk2) * (1.0 - a["polku"])
@@ -270,9 +270,27 @@ def maastomateriaali():
     sammal = _mix(N, L, _ramppi(N, L, n2.outputs["Fac"], 0.4, 0.65, -850, 150), sammal, (0.06, 0.042, 0.025), -550, 250)
     # neulasmaa ja varvut
     sammal = _mix(N, L, _ramppi(N, L, n3.outputs["Fac"], 0.45, 0.7, -850, -50), sammal, (0.11, 0.075, 0.045), -400, 200)
+    # lähiyksityiskohdat: neulaskarike ja pikkukivet (Voronoi), näkyvät matalissa kuvissa
+    vor = N.new("ShaderNodeTexVoronoi"); vor.location = (-1000, 500)
+    vor.inputs["Scale"].default_value = 28.0
+    vor.feature = "DISTANCE_TO_EDGE"
+    L.new(pos, vor.inputs["Vector"])
+    mpn = N.new("ShaderNodeMapping"); mpn.location = (-1150, 650)
+    mpn.inputs["Scale"].default_value = (60.0, 6.0, 60.0)
+    mpn.inputs["Rotation"].default_value = (0, 0, 0.7)
+    L.new(pos, mpn.inputs[0])
+    neul = N.new("ShaderNodeTexNoise"); neul.location = (-1000, 700)
+    neul.inputs["Scale"].default_value = 1.0
+    neul.inputs["Detail"].default_value = 4.0
+    L.new(mpn.outputs[0], neul.inputs["Vector"])
+    neulK = _ramppi(N, L, neul.outputs["Fac"], 0.55, 0.7, -850, 700)
+    sammal = _mix(N, L, neulK, sammal, (0.16, 0.085, 0.04), -300, 450)
+    kiviK = _ramppi(N, L, vor.outputs["Distance"], 0.06, 0.0, -850, 500)
     kallio = _mix(N, L, n2.outputs["Fac"], (0.11, 0.115, 0.115), (0.2, 0.2, 0.19), -700, -200)
     kallio = _mix(N, L, _ramppi(N, L, n1.outputs["Fac"], 0.5, 0.62, -850, -250), kallio, (0.07, 0.08, 0.05), -550, -200)
-    polkuvari = _mix(N, L, n3.outputs["Fac"], (0.055, 0.04, 0.03), (0.1, 0.08, 0.06), -700, -400)
+    polkuvari = _mix(N, L, n3.outputs["Fac"], (0.04, 0.028, 0.02), (0.085, 0.06, 0.04), -700, -400)
+    polkuvari = _mix(N, L, kiviK, polkuvari, (0.012, 0.01, 0.008), -550, -450)
+    polkuvari = _mix(N, L, neulK, polkuvari, (0.12, 0.06, 0.03), -450, -450)
     lumi = (0.75, 0.8, 0.86)
     # kaltevuus → kallio
     jyrkka = _ramppi(N, L, nz, 0.82, 0.62, -900, -600)
@@ -290,7 +308,8 @@ def maastomateriaali():
     lumiK = _math(N, L, "MAXIMUM", vuorilumi, laikku, -200, -1100, clamp=True)
     vari = _mix(N, L, lumiK, vari, lumi, 100, -100)
     L.new(vari, bs.inputs["Base Color"])
-    karheus = _mix(N, L, lumiK, 0.92, 0.6, 300, -300, tyyppi="FLOAT")
+    karheus = _mix(N, L, polku, 0.92, 0.42, 200, -300, tyyppi="FLOAT")
+    karheus = _mix(N, L, lumiK, karheus, 0.6, 300, -300, tyyppi="FLOAT")
     L.new(karheus, bs.inputs["Roughness"])
     bs.inputs["Specular IOR Level"].default_value = 0.3
     # kohoumat
@@ -298,6 +317,8 @@ def maastomateriaali():
     bump.inputs["Strength"].default_value = 0.35
     bump.inputs["Distance"].default_value = 0.08
     hm = _math(N, L, "ADD", n3.outputs["Fac"], _math(N, L, "MULTIPLY", n2.outputs["Fac"], 0.5, 400, -600), 600, -500)
+    hm = _math(N, L, "ADD", hm, _math(N, L, "MULTIPLY", vor.outputs["Distance"], 1.5, 450, -700), 650, -600)
+    hm = _math(N, L, "ADD", hm, _math(N, L, "MULTIPLY", neul.outputs["Fac"], 0.4, 450, -800), 700, -650)
     L.new(hm, bump.inputs["Height"])
     L.new(bump.outputs[0], bs.inputs["Normal"])
     return mat
@@ -329,7 +350,7 @@ def vesimateriaali():
     L.new(mp.outputs[0], nn.inputs["Vector"])
     hm = _math(N, L, "ADD", _math(N, L, "MULTIPLY", aalto1.outputs["Fac"], 0.4, -200, 150), nn.outputs["Fac"], -50, 0)
     bump = N.new("ShaderNodeBump"); bump.location = (300, -200)
-    bump.inputs["Strength"].default_value = 0.12
+    bump.inputs["Strength"].default_value = 0.07
     bump.inputs["Distance"].default_value = 0.2
     L.new(hm, bump.inputs["Height"])
     L.new(bump.outputs[0], bs.inputs["Normal"])
