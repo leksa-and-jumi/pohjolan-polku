@@ -20,7 +20,7 @@ FONTTI = "/System/Library/Fonts/Optima.ttc"
 
 
 def tee(fontti, ulos, teksti="POHJOLAN POLKU", ala="", leveys=Y.LEVEYS, korkeus=Y.KORKEUS, valistys=0.22,
-        koko=0.62, y=0.95):
+        koko=0.62, y=0.95, x=-1.4):
     Y.tyhjenna()
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
@@ -44,7 +44,7 @@ def tee(fontti, ulos, teksti="POHJOLAN POLKU", ala="", leveys=Y.LEVEYS, korkeus=
         cu.bevel_depth = 0.004 * koko
         cu.bevel_resolution = 2
         ob = bpy.data.objects.new(nimi, cu)
-        ob.location = (0, y, 0)
+        ob.location = (x, y, 0)
         sc.collection.objects.link(ob)
         return ob
 
@@ -78,7 +78,7 @@ def tee(fontti, ulos, teksti="POHJOLAN POLKU", ala="", leveys=Y.LEVEYS, korkeus=
     bpy.ops.mesh.primitive_plane_add(size=1.0)
     viiva = bpy.context.active_object
     viiva.scale = (3.2 * koko, 0.006 * koko, 1)
-    viiva.location = (0, y - 0.5 * koko, 0)
+    viiva.location = (x, y - 0.5 * koko, 0)
     vm = bpy.data.materials.new("viiva")
     vm.use_nodes = True
     vn = vm.node_tree
@@ -173,5 +173,6 @@ if __name__ == "__main__":
     ap.add_argument("--valistys", type=float, default=0.22)
     ap.add_argument("--koko", type=float, default=0.62)
     ap.add_argument("--y", type=float, default=0.95, help="pystysijainti (ruutu on 10 x 4.19 yksikköä)")
+    ap.add_argument("--x", type=float, default=-1.4, help="vaakasijainti; vasemmalla, koska viikinki on oikealla")
     a = ap.parse_args(Y.argumentit())
-    tee(a.fontti, os.path.abspath(a.ulos), a.teksti, a.ala, valistys=a.valistys, koko=a.koko, y=a.y)
+    tee(a.fontti, os.path.abspath(a.ulos), a.teksti, a.ala, valistys=a.valistys, koko=a.koko, y=a.y, x=a.x)

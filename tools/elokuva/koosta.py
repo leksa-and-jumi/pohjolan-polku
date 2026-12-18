@@ -21,6 +21,9 @@ import bpy  # noqa: E402
 import yhteiset as Y  # noqa: E402
 
 
+MASTER = 0.78   # kokonaistaso: huiput (karjaisu + taistelumusiikki) jäävät alle 0 dBFS
+
+
 def strips(se):
     return se.strips if hasattr(se, "strips") else se.sequences
 
@@ -29,7 +32,7 @@ def kuvasarja(sc, nimi, kansio, kanava, alku, pituus):
     """Kuvasarja VSE:hen; puuttuvat ruudut korvataan viimeisellä olemassa olevalla (esikatselukoosteet)."""
     tiedostot = sorted(glob.glob(os.path.join(kansio, "*.png")))
     if not tiedostot:
-        st = strips(sc.sequence_editor).new_effect(nimi, "COLOR", kanava, alku, frame_end=alku + pituus)
+        st = strips(sc.sequence_editor).new_effect(nimi, "COLOR", kanava, alku, length=pituus)
         st.color = (0.02, 0.02, 0.02)
         print("PUUTTUU", nimi)
         return st
@@ -49,8 +52,6 @@ def kuvasarja(sc, nimi, kansio, kanava, alku, pituus):
     for el, t in zip(st.elements, lista):
         el.filename = os.path.basename(t)
     st.frame_final_duration = pituus
-    if hasattr(st, "transform"):
-        st.fit_method = "ORIGINAL"
     return st
 
 
@@ -64,6 +65,7 @@ def aani(sc, aanet, nimi, kanava, alku, voima=1.0, lahto_s=0.0, kesto=None, nous
     """Ääniklippi kohtaan `alku` (ruutu). lahto_s: mistä kohtaa tiedostoa aloitetaan (s).
     nousu/lasku: lineaarinen häivytys ruutuina alussa/lopussa."""
     polku = os.path.join(aanet, nimi + ".m4a")
+    voima *= MASTER
     siirto = int(round(lahto_s * Y.FPS))
     st = strips(sc.sequence_editor).new_sound(nimi + "@%d" % alku, polku, kanava, alku - siirto)
     if siirto:
@@ -107,6 +109,8 @@ def main():
     sc.render.resolution_percentage = a.pros
     sc.view_settings.view_transform = "Standard"
     sc.sequence_editor_create()
+    # 1920x804-kuvat 1:1 keskelle 1920x1080-ruutua (letterbox)
+    sc.tool_settings.sequencer_tool_settings.fit_method = "ORIGINAL"
 
     # --- kuvat aikajanalle
     alut = {}
@@ -138,7 +142,6 @@ def main():
         ot = strips(sc.sequence_editor).new_image("otsikko", a.otsikko, 3, ots_alku)
         ot.frame_final_duration = loppu - ots_alku + 1
         ot.blend_type = "ALPHA_OVER"
-        ot.fit_method = "ORIGINAL"
         avain(ot, "blend_alpha", [(ots_alku, 0.0), (ots_alku + 22, 1.0), (loppu - 26, 1.0), (loppu, 0.0)])
     else:
         print("OTSIKKO PUUTTUU", a.otsikko)
@@ -160,10 +163,10 @@ def main():
         aani(sc, A, "amb_metsa-1", k + 2, k2a - 10, 0.35, kesto=k4a - k2a + 14, nousu=12, lasku=14)
         aani(sc, A, "amb_mustametsa-1", k + 1, k4a - 4, 0.7, kesto=k6a - k4a + 10, nousu=10, lasku=20)
         # korppi
-        aani(sc, A, "korppi-1", k + 3, t("k1_ilma", tap["k1_ilma"]["korppi_ohi"]) - 6, 0.7)
+        aani(sc, A, "korppi-1", k + 3, t("k1_ilma", tap["k1_ilma"]["korppi_ohi"]) + 6, 0.7)
         aani(sc, A, "korppi-3", k + 4, t("k1_ilma", 92), 0.25)
         # askeleet (vuorotellen eri näytteitä)
-        for kuva, voima in (("k2_saappaat", 0.9), ("k3_kavely", 0.55)):
+        for kuva, voima in (("k2_saappaat", 0.75), ("k3_kavely", 0.55)):
             for i, af in enumerate(tap[kuva]["askeleet"]):
                 aani(sc, A, "askel_maa-%d" % (i % 6 + 1), k + 3 + i % 2, t(kuva, af), voima)
         # sudet
@@ -174,12 +177,12 @@ def main():
         # kasvot: kirves nousee
         aani(sc, A, "heilautus-3", k + 3, t("k5_kasvot", tap["k5_kasvot"]["kirves"]), 0.5)
         # musiikki 2: taistelu nousee k5:n aikana ja katkeaa iskuun
-        aani(sc, A, "mus_taistelu-1", k, k5a + 20, 0.85, kesto=mustan_alku - (k5a + 20) + 2,
+        aani(sc, A, "mus_taistelu-1", k, k5a + 20, 0.75, kesto=mustan_alku - (k5a + 20) + 2,
              avaimet=[(0, 0.0), (k6a - (k5a + 20), 0.55), (k6a - (k5a + 20) + 6, 1.0),
                       (mustan_alku - (k5a + 20) - 2, 1.0), (mustan_alku - (k5a + 20) + 2, 0.0)])
         # peikko
         kj = t("k6_karjaisu", tap["k6_karjaisu"]["karjaisu"])
-        aani(sc, A, "pomo_karjunta-1", k + 3, kj, 1.0)
+        aani(sc, A, "pomo_karjunta-1", k + 3, kj, 0.85)
         aani(sc, A, "maa_jysahtaa-1", k + 4, kj, 0.6)
         # isku
         aani(sc, A, "heilautus-1", k + 3, t("k7_isku", tap["k7_isku"]["heilautus"]), 0.9)
@@ -187,7 +190,7 @@ def main():
         aani(sc, A, "miekka_osuma-1", k + 4, os_, 1.0)
         aani(sc, A, "maa_jysahtaa-2", k + 5, os_, 0.55)
         # loppu: rauha-musiikin loppujakso, tuuli, otsikon jysähdys
-        aani(sc, A, "mus_rauha-1", k, k8a, 0.8, lahto_s=104.0, kesto=loppu - k8a + 1,
+        aani(sc, A, "mus_rauha-1", k, k8a, 0.7, lahto_s=104.0, kesto=loppu - k8a + 1,
              avaimet=[(0, 0.0), (10, 1.0), (loppu - k8a - 30, 1.0), (loppu - k8a, 0.0)])
         aani(sc, A, "amb_tuuli-1", k + 1, k8a, 0.4, lahto_s=6.0, kesto=loppu - k8a + 1, nousu=12, lasku=30)
         aani(sc, A, "maa_jysahtaa-1", k + 2, ots_alku, 0.7)

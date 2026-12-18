@@ -63,4 +63,4 @@ Kontaktiarkki esikatselujen vertailuun:
 | 8 | `k8_loppu` | 6.0 s | viikinki kalliolla vuonon yllä, otsikko "POHJOLAN POLKU", häivytys |
 
 Säädöt kannattaa tehdä `kuvat.py`:n kuvafunktioihin ja tarkistaa esikatselulla ennen lopullista renderöintiä
-(M4: noin 12–20 s / ruutu täydellä laadulla).
+(M4: noin 15–25 s / ruutu täydellä laadulla, koko video noin 2 h 45 min).
