@@ -47,8 +47,9 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 #ylapalkki{position:absolute;left:12px;top:10px;right:12px;display:flex;gap:12px;align-items:baseline;pointer-events:none;text-shadow:0 1px 3px #000}
 #mallinimi{font-size:19px;font-weight:700}
 #tila.virhe{color:var(--bad)}
-#kamerapalkki{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
-#vihje{position:absolute;right:12px;bottom:14px;text-shadow:0 1px 3px #000}
+#kamerapalkki{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:none}
+#kamerapalkki button{pointer-events:auto}
+#vihje{order:-1;flex-basis:100%;text-shadow:0 1px 3px #000}
 
 /* animaatiot */
 .klippi{display:grid;grid-template-columns:1fr auto;text-align:left;background:var(--panel2);color:var(--ink);border:1px solid #3a2e20;font-weight:400}

@@ -51,6 +51,8 @@
     malli: null,        // { id, nimi, tyyppi, tila, budjetti, luukartta, root, animations, tavut, glbInfo, lahde }
     mixer: null, toiminnot: [], nykyinen: null, tauko: false, nopeus: 1, haivytys: 0.3,
     tila: 'normaali', luuranko: null, budjettiAvain: 'manifesti',
+    // hahmo: jousiluut, kasvot ja liiketesti
+    jousi: null, rapytys: null, liike: 'paikallaan', liikeAika: 0, kaanto: null, lahikuva: false,
   };
 
   /* ---------- renderöijä: samat asetukset kuin pelissä ---------- */
@@ -68,6 +70,10 @@
   const sun = new T.DirectionalLight(0xffffff, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 260 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
+  // Lähikuvan valot: pehmeä avainvalo kameran vasemmalta yläviistosta ja heikko täyte oikealta.
+  // Päällä vain kasvolähikuvassa; muuten näkymä on pelin valossa.
+  const kasvoValo = new T.DirectionalLight(0xfff2e2, 1.5), kasvoTayte = new T.DirectionalLight(0xdfe8ff, 0.5);
+  kasvoValo.visible = kasvoTayte.visible = false; scene.add(kasvoValo, kasvoValo.target, kasvoTayte, kasvoTayte.target);
 
   // taivas: pelin sky-shader
   const skyU = { top: { value: new T.Color() }, hor: { value: new T.Color() }, sunD: { value: new T.Vector3() }, sunC: { value: new T.Color() }, moonC: { value: new T.Color() } };
@@ -170,7 +176,42 @@
   ohjaus.maxDistance = 60; ohjaus.minDistance = 0.2;
   camera.position.set(2.4, 1.7, 3.4);
 
+  function paaLuu() {
+    let l = null;
+    // mixamorig:Head / mixamorigHead / Head / head_01 …, ei HeadTop_End eikä headfront
+    if (S.malli) S.malli.root.traverse(o => { if (!l && o.isBone && /^(mixamorig[:_]?|.*[_:.])?head(_?0?1)?$/i.test(o.name)) l = o; });
+    return l;
+  }
   function kamera(tapa) {
+    S.lahikuva = tapa === 'kasvot';
+    kasvoValo.visible = kasvoTayte.visible = false;
+    if (tapa === 'kasvot') {
+      const paa = paaLuu();
+      if (!paa) { tila('Mallissa ei ole Head-luuta, joten lähikuvaa ei voi tehdä.', true); return; }
+      S.malli.root.updateMatrixWorld(true);
+      const p = paa.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, 0.07, 0));
+      // Kasvojen suunta pään luusta: mallin +Z (eteen) lepoasennossa → luun koordinaatit → maailma.
+      // Näin kamera on kasvojen edessä, vaikka klippi kääntäisi päätä tai vartaloa.
+      let eteen = new T.Vector3(0, 0, 1).applyQuaternion(S.malli.root.getWorldQuaternion(new T.Quaternion()));
+      S.malli.root.traverse(o => {
+        const i = o.isSkinnedMesh ? o.skeleton.bones.indexOf(paa) : -1;
+        if (i < 0) return;
+        const Rb = new T.Quaternion();
+        new T.Matrix4().copy(o.skeleton.boneInverses[i]).invert().decompose(new T.Vector3(), Rb, new T.Vector3());
+        const e = new T.Vector3(0, 0, 1).applyQuaternion(Rb.invert()).applyQuaternion(paa.getWorldQuaternion(new T.Quaternion()));
+        e.y = 0;
+        if (e.lengthSq() > 1e-4) eteen = e.normalize();
+      });
+      const sivu = new T.Vector3().crossVectors(eteen, new T.Vector3(0, 1, 0)).normalize();
+      ohjaus.target.copy(p);
+      camera.position.copy(p).addScaledVector(eteen, 0.62).addScaledVector(sivu, -0.16).add(new T.Vector3(0, 0.03, 0));
+      kasvoValo.position.copy(p).addScaledVector(eteen, 2).addScaledVector(sivu, -1.2).add(new T.Vector3(0, 1.3, 0));
+      kasvoTayte.position.copy(p).addScaledVector(eteen, 2).addScaledVector(sivu, 1.6).add(new T.Vector3(0, 0.2, 0));
+      kasvoValo.target.position.copy(p); kasvoTayte.target.position.copy(p);
+      kasvoValo.visible = kasvoTayte.visible = true;
+      ohjaus.update();
+      return;
+    }
     if (tapa === 'taka' || tapa === 'etu') {
       // Pelin updCam: cam.yaw = 0 → kamera hahmon takana (-Z) ja katsoo +Z
       const yaw = tapa === 'taka' ? 0 : PI, cp = Math.cos(PELIKAMERA.pitch), d = PELIKAMERA.dist, ty = PELIKAMERA.katse;
@@ -295,6 +336,7 @@
     });
     alkuperaiset.clear();
     S.malli = null; S.mixer = null; S.toiminnot = []; S.nykyinen = null;
+    S.jousi = null; S.kaanto = null; asetaLiike('paikallaan'); $('hahmo').hidden = true;
   }
 
   function asetaMalli(m) {
@@ -318,6 +360,7 @@
     paivitaTilastot();
     paivitaLuukartta();
     paivitaHyvaksynta();
+    asetaHahmo();
     kamera('sovita');
   }
 
@@ -854,6 +897,86 @@
     if (S.malli) { paivitaLuukartta(); paivitaHyvaksynta(); }
   }
 
+  /* ---------- hahmo: jousiluut, kasvot, liiketesti ---------- */
+  // Jousiluut ja kasvot käyttävät pelin src/jousiluut.js:ää (window.luoJousiluut), kun se on latautunut.
+  function asetaHahmo() {
+    const m = S.malli; if (!m) return;
+    S.jousi = window.luoJousiluut ? window.luoJousiluut(m.root) : null;
+    S.rapytys = window.luoRapytys ? window.luoRapytys(Math.random()) : null;
+    const j = S.jousi, avaimet = j ? j.muotoavaimet : [];
+    const onKasvot = !!j && (avaimet.length > 0 || (j.asetukset && j.asetukset.silmat));
+    const onJouset = !!j && j.nivelia > 0;
+    $('hahmo').hidden = !(onJouset || onKasvot);
+    $('jousiluut').closest('label').hidden = !onJouset;
+    $('kasvosaatimet').hidden = !onKasvot;
+    $('silmatkiinni').closest('label').hidden = !avaimet.includes('silmat_kiinni');
+    $('rapytys').closest('label').hidden = !avaimet.includes('silmat_kiinni');
+    $('suuauki').closest('label').hidden = !avaimet.includes('suu_auki');
+    if (j) j.kaytossa = $('jousiluut').checked;
+    ['silmatkiinni', 'suuauki', 'katsex', 'katsey'].forEach(id => { $(id).value = 0; $(id + 'o').textContent = '0'; });
+    paivitaJousitieto();
+  }
+  function paivitaJousitieto() {
+    const j = S.jousi, e = $('jousitieto');
+    if (!j || !j.nivelia) { e.textContent = window.luoJousiluut ? '' : 'Jousiluumoduuli ei latautunut.'; return; }
+    e.textContent = `${j.nivelia} jousiluuta, ${j.ketjuja} ketjua` + (j.kaytossa ? ` · ${fi(j.kustannus, 3)} ms / ruutu` : ' · pois päältä');
+  }
+  window.addEventListener('jousiluut', () => { if (S.malli && !S.jousi) asetaHahmo(); });
+  $('jousiluut').onchange = e => { if (S.jousi) { S.jousi.kaytossa = e.target.checked; S.jousi.nollaa(); } paivitaJousitieto(); };
+  $('nollaajouset').onclick = () => S.jousi && S.jousi.nollaa();
+  ['silmatkiinni', 'suuauki', 'katsex', 'katsey'].forEach(id => $(id).oninput = e => { $(id + 'o').textContent = fi(+e.target.value, 2); });
+
+  let tietoAika = 0;
+  function paivitaHahmo(dt) {
+    const j = S.jousi; if (!j || !S.malli) return;
+    // kasvot ennen jousia (silmäluut ovat pään lapsia, eivät vaikuta jousiin)
+    let kiinni = +$('silmatkiinni').value;
+    if (S.rapytys && $('rapytys').checked) kiinni = Math.max(kiinni, S.rapytys(dt));
+    j.muoto('silmat_kiinni', kiinni);
+    j.muoto('suu_auki', +$('suuauki').value);
+    j.katse(+$('katsex').value * 0.35, +$('katsey').value * 0.25);
+    // jouset: mixer → maailmamatriisit → ratkaisija
+    S.malli.root.updateMatrixWorld(true);
+    j.paivita(S.tauko ? dt : dt * S.nopeus);
+    if ((tietoAika += dt) > 0.5) { tietoAika = 0; paivitaJousitieto(); }
+  }
+
+  // Liiketesti: juuri liikkuu, jotta näkee miten vaatteet reagoivat (hitaus, keskipakoisvoima).
+  function asetaLiike(l) {
+    S.liike = l; S.liikeAika = 0;
+    document.querySelectorAll('#liikevalinta button').forEach(b => b.classList.toggle('on', b.dataset.liike === l));
+    if (S.malli && l === 'paikallaan') { S.malli.root.position.set(0, 0, 0); S.malli.root.rotation.set(0, 0, 0); }
+    if (S.malli && l === 'ympyra') {
+      // ympyrälle juoksu- tai kävelyklippi, jos valittuna ei jo ole jompaakumpaa
+      const n = S.nykyinen ? S.nykyinen.clip.name : '';
+      if (!/run|walk/i.test(n)) { const i = S.toiminnot.findIndex(t => /run/i.test(t.clip.name)); if (i >= 0) soita(i); }
+    }
+    if (S.jousi) S.jousi.nollaa();
+  }
+  document.querySelectorAll('#liikevalinta button').forEach(b => b.onclick = () => asetaLiike(b.dataset.liike));
+  $('kaanny').onclick = () => { if (S.malli) S.kaanto = { alku: S.malli.root.rotation.y, t: 0 }; };
+  function paivitaLiike(dt) {
+    const m = S.malli; if (!m) return;
+    const r = m.root;
+    S.liikeAika += dt;
+    const t = S.liikeAika;
+    if (S.liike === 'heilu') r.rotation.y = 1.1 * Math.sin(t * 2.4);
+    else if (S.liike === 'ympyra') {
+      const n = S.nykyinen ? S.nykyinen.clip.name : '';
+      const v = (/run/i.test(n) ? 3.6 : /walk/i.test(n) ? 1.4 : 2) * (S.tauko ? 0 : S.nopeus), R = 2.6;
+      S.kulma = (S.kulma || 0) + v / R * dt;
+      const a = S.kulma;
+      r.position.set(R * Math.sin(a), 0, R * Math.cos(a));
+      r.rotation.y = Math.atan2(Math.cos(a), -Math.sin(a));
+    }
+    if (S.kaanto) {
+      // 180° 0,35 sekunnissa (smoothstep)
+      const k = Math.min(1, (S.kaanto.t += dt) / 0.35), e = k * k * (3 - 2 * k);
+      r.rotation.y = S.kaanto.alku + PI * e;
+      if (k >= 1) S.kaanto = null;
+    }
+  }
+
   /* ---------- silmukka ---------- */
   function koko() {
     const w = nakyma.clientWidth, h = nakyma.clientHeight;
@@ -863,8 +986,12 @@
   const kello2 = new T.Clock();
   function ruutu() {
     requestAnimationFrame(ruutu);
-    const dt = Math.min(kello2.getDelta(), 0.1);
+    askel(Math.min(kello2.getDelta(), 0.1));
+  }
+  function askel(dt) {
+    paivitaLiike(dt);
     if (S.mixer && !S.tauko) S.mixer.update(dt * S.nopeus);
+    paivitaHahmo(dt);
     if (S.nykyinen) {
       const a = S.nykyinen.a, d = S.nykyinen.clip.duration || 1;
       $('aikajana').firstChild.style.width = (a.time % d) / d * 100 + '%';
@@ -875,7 +1002,9 @@
   }
 
   // testauksen apu konsolista
-  window.mallistudio = { S, A, scene, renderer, camera, vieGlb, lataaPuskuri, lataaUrl, analysoi: () => S.malli && analysoi() };
+  // askella(n, dt): n ruutua kiinteällä dt:llä (testeihin ja kuviin, kun selain hidastaa requestAnimationFramea)
+  const askella = (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) askel(dt); kello2.getDelta(); };
+  window.mallistudio = { S, A, scene, renderer, camera, ohjaus, kamera, soita, asetaLiike, askella, vieGlb, lataaPuskuri, lataaUrl, analysoi: () => S.malli && analysoi() };
 
   koko(); asetaValo('paiva'); alusta(); yhdistaDb(); ruutu();
 })();

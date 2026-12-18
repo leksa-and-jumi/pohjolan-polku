@@ -1,0 +1,574 @@
+{
+ "versio": 1,
+ "malli": "viikinki-v2",
+ "selite": "Jousiluut (VRM-springbone-tyyli). Koordinaatit mallin lepoasennossa (glTF, Y ylös, +Z eteen, metrit). jaykkyys = paluu lepoasentoon, painovoima = veto alas (VRM-yksiköt suhteutettuna 25 cm luuhun), vaimennus 0..1 (drag), sade = nivelen törmäyssäde (m), maksimikulma = suurin kulma lepoasennosta (°), seuranta 0..1 = osuus juuriluun siirtymästä, joka kulkee kärkien mukana (pienempi = liehuu enemmän).",
+ "askel": 0.016666666666666666,
+ "ketjut": [
+  {
+   "nimi": "viitta_1",
+   "luut": [
+    "jousi_viitta_1_1",
+    "jousi_viitta_1_2",
+    "jousi_viitta_1_3",
+    "jousi_viitta_1_4"
+   ],
+   "hanta": [
+    -0.31667,
+    0.49476,
+    -0.21451
+   ],
+   "tormaajat": [
+    "selka_ala",
+    "selka_yla",
+    "lantio",
+    "reisi_V",
+    "reisi_O",
+    "saari_V",
+    "saari_O",
+    "helma_taka_V_1",
+    "helma_taka_V_2",
+    "helma_taka_O_1",
+    "helma_taka_O_2"
+   ],
+   "jaykkyys": 0.55,
+   "painovoima": 0.6,
+   "vaimennus": 0.4,
+   "sade": 0.035,
+   "maksimikulma": 100,
+   "seuranta": 0.6
+  },
+  {
+   "nimi": "viitta_2",
+   "luut": [
+    "jousi_viitta_2_1",
+    "jousi_viitta_2_2",
+    "jousi_viitta_2_3",
+    "jousi_viitta_2_4"
+   ],
+   "hanta": [
+    -0.15785,
+    0.49614,
+    -0.25604
+   ],
+   "tormaajat": [
+    "selka_ala",
+    "selka_yla",
+    "lantio",
+    "reisi_V",
+    "reisi_O",
+    "saari_V",
+    "saari_O",
+    "helma_taka_V_1",
+    "helma_taka_V_2",
+    "helma_taka_O_1",
+    "helma_taka_O_2"
+   ],
+   "jaykkyys": 0.55,
+   "painovoima": 0.6,
+   "vaimennus": 0.4,
+   "sade": 0.035,
+   "maksimikulma": 100,
+   "seuranta": 0.6
+  },
+  {
+   "nimi": "viitta_3",
+   "luut": [
+    "jousi_viitta_3_1",
+    "jousi_viitta_3_2",
+    "jousi_viitta_3_3",
+    "jousi_viitta_3_4"
+   ],
+   "hanta": [
+    0.0,
+    0.47148,
+    -0.28181
+   ],
+   "tormaajat": [
+    "selka_ala",
+    "selka_yla",
+    "lantio",
+    "reisi_V",
+    "reisi_O",
+    "saari_V",
+    "saari_O",
+    "helma_taka_V_1",
+    "helma_taka_V_2",
+    "helma_taka_O_1",
+    "helma_taka_O_2"
+   ],
+   "jaykkyys": 0.55,
+   "painovoima": 0.6,
+   "vaimennus": 0.4,
+   "sade": 0.0248,
+   "maksimikulma": 100,
+   "seuranta": 0.6
+  },
+  {
+   "nimi": "viitta_4",
+   "luut": [
+    "jousi_viitta_4_1",
+    "jousi_viitta_4_2",
+    "jousi_viitta_4_3",
+    "jousi_viitta_4_4"
+   ],
+   "hanta": [
+    0.15785,
+    0.48288,
+    -0.24763
+   ],
+   "tormaajat": [
+    "selka_ala",
+    "selka_yla",
+    "lantio",
+    "reisi_V",
+    "reisi_O",
+    "saari_V",
+    "saari_O",
+    "helma_taka_V_1",
+    "helma_taka_V_2",
+    "helma_taka_O_1",
+    "helma_taka_O_2"
+   ],
+   "jaykkyys": 0.55,
+   "painovoima": 0.6,
+   "vaimennus": 0.4,
+   "sade": 0.035,
+   "maksimikulma": 100,
+   "seuranta": 0.6
+  },
+  {
+   "nimi": "viitta_5",
+   "luut": [
+    "jousi_viitta_5_1",
+    "jousi_viitta_5_2",
+    "jousi_viitta_5_3",
+    "jousi_viitta_5_4"
+   ],
+   "hanta": [
+    0.31667,
+    0.4932,
+    -0.23305
+   ],
+   "tormaajat": [
+    "selka_ala",
+    "selka_yla",
+    "lantio",
+    "reisi_V",
+    "reisi_O",
+    "saari_V",
+    "saari_O",
+    "helma_taka_V_1",
+    "helma_taka_V_2",
+    "helma_taka_O_1",
+    "helma_taka_O_2"
+   ],
+   "jaykkyys": 0.55,
+   "painovoima": 0.6,
+   "vaimennus": 0.4,
+   "sade": 0.035,
+   "maksimikulma": 100,
+   "seuranta": 0.6
+  },
+  {
+   "nimi": "helma_etu_V",
+   "luut": [
+    "jousi_helma_etu_V_1",
+    "jousi_helma_etu_V_2"
+   ],
+   "hanta": [
+    0.11559,
+    0.665,
+    0.15308
+   ],
+   "tormaajat": [
+    "reisi_V",
+    "reisi_O"
+   ],
+   "jaykkyys": 1.3,
+   "painovoima": 0.12,
+   "vaimennus": 0.5,
+   "sade": 0.035,
+   "maksimikulma": 70,
+   "seuranta": 0.8
+  },
+  {
+   "nimi": "helma_etu_O",
+   "luut": [
+    "jousi_helma_etu_O_1",
+    "jousi_helma_etu_O_2"
+   ],
+   "hanta": [
+    -0.11566,
+    0.665,
+    0.15318
+   ],
+   "tormaajat": [
+    "reisi_V",
+    "reisi_O"
+   ],
+   "jaykkyys": 1.3,
+   "painovoima": 0.12,
+   "vaimennus": 0.5,
+   "sade": 0.035,
+   "maksimikulma": 70,
+   "seuranta": 0.8
+  },
+  {
+   "nimi": "helma_sivu_V",
+   "luut": [
+    "jousi_helma_sivu_V_1",
+    "jousi_helma_sivu_V_2"
+   ],
+   "hanta": [
+    0.24996,
+    0.665,
+    -0.03387
+   ],
+   "tormaajat": [
+    "reisi_V",
+    "reisi_O"
+   ],
+   "jaykkyys": 1.3,
+   "painovoima": 0.12,
+   "vaimennus": 0.5,
+   "sade": 0.0057,
+   "maksimikulma": 70,
+   "seuranta": 0.8
+  },
+  {
+   "nimi": "helma_sivu_O",
+   "luut": [
+    "jousi_helma_sivu_O_1",
+    "jousi_helma_sivu_O_2"
+   ],
+   "hanta": [
+    -0.25127,
+    0.665,
+    -0.03398
+   ],
+   "tormaajat": [
+    "reisi_V",
+    "reisi_O"
+   ],
+   "jaykkyys": 1.3,
+   "painovoima": 0.12,
+   "vaimennus": 0.5,
+   "sade": 0.0137,
+   "maksimikulma": 70,
+   "seuranta": 0.8
+  },
+  {
+   "nimi": "helma_taka_V",
+   "luut": [
+    "jousi_helma_taka_V_1",
+    "jousi_helma_taka_V_2"
+   ],
+   "hanta": [
+    0.09574,
+    0.665,
+    -0.17783
+   ],
+   "tormaajat": [
+    "reisi_V",
+    "reisi_O"
+   ],
+   "jaykkyys": 1.3,
+   "painovoima": 0.12,
+   "vaimennus": 0.5,
+   "sade": 0.035,
+   "maksimikulma": 70,
+   "seuranta": 0.8
+  },
+  {
+   "nimi": "helma_taka_O",
+   "luut": [
+    "jousi_helma_taka_O_1",
+    "jousi_helma_taka_O_2"
+   ],
+   "hanta": [
+    -0.09585,
+    0.665,
+    -0.17802
+   ],
+   "tormaajat": [
+    "reisi_V",
+    "reisi_O"
+   ],
+   "jaykkyys": 1.3,
+   "painovoima": 0.12,
+   "vaimennus": 0.5,
+   "sade": 0.035,
+   "maksimikulma": 70,
+   "seuranta": 0.8
+  },
+  {
+   "nimi": "palmikko",
+   "luut": [
+    "jousi_palmikko_1",
+    "jousi_palmikko_2",
+    "jousi_palmikko_3"
+   ],
+   "hanta": [
+    0.0,
+    1.465,
+    -0.172
+   ],
+   "tormaajat": [
+    "paa",
+    "niska"
+   ],
+   "jaykkyys": 0.8,
+   "painovoima": 0.3,
+   "vaimennus": 0.45,
+   "sade": 0.02,
+   "maksimikulma": 110,
+   "seuranta": 0.6
+  },
+  {
+   "nimi": "parta",
+   "luut": [
+    "jousi_parta_1",
+    "jousi_parta_2"
+   ],
+   "hanta": [
+    0.0,
+    1.35,
+    0.163
+   ],
+   "tormaajat": [
+    "rinta"
+   ],
+   "jaykkyys": 3.0,
+   "painovoima": 0.1,
+   "vaimennus": 0.6,
+   "sade": 0.025,
+   "maksimikulma": 12,
+   "seuranta": 0.9
+  },
+  {
+   "nimi": "olkain_susi",
+   "luut": [
+    "jousi_olkain_susi_1",
+    "jousi_olkain_susi_2"
+   ],
+   "hanta": [
+    0.14611,
+    1.12902,
+    0.17021
+   ],
+   "tormaajat": [
+    "rinta"
+   ],
+   "jaykkyys": 1.1,
+   "painovoima": 0.35,
+   "vaimennus": 0.5,
+   "sade": 0.045,
+   "maksimikulma": 70,
+   "seuranta": 0.8
+  }
+ ],
+ "tormaajat": [
+  {
+   "nimi": "lantio",
+   "luu": "mixamorig:Hips",
+   "tyyppi": "pallo",
+   "keski": [
+    0.0,
+    0.9,
+    -0.03
+   ],
+   "sade": 0.19
+  },
+  {
+   "nimi": "selka_ala",
+   "luu": "mixamorig:Spine1",
+   "tyyppi": "pallo",
+   "keski": [
+    0.0,
+    1.2,
+    -0.03
+   ],
+   "sade": 0.17
+  },
+  {
+   "nimi": "selka_yla",
+   "luu": "mixamorig:Spine2",
+   "tyyppi": "pallo",
+   "keski": [
+    0.0,
+    1.36,
+    -0.03
+   ],
+   "sade": 0.17
+  },
+  {
+   "nimi": "rinta",
+   "luu": "mixamorig:Spine2",
+   "tyyppi": "pallo",
+   "keski": [
+    0.0,
+    1.36,
+    -0.01
+   ],
+   "sade": 0.135
+  },
+  {
+   "nimi": "niska",
+   "luu": "mixamorig:Neck",
+   "tyyppi": "pallo",
+   "keski": [
+    0.0,
+    1.5,
+    -0.01
+   ],
+   "sade": 0.075
+  },
+  {
+   "nimi": "paa",
+   "luu": "mixamorig:Head",
+   "tyyppi": "pallo",
+   "keski": [
+    0.0,
+    1.66,
+    -0.0
+   ],
+   "sade": 0.105
+  },
+  {
+   "nimi": "reisi_V",
+   "luu": "mixamorig:LeftUpLeg",
+   "tyyppi": "kapseli",
+   "keski": [
+    0.10898,
+    0.8143,
+    -0.01758
+   ],
+   "loppu": [
+    0.15019,
+    0.48349,
+    -0.01758
+   ],
+   "sade": 0.095
+  },
+  {
+   "nimi": "saari_V",
+   "luu": "mixamorig:LeftLeg",
+   "tyyppi": "kapseli",
+   "keski": [
+    0.15019,
+    0.48349,
+    -0.01758
+   ],
+   "loppu": [
+    0.17671,
+    0.14262,
+    -0.0495
+   ],
+   "sade": 0.07
+  },
+  {
+   "nimi": "reisi_O",
+   "luu": "mixamorig:RightUpLeg",
+   "tyyppi": "kapseli",
+   "keski": [
+    -0.10195,
+    0.8143,
+    -0.01758
+   ],
+   "loppu": [
+    -0.14414,
+    0.47461,
+    -0.01758
+   ],
+   "sade": 0.095
+  },
+  {
+   "nimi": "saari_O",
+   "luu": "mixamorig:RightLeg",
+   "tyyppi": "kapseli",
+   "keski": [
+    -0.14414,
+    0.47461,
+    -0.01758
+   ],
+   "loppu": [
+    -0.17006,
+    0.13763,
+    -0.04998
+   ],
+   "sade": 0.07
+  },
+  {
+   "nimi": "helma_taka_V_1",
+   "luu": "jousi_helma_taka_V_1",
+   "tyyppi": "kapseli",
+   "keski": [
+    0.08357,
+    0.9,
+    -0.15676
+   ],
+   "loppu": [
+    0.09081,
+    0.78,
+    -0.16929
+   ],
+   "sade": 0.02
+  },
+  {
+   "nimi": "helma_taka_V_2",
+   "luu": "jousi_helma_taka_V_2",
+   "tyyppi": "kapseli",
+   "keski": [
+    0.09081,
+    0.78,
+    -0.16929
+   ],
+   "loppu": [
+    0.09574,
+    0.665,
+    -0.17783
+   ],
+   "sade": 0.02
+  },
+  {
+   "nimi": "helma_taka_O_1",
+   "luu": "jousi_helma_taka_O_1",
+   "tyyppi": "kapseli",
+   "keski": [
+    -0.08376,
+    0.9,
+    -0.15708
+   ],
+   "loppu": [
+    -0.09073,
+    0.78,
+    -0.16915
+   ],
+   "sade": 0.02
+  },
+  {
+   "nimi": "helma_taka_O_2",
+   "luu": "jousi_helma_taka_O_2",
+   "tyyppi": "kapseli",
+   "keski": [
+    -0.09073,
+    0.78,
+    -0.16915
+   ],
+   "loppu": [
+    -0.09585,
+    0.665,
+    -0.17802
+   ],
+   "sade": 0.02
+  }
+ ],
+ "silmat": {
+  "V": "silma_V",
+  "O": "silma_O"
+ },
+ "muotoavaimet": [
+  "silmat_kiinni",
+  "suu_auki"
+ ]
+}
