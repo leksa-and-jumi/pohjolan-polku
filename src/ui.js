@@ -83,7 +83,7 @@ const seenTips=new Set(),tipQ=[];
 function tip(id){if(seenTips.has(id)||!TIPS[id])return;seenTips.add(id);tipQ.push(TIPS[id]);dirty=true}
 const rv={on:false,mode:'',x:0,y:0,z:0,t:0,dur:8};
 function updRaven(dt){
-  if(!rv.on&&tipQ.length){rv.on=true;rv.mode='in';const a=cam.yaw+2.4;rv.x=P.x+Math.sin(a)*25;rv.z=P.z+Math.cos(a)*25;rv.y=P.y+16;rv.t=0;raven.visible=true;snd(640,.14,'sawtooth',.05,.55);setTimeout(()=>snd(600,.16,'sawtooth',.05,.5),180)}
+  if(!rv.on&&tipQ.length){rv.on=true;rv.mode='in';const a=cam.yaw+2.4;rv.x=P.x+Math.sin(a)*25;rv.z=P.z+Math.cos(a)*25;rv.y=P.y+16;rv.t=0;raven.visible=true;aani('korppi')||(snd(640,.14,'sawtooth',.05,.55),setTimeout(()=>snd(600,.16,'sawtooth',.05,.5),180))}
   if(!rv.on)return;rv.t+=dt;const U=raven.userData;let fly=true;
   if(rv.mode==='out'){rv.y+=dt*7;rv.x+=Math.sin(cam.yaw+2.4)*dt*9;rv.z+=Math.cos(cam.yaw+2.4)*dt*9;if(rv.t>3){rv.on=false;raven.visible=false}}
   else{const tx=P.x+Math.sin(cam.yaw+.9)*2.6,tz=P.z+Math.cos(cam.yaw+.9)*2.6,ty=groundAt(tx,tz,P.y+1),dx=tx-rv.x,dy=ty-rv.y,dz=tz-rv.z,d=Math.hypot(dx,dy,dz);

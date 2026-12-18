@@ -135,7 +135,7 @@ function sheltered(){for(const b of built)if(b.id==='roof'&&Math.abs(P.x-b.x)<G/
 
 /* sound */
 let ac=null;
-function snd(f,d=.15,type='square',v=.08,slide=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function snd(f,d=.15,type='square',v=.08,slide=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(aaniUlos());o.start(t);o.stop(t+d+.02)}catch(e){}}
 function thud(v=.25,f=700){if(!ac)return;try{const t=ac.currentTime,n=ac.sampleRate*.2|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
-  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(t)}catch(e){}}
-const roar=(deep)=>{snd(deep?55:90,1.1,'sawtooth',.13,.6);snd(deep?82:130,.9,'square',.05,.5)};
+  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(aaniUlos());s.start(t)}catch(e){}}
+const roar=(deep)=>{if(aani('pomo_karjunta',{r:deep?.85:1.12}))return;snd(deep?55:90,1.1,'sawtooth',.13,.6);snd(deep?82:130,.9,'square',.05,.5)};

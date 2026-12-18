@@ -1,0 +1,6 @@
+{
+  "_ohje": "avain -> lähde (kansio assets/source/aanet/raw/<lahde>), tiedostot (kuviot), max, jaa, alku/loppu/pituus (s), looppi, mono, kbps, huippu (dBFS). Ks. kasittele.py.",
+  "susi_ulvonta": {"lahde": "wolf-howl", "max": 3, "kbps": 64},
+  "askel_maa": {"lahde": "footsteps-grass", "tiedostot": ["Footsteps Grass [0-9]*.wav"], "max": 6, "kbps": 48, "huippu": -3},
+  "askel_lumi": {"lahde": "footsteps-snow", "tiedostot": ["Footstep Snow [0-9]*.wav"], "max": 6, "kbps": 48, "huippu": -3}
+}

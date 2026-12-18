@@ -14,7 +14,7 @@ function mpSend(base){const en=[];for(const e of enemies){if(e.ghost||e.gone)con
 function mpApply(p,q,seenG){const peer=p.peer;let L=peerLists.get(peer);if(!L){L={wt:'',wr:'',wb:null,ev:-1};peerLists.set(peer,L)}
   // world: trees
   if(typeof q.wt==='string'&&q.wt!==L.wt){L.wt=q.wt;for(const it of q.wt.split(',')){if(!it)continue;const[a,b]=it.split(':');const t=trees[parseInt(a,36)];if(t)remoteFell(t,(+b||0)/100)}}
-  if(typeof q.wr==='string'&&q.wr!==L.wr){L.wr=q.wr;for(const it of q.wr.split(',')){if(!it)continue;const[a,b]=it.split(':');const r=rocks[parseInt(a,36)],hp=+b;if(!r||!r.alive||!isFinite(hp)||hp>=r.hp)continue;r.hp=hp;if(hp<=0){r.alive=false;bits(r.x,r.y+.5,r.z,'#8a877f',14,7);thud(.3)}drawRock(r)}}
+  if(typeof q.wr==='string'&&q.wr!==L.wr){L.wr=q.wr;for(const it of q.wr.split(',')){if(!it)continue;const[a,b]=it.split(':');const r=rocks[parseInt(a,36)],hp=+b;if(!r||!r.alive||!isFinite(hp)||hp>=r.hp)continue;r.hp=hp;if(hp<=0){r.alive=false;bits(r.x,r.y+.5,r.z,'#8a877f',14,7);aani('kivi_hajoaa',{x:r.x,z:r.z})||thud(.3)}drawRock(r)}}
   if(Array.isArray(q.wb)&&q.wb!==L.wb){L.wb=q.wb;for(const it of q.wb){if(!Array.isArray(it))continue;const[k,t,add]=it;if(typeof k!=='string'||!(+t>(buildAct.get(k)||0)))continue;buildAct.set(k,+t);
       const ex=built.find(b=>bKey(b)===k);const f=k.split(',');if(add){if(!ex&&PIECES.some(pc=>pc.id===f[0])){addPiece(f[0],+f[1]/10,+f[2]/10,+f[3]/10,+f[4]|0,+f[5]|0);dirty=true}}else if(ex){removePiece(ex);dirty=true}}}
   // events addressed to me
@@ -70,6 +70,6 @@ function updMP(dt){if(!mpRoom)return;for(const[k,g]of ghosts){if(g.gone){ghosts.
 const mpGo=code=>{if(started)return;const w={id:'w'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name:(window.PPI?PPI.t('Moninpelimaailma'):'Moninpelimaailma')+' '+code,diff:'normal',t:Date.now()};try{localStorage.removeItem('pp-w-'+w.id)}catch(e){}worlds.push(w);saveW();play(w);startMP(code)};
 $('mpnew').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];mpGo(c)};
 $('mpjoin').onclick=()=>{const c=($('mpcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<3){$('mpmsg').textContent='Kirjoita kaverisi antama koodi.';return}mpGo(c)};
-function begin(){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+function begin(){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}aaniAlusta();
   $('menu').hidden=true;$('hud').hidden=false;running=true;updateGear();gcx=1e9;lock();
   if(!tiers.axe){tip('start');setTimeout(()=>toast('Pidä hiirtä painettuna ja vedä, jos kamera ei käänny'),3600)}}
