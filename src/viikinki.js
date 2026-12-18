@@ -1,17 +1,23 @@
-/* GLB-viikinki: Meshyn riggattu malli assets/models/viikinki.glb pelaajalle ja moninpelin muille pelaajille.
+/* GLB-viikinki: pelaajan ja moninpelin muiden pelaajien malli. Ensisijainen malli on assets/models/viikinki-v2.glb
+ * (Leon hyväksymä v2: jousiluut, kasvot, irralliset asusteet). Jos sitä ei saada ladattua (esim. artifaktin
+ * blob-kartasta puuttuu osoite), käytetään vanhaa assets/models/viikinki.glb:tä, ja jos sekin puuttuu, koodilla
+ * piirrettyä hahmoa.
  *
  * Sovitin pitää makeViking()-rajapinnan ennallaan. Vanha koodilla piirretty runko jää hahmoon näkymättömänä
  * "varjoluurankona": applyPoseTo(V,curP) kirjoittaa edelleen sen pivotteihin (V.shR, V.elR ...), joten mikään
  * pelin muu koodi ei muutu eikä pose-koodi kirjoita mixerin päälle. Näkyvä malli on GLB:n SkinnedMesh, jota
  * AnimationMixer liikuttaa. Sen jälkeen samassa ruudussa luihin lisätään proseduraaliset osat:
- *  - TAP ja PUNCH (ei klippiä): varjoluurangon pivottien asento siirretään ylävartalon luihin (kohdistus).
+ *  - TAP (ei klippiä): varjoluurangon pivottien asento siirretään ylävartalon luihin (kohdistus).
  *  - Jousella tähtäys: hahmo kääntyy sivuttain kuten klipissä, ja ylävartalo kallistuu kameran suuntaan.
+ *  - v2: jousiluut (viitta, helma, olkaimen sudenpää, palmikko, parta; src/jousiluut.js, asetukset GLB:n
+ *    scenen extrasissa "jousiluut"), räpäytys, suu ja katse (silmäluut silma_O/V).
  * Työkalut (kirves, miekka, vasara, kilpi, jousi, soihtu) siirretään vanhoista ranteista käsiluihin
  * kiinnitettyihin "pistorasioihin", joiden akselit vastaavat vanhan ranne-pivotin akseleita.
- * Jos GLB puuttuu tai lataus epäonnistuu, mitään ei tapahdu ja peli käyttää vanhaa mallia.
+ * Puukko (v2:n asuste_puukko) pysyy aina tupessa (kiinnitys_puukko_tuppi): pelin aseeton lyönti on nyrkkilyönti.
  * Animaatio on vain visuaalinen: täällä ei kutsuta rnd():tä eikä muuteta pelin tilaa. */
 const VK={valmis:false,S:1};
-const VK_KORKEUS=2.0;                      // makeVikingin korkeus (mitattu 2,0 u); GLB on 1,8 m
+const VK_KORKEUS=2.0;                      // makeVikingin korkeus (mitattu 2,0 u); GLB:n vartalo on 1,8 m
+const VK_MALLIT=['viikinki-v2','viikinki']; // ensisijainen ensin; seuraavaa yritetään, jos lataus epäonnistuu
 // Pelin pivot -> Mixamo-luu (tools/putki/luukartat.json, 'humanoidi'). Nimistä poistetaan etuliite 'mixamorig'.
 const VK_LUUT={hips:['Hips','Pelvis'],spine:['Spine','Spine01'],head:['Head','Head01'],shL:['LeftArm','LeftUpperArm'],shR:['RightArm','RightUpperArm'],
   elL:['LeftForeArm','LeftLowerArm'],elR:['RightForeArm','RightLowerArm'],wrL:['LeftHand','L_Hand'],wrR:['RightHand','R_Hand'],
@@ -20,14 +26,16 @@ const VK_YLA=['spine','head','shL','elL','wrL','shR','elR','wrR'];   // TAP/PUNC
 // Kertaluontoiset klipit: [pelin act.t, klipin aika s]. Osumahetki (act.hitT) osuu klipin iskuun.
 // Ajat mitattu klipeistä (käden korkeus ja nopeus). Uusi klippi ilman riviä soitetaan alusta loppuun.
 const VK_AJAT={chop:[[0,3.4],[.42,4.05],[.58,4.5],[1,5.1]],mine:[[0,.75],[.42,1.16],[.58,1.6],[1,1.83]],
-  slash:[[0,.15],[.4,.42],[.55,.55],[1,1.1]],punch:null,tap:null};
+  slash:[[0,.15],[.4,.42],[.55,.55],[1,1.1]],
+  // v2:n punch (2,0 s): oikea nyrkki nopeimmillaan 0,5 s ja suorana 0,6 s; pelin PUNCH-iskun hitT on 0,58
+  punch:[[0,.15],[.58,.55],[1,1.1]],tap:null};
 const VK_ACT={chop:'chop',rock:'mine',slash:'slash',punch:'punch',tap:'tap'};  // P.act.kind -> klipin nimi
 const vkNimi=n=>String(n||'').replace(/^mixamorig[:_]?/i,'').toLowerCase();
 function vkEtsi(root,nimet){let l=null;for(const n of nimet){const k=n.toLowerCase();root.traverse(o=>{if(!l&&o.isBone&&vkNimi(o.name)===k)l=o});if(l)break}return l}
 // Kopio, jonka SkinnedMesh käyttää kopion omia luita (kuten SkeletonUtils.clone).
 function vkKloonaa(src){const kopio=src.clone(true),pari=new Map();
   const kay=(a,b)=>{pari.set(a,b);for(let i=0;i<a.children.length;i++)kay(a.children[i],b.children[i])};kay(src,kopio);
-  pari.forEach((b,a)=>{if(a.isSkinnedMesh){const s=a.skeleton.clone();s.bones=a.skeleton.bones.map(x=>pari.get(x));b.bind(s,a.bindMatrix)}});
+  const sk=new Map();pari.forEach((b,a)=>{if(a.isSkinnedMesh){let s=sk.get(a.skeleton);if(!s){s=a.skeleton.clone();s.bones=a.skeleton.bones.map(x=>pari.get(x));sk.set(a.skeleton,s)}b.bind(s,a.bindMatrix)}});
   return kopio}
 // Luun suunta mallin koordinaatistossa (juuresta luuhun asti kerrottu kvaternio)
 function vkMalliQ(o,juuri,q){q.identity();const ketju=[];for(let p=o;p&&p!==juuri;p=p.parent)ketju.push(p);for(let i=ketju.length-1;i>=0;i--)q.multiply(ketju[i].quaternion);return q}
@@ -37,10 +45,54 @@ function vkNopeus(scene,clip,jalka){if(!clip||!jalka)return 0;const mx=new T.Ani
   const ymin=Math.min(...ps.map(q=>q.y)),v=[];for(let i=1;i<=N;i++)if(ps[i].y<ymin+.025&&ps[i-1].y<ymin+.025)v.push(Math.abs(ps[i].z-ps[i-1].z)/(clip.duration/N));
   v.sort((x,y)=>x-y);return v.length?v[v.length>>1]:0}
 
+// v2: asusteet (asuste_*) yhdistetään vartaloverkkoon yhdeksi piirtokutsuksi. Erillisinä ne maksoivat noin 0,8 ms
+// ruudussa (8 verkkoa lisää, jokaisella oma luurankopäivitys; mitattu ruutuaika vanha 8,8 ms / uusi 10,0 ms).
+// Skinnatut asusteet käyttävät samoja luita kuin vartalo; jäykät (luun lapset) muutetaan skinnatuiksi painolla 1
+// siihen luuhun. Sijainnit lasketaan lepoasennosta, jossa luumatriisit ovat ykkösiä. Puukko (VK_ERILLISET) jää omaksi
+// verkokseen, jotta sen voi myöhemmin siirtää käteen. Muotoavaimet jatketaan nollilla. Jos jokin ei täsmää
+// (attribuuttityypit), mitään ei muuteta. Tehdään kerran lähdemalliin, joten kopiot (pelaajat) saavat valmiin verkon.
+const VK_ERILLISET=new Set(['asuste_puukko']);
+function vkYhdistaAsusteet(scene,body){
+  const osat=[];scene.traverse(o=>{if(o.isMesh&&o!==body&&/^asuste_/.test(o.name)&&!VK_ERILLISET.has(o.name)&&!Array.isArray(o.material))osat.push(o)});
+  if(!osat.length)return 0;
+  const G0=body.geometry,nimet=['position','normal','uv','skinIndex','skinWeight'];
+  if(!G0.index||nimet.some(n=>!G0.attributes[n]))return 0;
+  const luuI=new Map(body.skeleton.bones.map((b,i)=>[b,i])),inv=new T.Matrix4().copy(body.matrixWorld).invert();
+  const tiedot=[];
+  for(const m of osat){const g=m.geometry;if(!g.index||!g.attributes.position||!g.attributes.normal||!g.attributes.uv)return 0;
+    for(const n of ['position','normal','uv'])if(g.attributes[n].array.constructor!==G0.attributes[n].array.constructor||g.attributes[n].normalized!==G0.attributes[n].normalized)return 0;
+    let luu=null,kartta=null;
+    if(m.isSkinnedMesh){for(const n of ['skinIndex','skinWeight'])if(!g.attributes[n]||g.attributes[n].array.constructor!==G0.attributes[n].array.constructor||g.attributes[n].normalized!==G0.attributes[n].normalized)return 0;
+      kartta=m.skeleton.bones.map(b=>luuI.get(b));if(kartta.some(i=>i===undefined))return 0}
+    else{for(let p=m.parent;p&&!luu;p=p.parent)if(p.isBone)luu=p;if(!luu||!luuI.has(luu))return 0}
+    tiedot.push({m,g,luu,kartta,M:new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)})}
+  let nV=G0.attributes.position.count,nI=G0.index.count;for(const t of tiedot){nV+=t.g.attributes.position.count;nI+=t.g.index.count}
+  // Kopiointi get-funktioilla: glTF:n attribuutit voivat olla lomitettuja (InterleavedBufferAttribute), jolloin .array on koko puskuri
+  const kopioi=(dst,k,a,i)=>{const z=a.itemSize;dst[k*z]=a.getX(i);if(z>1)dst[k*z+1]=a.getY(i);if(z>2)dst[k*z+2]=a.getZ(i);if(z>3)dst[k*z+3]=a.getW(i)};
+  const uusi=new T.BufferGeometry(),A={};
+  for(const n of nimet){const a=G0.attributes[n];A[n]=new a.array.constructor(nV*a.itemSize);for(let i=0;i<a.count;i++)kopioi(A[n],i,a,i);uusi.setAttribute(n,new T.BufferAttribute(A[n],a.itemSize,a.normalized))}
+  const Ix=new (nV>65535?Uint32Array:Uint16Array)(nI);Ix.set(G0.index.array);
+  const yksi=G0.attributes.skinWeight.normalized?(A.skinWeight instanceof Uint8Array?255:65535):1,v=new T.Vector3(),nm=new T.Matrix3();
+  let oV=G0.attributes.position.count,oI=G0.index.count;
+  for(const t of tiedot){const g=t.g,n=g.attributes.position.count;nm.getNormalMatrix(t.M);
+    for(let i=0;i<n;i++){const k=oV+i;
+      v.fromBufferAttribute(g.attributes.position,i).applyMatrix4(t.M);A.position[k*3]=v.x;A.position[k*3+1]=v.y;A.position[k*3+2]=v.z;
+      v.fromBufferAttribute(g.attributes.normal,i).applyMatrix3(nm).normalize();A.normal[k*3]=v.x;A.normal[k*3+1]=v.y;A.normal[k*3+2]=v.z;
+      kopioi(A.uv,k,g.attributes.uv,i);
+      if(t.kartta){kopioi(A.skinIndex,k,g.attributes.skinIndex,i);kopioi(A.skinWeight,k,g.attributes.skinWeight,i);for(let j=0;j<4;j++)A.skinIndex[k*4+j]=t.kartta[A.skinIndex[k*4+j]]||0}
+      else{A.skinIndex[k*4]=luuI.get(t.luu);A.skinWeight[k*4]=yksi}}
+    const ix=g.index.array;for(let i=0;i<ix.length;i++)Ix[oI+i]=ix[i]+oV;oV+=n;oI+=ix.length}
+  uusi.setIndex(new T.BufferAttribute(Ix,1));
+  for(const n in G0.morphAttributes){uusi.morphAttributes[n]=G0.morphAttributes[n].map(a=>{const b=new a.array.constructor(nV*a.itemSize);for(let i=0;i<a.count;i++)kopioi(b,i,a,i);return new T.BufferAttribute(b,a.itemSize,a.normalized)})}
+  uusi.morphTargetsRelative=G0.morphTargetsRelative;uusi.computeBoundingBox();uusi.computeBoundingSphere();
+  body.geometry=uusi;for(const t of tiedot)t.m.parent.remove(t.m);return tiedot.length}
+
 function vkValmistele(g){
   const scene=g&&g.scene;if(!scene||!g.animations||!g.animations.length)return false;
-  let mesh=null;scene.traverse(o=>{if(o.isSkinnedMesh&&!mesh)mesh=o});if(!mesh)return false;
-  scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(scene),kork=box.max.y-box.min.y;if(!(kork>.1))return false;
+  // vartalo = SkinnedMesh, jossa on eniten verteksejä (v2:ssa asusteet ovat omia verkkojaan)
+  let mesh=null;scene.traverse(o=>{if(o.isSkinnedMesh&&(!mesh||o.geometry.attributes.position.count>mesh.geometry.attributes.position.count))mesh=o});if(!mesh)return false;
+  scene.updateMatrixWorld(true);   // ilman muotoavaimia (three laajentaa geometrian rajat niillä)
+  const box=new T.Box3().setFromBufferAttribute(mesh.geometry.attributes.position).applyMatrix4(mesh.matrixWorld),kork=box.max.y-box.min.y;if(!(kork>.1))return false;
   const luu={};for(const k in VK_LUUT){luu[k]=vkEtsi(scene,VK_LUUT[k]);if(!luu[k])throw new Error('luu puuttuu: '+k)}
   // Neutraali asento: luu (oma +Y = luun suunta) osoittaa samaan suuntaan kuin vanhan rungon raaja pivotin
   // ollessa nollassa (kädet ja jalat suoraan alas, selkä ja pää ylös). Kierto säilyy lepoasennosta.
@@ -58,7 +110,8 @@ function vkValmistele(g){
     const tn=t=>t.name.slice(0,t.name.lastIndexOf('.'));
     klipit[nimi]={k:c,y:new T.AnimationClip(nimi+'_y',c.duration,c.tracks.filter(t=>yla.has(tn(t)))),a:new T.AnimationClip(nimi+'_a',c.duration,c.tracks.filter(t=>!yla.has(tn(t))))}}
   if(!klipit.idle)return false;
-  VK.S=VK_KORKEUS/kork;VK.gltf=g;VK.luu=luu;VK.N=N;VK.klipit=klipit;
+  try{VK.yhdistetty=vkYhdistaAsusteet(scene,mesh)}catch(e){VK.yhdistetty=0;console.info('Asusteita ei yhdistetty: '+e.message)}
+  VK.S=VK_KORKEUS/kork;VK.gltf=g;VK.id=g.malliId||'';VK.luu=luu;VK.N=N;VK.klipit=klipit;
   // kävelyn ja juoksun luonnollinen nopeus (pelin yksiköissä) -> timeScale
   const testi=vkKloonaa(scene),jalka=vkEtsi(testi,['LeftFoot','L_Foot']);
   VK.vWalk=(vkNopeus(testi,klipit.walk&&klipit.walk.k,jalka)||1.2)*VK.S;VK.vRun=(vkNopeus(testi,klipit.run&&klipit.run.k,jalka)||4.5)*VK.S;
@@ -67,8 +120,14 @@ function vkValmistele(g){
 // Pistorasia luuhun: akselit kuten vanhan rungon pivotilla neutraalissa asennossa, koko pelin yksiköissä.
 // Jos z on annettu (luun oma akseli), rasian +Z = z ja +Y = -luun Y (kämmenestä ranteeseen), kuten vanhassa ranteessa:
 // oikean käden nyrkin läpi kulkeva varsi on Mixamo-luun -X (tarkistettu chop-, mine- ja slash-klipeistä).
-function vkRasia(luu,Nk,y,z){const r=new T.Group();
-  if(z){const Y=new T.Vector3(0,-1,0),Z=new T.Vector3(...z);r.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y,Z),Y,Z))}
+// Mallikohtainen kalibrointi (q = rasian kierto luun koordinaatistossa, korvaa yllä lasketun). v2:n rigissä käsi- ja pääluiden
+// lepokierto poikkeaa vanhasta, mutta klipit ovat samat. Kierrot on mitattu niin, että työkalun ja kypärän asento
+// hahmon koordinaatistossa on täsmälleen sama kuin vanhalla viikingillä (chop, slash, mine, block ja bow, 10 avainkohtaa:
+// hajonta alle 0,5°). Ilman kalibrointia oikean käden työkalut olisivat 20°, vasemman 10° ja kypärä 7° vinossa.
+// headY = kypärän korkeus pääluusta (m): v2:n pääluu on niskassa, joten kypärä nostetaan otsalle (tarkistettu kuvista, tasot 2-7).
+const VK_RASIAT={'viikinki-v2':{wrR:[-.5799,-.0075,.8139,.0352],wrL:[-.033,-.0214,.9991,-.0182],head:[.0492,-.0098,-.042,.9979],headY:.1}};
+function vkRasia(luu,Nk,y,z,kal){const r=new T.Group();
+  if(kal)r.quaternion.fromArray(kal).normalize();else if(z){const Y=new T.Vector3(0,-1,0),Z=new T.Vector3(...z);r.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(Y,Z),Y,Z))}
   else r.quaternion.copy(Nk).invert();r.position.set(0,y||0,0);r.scale.setScalar(1/VK.S);luu.add(r);return r}
 
 // Päivittää makeVikingin palauttaman hahmon GLB-malliksi (kerran). Palauttaa true, jos onnistui.
@@ -76,19 +135,24 @@ function vkPuku(v){if(v.glb||!VK.valmis)return !!v.glb;
   try{
     const malli=vkKloonaa(VK.gltf.scene),juuri=new T.Group();juuri.scale.setScalar(VK.S);juuri.add(malli);
     const luu={};for(const k in VK_LUUT)luu[k]=vkEtsi(malli,VK_LUUT[k]);
-    const mats=[];malli.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
-      o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();[].concat(o.material).forEach(m=>{if(m.map)m.map.anisotropy=ANI;m.userData.vari=m.color.clone();mats.push(m)})}});
+    // Materiaalit kopioidaan kerran lähdemateriaalia kohden (v2: vartalo, skinnatut ja jäykät asusteet jakavat atlaksen).
+    // Varjon heittävät vain isot osat: pienet asusteet (solki, laukku, puukko ...) eivät näy varjossa, mutta maksaisivat piirtokutsun.
+    const mats=[],kopiot=new Map(),kopio=m=>{let k=kopiot.get(m);if(!k){k=m.clone();if(k.map)k.map.anisotropy=ANI;k.userData.vari=k.color.clone();kopiot.set(m,k);mats.push(k)}return k};
+    malli.traverse(o=>{if(o.isMesh){o.castShadow=!/^asuste_/.test(o.name)||VK_VARJO.has(o.name);o.receiveShadow=true;o.frustumCulled=false;
+      o.material=Array.isArray(o.material)?o.material.map(kopio):kopio(o.material)}});
     const mixer=new T.AnimationMixer(malli),toim={};
     for(const n in VK.klipit){const c=VK.klipit[n],t={};for(const h of ['y','a']){const a=mixer.clipAction(c[h]);a.enabled=false;a.setEffectiveWeight(0);a.play();
         if(n!=='idle'&&n!=='walk'&&n!=='run'){a.paused=true;a.setLoop(T.LoopOnce);a.clampWhenFinished=true}t[h]=a}toim[n]=t}
     // työkalut vanhoista ranteista käsiluihin (kaikki Groupit: kirves, miekka, vasara, kilpi, jousi, soihtu)
-    const rR=vkRasia(luu.wrR,VK.N.wrR,.075,[-1,0,0]),rL=vkRasia(luu.wrL,VK.N.wrL,.075);
+    const kal=VK_RASIAT[VK.id]||{};
+    const rR=vkRasia(luu.wrR,VK.N.wrR,.075,[-1,0,0],kal.wrR),rL=vkRasia(luu.wrL,VK.N.wrL,.075,0,kal.wrL);
     for(const[vanha,uusi]of [[v.wrR,rR],[v.wrL,rL]])for(const o of [...vanha.children])if(o.isGroup)uusi.add(o);
     // kypärät vanhasta päästä pääluuhun (panssaritasot 2-7)
-    const rP=vkRasia(luu.head,VK.N.head,.02);rP.scale.multiplyScalar(1.12);
+    const rP=vkRasia(luu.head,VK.N.head,kal.headY??.02,0,kal.head);rP.scale.multiplyScalar(1.12);
     for(const o of [v.helmet,v.AR&&v.AR.h3,v.AR&&v.AR.h4])if(o){rP.add(o);o.position.set(0,0,0)}
     v.hips.visible=false;v.g.add(juuri);
     v.glb={juuri,malli,luu,mixer,toim,mats,paino:{},osumaT:0,draw:0,sp2:vkEtsi(malli,['Spine2','Spine02','Spine1']),qa:new T.Quaternion(),qb:new T.Quaternion(),qc:new T.Quaternion()};
+    v.glb.v=v;vkHahmo(v.glb,v===V);
     for(const n in toim)v.glb.paino[n]={y:0,a:0};v.glb.paino.idle={y:1,a:1};
     vkPanssari(v,v.vkArm||0);return true}
   catch(e){console.info('GLB-viikinkiä ei voitu käyttää: '+e.message);VK.valmis=false;return false}}
@@ -100,6 +164,54 @@ const VK_SAVY=[['#ffffff','#000000'],['#e0c8a8','#000000'],['#d0d6dc','#000000']
   ['#c4d0a0','#050d02'],['#d0a090','#1a0500'],['#ece2ff','#12052a']];
 function vkPanssari(v,a){v.vkArm=a;if(!v.glb)return;const s=VK_SAVY[a]||VK_SAVY[0];
   for(const m of v.glb.mats){m.color.copy(m.userData.vari).multiply(col(s[0]));m.emissive=col(s[1])}}
+
+/* ---------- v2: jousiluut ja kasvot ---------- */
+const VK_VARJO=new Set(['asuste_olkain']);   // asusteet, jotka heittävät varjon (muut asuste_*-verkot eivät)
+// Jousiluiden päivitys laatuasetuksen mukaan: [oma pelaaja, muut pelaajat] = joka n:s ruutu, 0 = pois.
+const VK_JOUSI_TASO={kaunis:[1,1],tasapaino:[1,2],nopea:[1,0]};
+const VK_JOUSI_MUUT_ETAISYYS=30;   // muiden pelaajien jouset vain näin lähellä kameraa (muuten lepoasento)
+const VK_HYPPY=1.5;                // yli 1,5 u siirto yhdessä ruudussa = teleportti tai herääminen: jouset nollataan
+const VK_KATSE_ETAISYYS=14;        // katse seuraa lähintä vihollista tätä lähempänä (vain oma pelaaja)
+const VK_TMP={a:new T.Vector3(),b:new T.Vector3(),c:new T.Vector3(),q:new T.Quaternion()};
+function vkHahmo(G,oma){
+  G.oma=oma;
+  const j=typeof luoJousiluut==='function'?luoJousiluut(G.malli):null;
+  const silmat=j&&j.asetukset&&j.asetukset.silmat?Object.values(j.asetukset.silmat).map(n=>G.malli.getObjectByName(n)).filter(Boolean):[];
+  if(!j||!(j.nivelia||j.muotoavaimet.length||silmat.length))return;   // vanha viikinki: ei jousiluita eikä kasvoja
+  G.jousi=j;G.ruutu=0;G.dtK=0;G.ed=new T.Vector3(NaN,0,0);G.silmat=silmat;
+  G.rapytys=typeof luoRapytys==='function'?luoRapytys(Math.random()):null;
+  G.katse={x:0,y:0,tx:0,ty:0,vapaaT:0,hakuT:0,kohde:null};G.kiinni=0;G.suu=0;
+  // Katseen laskentaan pääluun lepokierto mallin akseleissa (skin-datan inverse bind -matriisista), kuten jousiluut.js:n silmissä
+  const paa=G.luu.head;G.malli.traverse(o=>{if(!G.paaR&&o.isSkinnedMesh){const i=o.skeleton.bones.indexOf(paa);
+    if(i>=0){G.paaR=new T.Quaternion();o.skeleton.boneInverses[i].clone().invert().decompose(VK_TMP.a,G.paaR,VK_TMP.b)}}})}
+// Päivitetäänkö jouset tässä ruudussa? Hoitaa laatuasetuksen, etäisyyden ja teleportin nollauksen.
+function vkJousiVuoro(v,G,dt){const j=G.jousi;if(!j.nivelia)return false;
+  const p=v.g.position;if(G.ed.x===G.ed.x&&G.ed.distanceToSquared(p)>VK_HYPPY*VK_HYPPY){j.nollaa();G.dtK=0}G.ed.copy(p);
+  const n=(VK_JOUSI_TASO[typeof GFX_K==='string'?GFX_K:'']||VK_JOUSI_TASO.tasapaino)[G.oma?0:1];
+  const paalla=n>0&&(G.oma||camera.position.distanceToSquared(p)<VK_JOUSI_MUUT_ETAISYYS*VK_JOUSI_MUUT_ETAISYYS);
+  if(!paalla){if(j.kaytossa){j.kaytossa=false;j.paivita(0)}G.dtK=0;return false}   // luut lepoasentoon
+  if(!j.kaytossa){j.kaytossa=true;j.nollaa()}
+  G.dtK+=dt;return ++G.ruutu%n===0}
+// Lähin elävä vihollinen hahmon edessä (enintään noin 80° sivulle), tai null
+function vkLahinVihollinen(v){if(typeof enemies==='undefined')return null;const p=v.g.position,fx=Math.sin(v.g.rotation.y),fz=Math.cos(v.g.rotation.y);let paras=null,pd=VK_KATSE_ETAISYYS;
+  for(const e of enemies){if(e.dead||e.gone||!e.m)continue;const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);if(d<pd&&d>.3&&(dx*fx+dz*fz)/d>.17){pd=d;paras=e}}return paras}
+// Räpäytys, suu ja katse. Maailmamatriisien pitää olla ajan tasalla (silmien paikka ja pään asento).
+function vkKasvot(G,s,dt,wHurt,wAct,actN){const j=G.jousi,K=G.katse,k=1-Math.exp(-dt*14);
+  const rap=G.rapytys?G.rapytys(dt):0;G.kiinni+=((s.dead?1:rap)-G.kiinni)*(s.dead?1-Math.exp(-dt*3):1);j.muoto('silmat_kiinni',s.dead?G.kiinni:rap);
+  const suu=s.dead?.35:Math.max(wHurt*.8,actN&&actN!=='tap'?wAct*.3:0);G.suu+=(suu-G.suu)*(1-Math.exp(-dt*12));j.muoto('suu_auki',G.suu);
+  if(!G.silmat.length)return;
+  let lukittu=false;
+  if(G.oma&&!s.dead&&G.paaR){if((K.hakuT-=dt)<=0){K.hakuT=.3;K.kohde=vkLahinVihollinen(G.v)}
+    const e=K.kohde;if(e&&!e.dead&&!e.gone){const t=VK_TMP.a;if(e.m.head)e.m.head.getWorldPosition(t);else t.set(e.x,(e.y||0)+1.4*((e.def&&e.def.sc)||1),e.z);
+      const sil=VK_TMP.b.set(0,0,0);for(const o of G.silmat)sil.add(o.getWorldPosition(VK_TMP.c));sil.divideScalar(G.silmat.length);
+      // suunta pään koordinaatistoon ja siitä pään lepoasennon (mallin) akseleihin, joissa j.katse() kääntää silmiä
+      t.sub(sil).applyQuaternion(G.luu.head.getWorldQuaternion(VK_TMP.q).invert()).applyQuaternion(G.paaR);
+      const kaanto=Math.atan2(t.x,t.z),nyok=Math.atan2(t.y,Math.hypot(t.x,t.z));
+      if(Math.abs(kaanto)<1.3){K.tx=clamp(kaanto,-.4,.4);K.ty=clamp(nyok,-.22,.22);lukittu=true}}}
+  if(!lukittu&&(K.vapaaT-=dt)<=0){K.vapaaT=1.2+Math.random()*2.6;const keski=Math.random()<.45;   // vapaa katse: pieniä vilkaisuja
+    K.tx=keski?0:(Math.random()-.5)*.6;K.ty=keski?0:(Math.random()-.6)*.25}
+  if(s.dead){K.tx=K.ty=0}
+  K.x+=(K.tx-K.x)*k;K.y+=(K.ty-K.y)*k;j.katse(K.x,K.y)}
 
 // Kertaluontoisen klipin aika pelin act.t:n mukaan
 function vkAika(nimi,t,dur){const k=VK_AJAT[nimi];if(!k)return clamp(t)*dur;for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i];return Math.min(dur,lerp(a[1],b[1],(t-a[0])/(b[0]-a[0])))}return Math.min(dur,k[k.length-1][1])}
@@ -147,6 +259,12 @@ function vkAnimoi(v,s,dt){
   if(wBow>.01&&s.aim&&G.sp2)vkKierra(G,G.sp2,VK_Z,clamp(s.aim,-.8,.8)*wBow)
   // 6) TAP/PUNCH ilman klippiä: ylävartalo varjoluurangosta
   if(actN&&!actK&&wAct>0)vkKohdista(v,wAct);
+  // 7) v2: jousiluut ja kasvot. Järjestys: mixer -> maailmamatriisit -> kasvot -> jousiluut (kutsujan pitää asettaa
+  // v.g:n paikka ja kierto ennen tätä, jotta jouset näkevät tämän ruudun liikkeen).
+  if(G.jousi){const vuoro=vkJousiVuoro(v,G,dt);
+    if(vuoro||G.oma)G.juuri.updateWorldMatrix(true,true);   // muiden pelaajien katse on vapaa, joten niille riittää jousivuoro
+    vkKasvot(G,s,dt,wHurt,wAct,actN);
+    if(vuoro){G.jousi.paivita(G.dtK);G.dtK=0}}
 }
 // Kiertää luuta mallin akselin (juuren koordinaatistossa) ympäri
 function vkKierra(G,luu,akseli,kulma){const qm=vkMalliQ(luu.parent,G.juuri,G.qc),inv=G.qb.copy(qm).invert();
@@ -162,6 +280,8 @@ const vkKuolemaKlippi=v=>!!(v&&v.glb&&VK.klipit.death);
 const VK_DIR=new T.Vector3();
 // Kameran katseen pystykulma jousella tähtäämiseen
 const vkTahtays=()=>Math.asin(clamp(camera.getWorldDirection(VK_DIR).y,-1,1));
-if(typeof ladattuMalli==='function')ladattuMalli('viikinki').then(g=>{
-  if(!g){if(typeof malliPuuttuu==='function')malliPuuttuu('viikinki');return}
-  try{if(vkValmistele(g))console.info('GLB-malli käytössä: viikinki ('+Object.keys(VK.klipit).join(', ')+')')}catch(e){console.info('GLB-viikinkiä ei voitu käyttää: '+e.message)}});
+// Mallit järjestyksessä (VK_MALLIT): ensimmäinen, joka latautuu ja kelpaa, otetaan käyttöön.
+if(typeof ladattuMalli==='function')(async()=>{
+  for(const id of VK_MALLIT){const g=await ladattuMalli(id);if(!g)continue;
+    try{if(vkValmistele(g)){console.info('GLB-malli käytössä: '+id+' ('+Object.keys(VK.klipit).join(', ')+')');return}}catch(e){console.info('GLB-viikinkiä '+id+' ei voitu käyttää: '+e.message)}}
+  if(typeof malliPuuttuu==='function')malliPuuttuu('viikinki')})();

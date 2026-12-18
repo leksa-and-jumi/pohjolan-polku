@@ -64,8 +64,8 @@ function updMP(dt){if(!mpRoom)return;for(const[k,g]of ghosts){if(g.gone){ghosts.
     applyPoseTo(rm.v,rm.cur);
     // GLB-viikinki: animaatio verkosta tulevan tilan mukaan (vain visuaalinen). Pystynopeus arvioidaan korkeuden muutoksesta.
     const vy=(rm.y-(rm.py??rm.y))/Math.max(dt,1e-3);rm.py=rm.y;rm.drw=q.drw?Math.min(1,(rm.drw||0)+dt/.8):0;
-    vkAnimoi(rm.v,{sp,ground:!!q.g,vy,ak:ks?q.ak:'',at:+q.at||0,blk:!!q.blk,drw:!!q.drw,draw:rm.drw,dead:!!q.dead},dt);
-    rm.v.g.position.set(rm.x,rm.y,rm.z);rm.v.g.rotation.set(q.dead&&!vkKuolemaKlippi(rm.v)?-1.4:0,rm.ry,0)}
+    rm.v.g.position.set(rm.x,rm.y,rm.z);rm.v.g.rotation.set(q.dead&&!vkKuolemaKlippi(rm.v)?-1.4:0,rm.ry,0);   // ennen vkAnimoita (jousiluut)
+    vkAnimoi(rm.v,{sp,ground:!!q.g,vy,ak:ks?q.ak:'',at:+q.at||0,blk:!!q.blk,drw:!!q.drw,draw:rm.drw,dead:!!q.dead},dt)}
   mpStatus()}
 const mpGo=code=>{if(started)return;const w={id:'w'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name:(window.PPI?PPI.t('Moninpelimaailma'):'Moninpelimaailma')+' '+code,diff:'normal',t:Date.now()};try{localStorage.removeItem('pp-w-'+w.id)}catch(e){}worlds.push(w);saveW();play(w);startMP(code)};
 $('mpnew').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];mpGo(c)};
