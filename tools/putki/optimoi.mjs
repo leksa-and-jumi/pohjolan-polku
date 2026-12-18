@@ -11,6 +11,10 @@
 //   --tekstuuri N                Tekstuurien maksimikoko (oletus: manifestin budjetti, muuten 1024).
 //   --kuvamuoto sailyta|jpeg|png|webp   Oletus "sailyta". (webp vaatii r128:ssa EXT_texture_webp-tuen: testaa ensin.)
 //   --laatu 1-100                JPEG/WebP-laatu (oletus 85).
+//   --karsi-kanavat              Poista animaatiokanavat, joiden arvo on koko klipin ajan sama kuin luun
+//                                lepoasento (häviötön; esim. jousiluut ja silmäluut, joita klipit eivät liikuta).
+//   --harva                      Muotoavaimet (morph targets) harvoina accessoreina: vain liikkuvat
+//                                verteksit tallennetaan (r128 GLTFLoader tukee sparse-accessoreita).
 //   --lahde "teksti"             Kirjataan manifestiin (esim. "Meshy T2.5 + N1, rig mixamo").
 //   --lisenssi "teksti"          Kirjataan manifestiin (esim. "Meshy Pro: yksityinen, kaupallinen käyttö").
 //   --ei-manifestia              Älä päivitä manifestia.
@@ -23,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { MeshoptEncoder } from 'meshoptimizer';
 import draco3d from 'draco3dgltf';
-import { dedup, prune, resample, textureCompress, meshopt, draco } from '@gltf-transform/functions';
+import { dedup, prune, resample, textureCompress, meshopt, draco, sparse } from '@gltf-transform/functions';
 import { luoIO } from './tarkista.mjs';
 import {
   lueLiput, tarkistaId, polut, lueManifesti, kirjoitaManifesti, etsiMalli, suhteellinen,
@@ -33,7 +37,7 @@ import {
 const PAKKAUKSET = ['meshopt', 'draco', 'ei'];
 const KUVAMUODOT = ['sailyta', 'jpeg', 'png', 'webp'];
 
-export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', kuvamuoto = 'sailyta', laatu = 85 }) {
+export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', kuvamuoto = 'sailyta', laatu = 85, harva = false, karsiKanavat = false }) {
   if (!PAKKAUKSET.includes(pakkaus)) throw new Error(`--pakkaus pitää olla ${PAKKAUKSET.join('|')}`);
   if (!KUVAMUODOT.includes(kuvamuoto)) throw new Error(`--kuvamuoto pitää olla ${KUVAMUODOT.join('|')}`);
   const io = await luoIO();
@@ -55,6 +59,8 @@ export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', 
       quality: laatu,
     }),
   ];
+  if (karsiKanavat) vaiheet.push(karsiVakiokanavat(), prune());
+  if (harva) vaiheet.push(sparse({ ratio: 0.5 }));
   if (pakkaus === 'meshopt') vaiheet.push(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   if (pakkaus === 'draco') vaiheet.push(draco({ method: 'edgebreaker' }));
   await doc.transform(...vaiheet);
@@ -62,6 +68,39 @@ export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', 
   fs.mkdirSync(path.dirname(ulos), { recursive: true });
   await io.write(ulos, doc);
   return { ennen: fs.statSync(sisaan).size, jalkeen: fs.statSync(ulos).size };
+}
+
+/**
+ * Poistaa animaatiokanavat, joiden jokainen avainkehys on (lähes) sama kuin kohdeluun lepo-TRS.
+ * Häviötön: three.js jättää animoimattoman ominaisuuden lepoarvoonsa.
+ */
+function karsiVakiokanavat(toleranssi = 1e-5) {
+  return (doc) => {
+    let poistettu = 0;
+    for (const anim of doc.getRoot().listAnimations()) {
+      for (const kanava of anim.listChannels()) {
+        const solmu = kanava.getTargetNode();
+        const polku = kanava.getTargetPath();
+        if (!solmu || !['translation', 'rotation', 'scale'].includes(polku)) continue;
+        const lepo = polku === 'translation' ? solmu.getTranslation() : polku === 'rotation' ? solmu.getRotation() : solmu.getScale();
+        const ulos = kanava.getSampler().getOutput().getArray();
+        const n = lepo.length;
+        let vakio = true;
+        for (let i = 0; i < ulos.length && vakio; i += n) {
+          let samaEtumerkki = true, vastaEtumerkki = true;
+          for (let k = 0; k < n; k++) {
+            if (Math.abs(ulos[i + k] - lepo[k]) > toleranssi) samaEtumerkki = false;
+            if (Math.abs(ulos[i + k] + lepo[k]) > toleranssi) vastaEtumerkki = false;
+          }
+          // kvaternionilla q ja -q ovat sama kierto
+          if (!samaEtumerkki && !(polku === 'rotation' && vastaEtumerkki)) vakio = false;
+        }
+        if (vakio) { kanava.dispose(); poistettu++; }
+      }
+      for (const s of anim.listSamplers()) if (!s.listParents().some((p) => p.propertyType === 'AnimationChannel')) s.dispose();
+    }
+    console.log(`  Poistettu ${poistettu} vakioanimaatiokanavaa.`);
+  };
 }
 
 async function main() {
@@ -89,6 +128,8 @@ async function main() {
     sisaan, ulos, tekstuuri, pakkaus,
     kuvamuoto: l.kuvamuoto || 'sailyta',
     laatu: Number(l.laatu || 85),
+    harva: Boolean(l.harva),
+    karsiKanavat: Boolean(l['karsi-kanavat']),
   });
   console.log(vihrea(`  Valmis: ${kt(ennen)} → ${kt(jalkeen)}`));
 

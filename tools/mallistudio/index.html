@@ -69,8 +69,9 @@
     <button data-kamera="etu" title="Sama etäisyys, mutta edestä: näin vihollinen näkyy pelaajalle">Pelikamera (edestä)</button>
     <button data-kamera="sivu">Sivulta</button>
     <button data-kamera="sovita">Sovita malliin</button>
+    <button data-kamera="kasvot" title="Kasvot läheltä pehmeässä etuvalossa (hahmoille, joilla on Head-luu)">Lähikuva kasvoihin</button>
+    <div id="vihje" class="pieni">Vasen hiiri: pyöritä · oikea: siirrä · rulla: zoomaa</div>
   </div>
-  <div id="vihje" class="pieni">Vasen hiiri: pyöritä · oikea: siirrä · rulla: zoomaa</div>
   <div id="tervetuloa">
     <h2>Näin arvioit mallin</h2>
     <ol>
@@ -125,6 +126,33 @@
     <div id="aikajana"><i></i></div>
   </section>
 
+  <section id="hahmo" hidden>
+    <h2>Hahmo</h2>
+    <div class="ruksit">
+      <label title="Viitta, helma, olkain, palmikko ja parta liikkuvat jousiluilla"><input type="checkbox" id="jousiluut" checked> Jousiluut</label>
+      <label><input type="checkbox" id="rapytys" checked> Räpyttele itsestään</label>
+    </div>
+    <p id="jousitieto" class="pieni"></p>
+    <div id="kasvosaatimet">
+      <label class="rivi"><span>Silmät kiinni</span><input id="silmatkiinni" type="range" min="0" max="1" step="0.01" value="0"><output id="silmatkiinnio">0</output></label>
+      <label class="rivi"><span>Suu auki</span><input id="suuauki" type="range" min="0" max="1" step="0.01" value="0"><output id="suuaukio">0</output></label>
+      <label class="rivi"><span>Katse ← →</span><input id="katsex" type="range" min="-1" max="1" step="0.01" value="0"><output id="katsexo">0</output></label>
+      <label class="rivi"><span>Katse ↓ ↑</span><input id="katsey" type="range" min="-1" max="1" step="0.01" value="0"><output id="katseyo">0</output></label>
+    </div>
+    <div class="rivi">
+      <span>Liike</span>
+      <div class="valinta" id="liikevalinta">
+        <button data-liike="paikallaan" class="on">Paikallaan</button>
+        <button data-liike="heilu" title="Hahmo kääntyilee puolelta toiselle: näet, miten vaatteet heilahtavat">Heilu</button>
+        <button data-liike="ympyra" title="Hahmo kulkee ympyrää valitulla klipillä (run/walk): viitta liehuu">Ympyrää</button>
+      </div>
+    </div>
+    <div class="napit">
+      <button id="kaanny" class="toissijainen" title="Nopea puolikäännös">↻ Käänny</button>
+      <button id="nollaajouset" class="toissijainen" title="Vaatteet takaisin lepoasentoon">Nollaa vaatteet</button>
+    </div>
+  </section>
+
   <section>
     <h2>Tilastot</h2>
     <label class="rivi"><span>Budjetti</span><select id="budjettivalinta"></select></label>
@@ -171,6 +199,9 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
 <!-- Meshopt-dekooderi: meshoptimizerin oma UMD-versio (ei moduuli), toimii r128:n setMeshoptDecoderin kanssa -->
 <script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js"></script>
+<!-- Jousiluut: sama src/jousiluut.js kuin pelissä. Artifaktissa se on juuressa (julkaisulista.mjs),
+     paikallisesti haetaan repon src/-kansiosta. Studio ottaa sen käyttöön, kun se on latautunut. -->
+<script src="jousiluut.js" onerror="var s=document.createElement('script');s.src='../../src/jousiluut.js';s.onload=function(){window.dispatchEvent(new Event('jousiluut'))};document.head.appendChild(s)"></script>
 <script src="testimalli.js"></script>
 <script src="studio.js"></script>
 </body>

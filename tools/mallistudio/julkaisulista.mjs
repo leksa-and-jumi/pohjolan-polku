@@ -3,6 +3,7 @@
 //
 // Tulostaa JSON-listan [{"as":"index.html","path":"/abs/polku/index.html"}, ...]:
 //  - studion tiedostot (index.html, studio.js, studio.css, testimalli.js) artifaktin juureen
+//  - src/jousiluut.js artifaktin juureen nimellä jousiluut.js
 //  - assets/manifest.json
 //  - tools/putki/luukartat.json, jos se on olemassa
 //  - jokainen manifestissa mainittu GLB, joka on olemassa, repopolullaan
@@ -33,6 +34,9 @@ for (const t of STUDION_TIEDOSTOT) {
   if (!onTiedosto(p)) { console.error(`Puuttuu: ${p}`); process.exit(1); }
   lisaa(t, p);
 }
+// Jousiluuratkaisija on pelin oma tiedosto (src/jousiluut.js); artifaktissa se on juuressa.
+const JOUSILUUT = join(JUURI, 'src', 'jousiluut.js');
+if (onTiedosto(JOUSILUUT)) lisaa('jousiluut.js', JOUSILUUT);
 
 const manifestiPolku = join(JUURI, MANIFESTI);
 if (!onTiedosto(manifestiPolku)) { console.error(`Manifestia ei löytynyt: ${manifestiPolku}`); process.exit(1); }
