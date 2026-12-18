@@ -508,9 +508,11 @@ for(let k=0;k<9;k++){const a=rnd()*TAU,r=rnd()*.32,x=Math.cos(a)*r,z=Math.sin(a)
   const tx=x+Math.cos(la)*.14,tz=z+Math.sin(la)*.14;bp.push(x-ca,0,z-sa,x+ca,0,z+sa,tx,h,tz,x+ca,0,z+sa,x-ca,0,z-sa,tx,h,tz)}
 const bladeG=new T.BufferGeometry();bladeG.setAttribute('position',new T.Float32BufferAttribute(bp,3));
 bladeG.setAttribute('normal',new T.Float32BufferAttribute(bp.map((v,i)=>i%3===1?1:0),3));
+// korren tyvi tummempi kuin kärki (syvyys ja sävy uuden maaston mukaan)
+bladeG.setAttribute('color',new T.Float32BufferAttribute(bp.flatMap((v,i)=>i%3===1?(v>0?[1,1,1]:[.38,.42,.36]):[]),3));
 const GN=17000,GSP=.5,GRAD=38;
-const grassM=inst(bladeG,windify(new T.MeshLambertMaterial({color:0xffffff}),.17),GN,false,false);
-const gCols=['#5f8a32','#6e9a38','#4f7a2a','#8a9a44','#78a03c','#9aa04a'].map(col);
+const grassM=inst(bladeG,windify(new T.MeshLambertMaterial({color:0xffffff,vertexColors:true}),.17),GN,false,false);
+const gCols=['#4f7330','#5a7d34','#435f26','#6f773a','#5f8034','#7d7c40'].map(col);
 for(let i=0;i<GN;i++)grassM.setColorAt(i,gCols[Math.floor(hash(i,7)*gCols.length)]);
 grassM.instanceColor.needsUpdate=true;grassM.count=0;
 let gcx=1e9,gcz=1e9;const floorCells=new Set();
