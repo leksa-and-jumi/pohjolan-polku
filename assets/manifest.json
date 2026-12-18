@@ -391,6 +391,23 @@
       "lisenssi": null,
       "pvm": null,
       "muistiinpanot": "Erillinen vaate: kiinnitetään viikinki-v2:n olkapäihin Blenderissä; sudenpää/hapsut jousiluilla."
+    },
+    {
+      "id": "varjojarl",
+      "nimi": "Varjojarl (pomo)",
+      "tyyppi": "vihollinen",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 16000,
+        "kt": 2400,
+        "tekstuuri": 2048
+      },
+      "luukartta": "humanoidi",
+      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-18",
+      "muistiinpanot": "ET.boss2 (rig jarl, sc 2.3). Konseptit 18.12., Leo valitsee."
     }
   ]
 }
