@@ -12,7 +12,6 @@ function tex(w,h,fn,srgb=true){const c=document.createElement('canvas');c.width=
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=fn(x,y),i=(y*w+x)*4;d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];d[i+3]=v.length>3?v[3]:255}
   g.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=ANI;return t}
 const grain=(x,y)=>(hash(x*7+1,y*13+5)-.5);
-const detailTex=tex(256,256,(x,y)=>{const n=tfbm(x/32,y/32,8,5),v=150+n*105+grain(x,y)*40;return[v,v,v]});
 const barkTex=tex(128,256,(x,y)=>{const n=tfbm(x/16,y/64,8,4),s=tvn(x/5,y/36,26),k=(.55+.7*n)*(s<.3?.55:1)+grain(x,y)*.12;return[96*k,70*k,48*k]});
 const birchTex=tex(128,256,(x,y)=>{const n=tfbm(x/32,y/32,4,3),dash=tvn(x/14,y/4,10)>.72&&tvn(x/40,y/9,4)>.4,k=dash?.18:.82+n*.22+grain(x,y)*.06;return[232*k,226*k,212*k]});
 const logTex=tex(128,256,(x,y)=>{const n=tvn(x/2.6,y/70,50),m=tfbm(x/16,y/32,8,3),k=.6+.35*n+.25*m+grain(x,y)*.1;return[132*k,92*k,58*k]});

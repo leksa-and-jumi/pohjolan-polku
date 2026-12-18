@@ -80,8 +80,10 @@ const MAASTO_PAINOT={
     const rk=clamp((.86-ny)*3);w[2]=rk;w[1]*=1-rk;w[5]*=1-rk;return w}};
 
 // Enintään kolme kerrosta per verteksi ja pienet painot nollaan: varjostin näytteistää vain kerrokset, joiden paino > 0,02.
-function mwHarvenna(w){let s=0;for(let i=0;i<6;i++){if(w[i]<.04)w[i]=0;s+=w[i]}if(s<=0){w[0]=1;return}
-  for(let n=0;n<3;n++){let k=-1,m=1e9;let c=0;for(let i=0;i<6;i++)if(w[i]>0){c++;if(w[i]<m){m=w[i];k=i}}if(c<=3)break;w[k]=0}}
+// Enintään kaksi kerrosta kärkeä kohti: jokainen kerros maksaa pikselivarjostimessa näytteet + haaran,
+// ja kolmannen kerroksen pudotus säästi suolla ~25 % maaston kustannuksesta. Kärkien välissä sekoittuu silti 3–4 kerrosta.
+function mwHarvenna(w){let s=0;for(let i=0;i<6;i++){if(w[i]<.08)w[i]=0;s+=w[i]}if(s<=0){w[0]=1;return}
+  for(let n=0;n<4;n++){let k=-1,m=1e9;let c=0;for(let i=0;i<6;i++)if(w[i]>0){c++;if(w[i]<m){m=w[i];k=i}}if(c<=2)break;w[k]=0}}
 // Kirjoittaa painoattribuutit geometriaan. off = maailman x-siirtymä (geometrian x + off = maailman x).
 const maastoRuudut=[];
 function maastoPainot(geo,off,fn){const p=geo.attributes.position,n=geo.attributes.normal,A=new Float32Array(p.count*4),B=new Float32Array(p.count*2);
@@ -93,7 +95,8 @@ function maastoPuidenAlus(puut){for(const r of maastoRuudut){const A=r.geo.attri
   for(const t of puut){const lx=t.x-r.off+r.koko/2,lz=t.z+r.koko/2;if(lx<0||lz<0||lx>r.koko||lz>r.koko)continue;const R0=2.2+2*(t.s||1),ri=Math.ceil(R0/st),ci=Math.round(lx/st),cj=Math.round(lz/st);
     for(let j=Math.max(0,cj-ri);j<=Math.min(N-1,cj+ri);j++)for(let i=Math.max(0,ci-ri);i<=Math.min(N-1,ci+ri);i++){const d=Math.hypot(i*st-lx,j*st-lz);if(d>R0)continue;
       const k=j*N+i,a=(1-d/R0)*.85;if(A.getZ(k)>.5||A.getW(k)>.6||B.getX(k)>.5)continue;
-      const m=Math.max(A.getY(k),a);A.setY(k,m);A.setX(k,A.getX(k)*(1-a*.8));B.setY(k,B.getY(k)*(1-a*.5));muut=true}}
+      const w=[A.getX(k)*(1-a*.8),Math.max(A.getY(k),a),A.getZ(k),A.getW(k),B.getX(k),B.getY(k)*(1-a*.5)];mwHarvenna(w);
+      A.setXYZW(k,w[0],w[1],w[2],w[3]);B.setXY(k,w[4],w[5]);muut=true}}
   if(muut){A.needsUpdate=true;B.needsUpdate=true}}}
 
 /* ---------- maaston materiaali ---------- */
