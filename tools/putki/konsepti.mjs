@@ -96,7 +96,9 @@ async function main() {
   }
 
   fs.mkdirSync(kansio, { recursive: true });
-  const leima = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13).replace('T', '-');
+  // Leima sekunnin tarkkuudella + oma kehote (jos --kehote), jotta rinnakkaiset ajot eivät kirjoita samoihin nimiin.
+  const kehoteNimi = l.kehote ? path.basename(kehotePolku, '.txt').replace(new RegExp('^' + id + '-?'), '') : '';
+  const leima = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15).replace('T', '-') + (kehoteNimi ? '-' + kehoteNimi : '');
   const tehtavat = [];
   for (let i = 1; i <= maara; i++) {
     const { data } = await pyynto(avain, 'POST', '/text-to-image', runko);

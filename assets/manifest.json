@@ -357,6 +357,23 @@
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-16",
       "muistiinpanot": "Korvaa berryM-pallot. Noin 3 terttua/pensas (110 pensasta) → kolmiot pidetään pieninä. Piilotetaan poimittaessa."
+    },
+    {
+      "id": "viikinki-v2",
+      "nimi": "Viikinki v2 (vakavampi, liikkuvat vaatteet)",
+      "tyyppi": "pelaaja",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 28000,
+        "kt": 3500,
+        "tekstuuri": 2048
+      },
+      "luukartta": "humanoidi",
+      "lahde": null,
+      "lisenssi": null,
+      "pvm": null,
+      "muistiinpanot": "Vartalo + erilliset vaatteet (viitta, turkkiolkain, helma) jousiluilla, tarkka pää (lähikuvat), kasvojen muotoavaimet. Kehotteet viikinki-v2-a/-b, kasvot viikinki-v2-kasvot."
     }
   ]
 }
