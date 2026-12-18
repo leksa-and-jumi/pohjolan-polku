@@ -1,0 +1,3 @@
+# Maastotekstuuri (polku), 18.12.2026. #-rivit eivät mene kehotteeseen.
+Trampled dirt path and mud seen from above: dark brown compacted earth, small stones, a few embedded roots, damp patches, light scattering of needles.
+Seamless tileable square ground texture, viewed perfectly straight from above (orthographic top-down), fills the whole frame edge to edge with no border, uniform even flat lighting with no cast shadows and no vignette, no perspective, no horizon, no objects standing up, no text, no watermark. Style: dark Nordic survival game like Valheim, hand-painted but realistic detail, muted desaturated natural palette, slightly gritty. The pattern must repeat without visible seams and without any single large feature that would make tiling obvious.

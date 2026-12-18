@@ -1,0 +1,3 @@
+# Maastotekstuuri (hiekka), 18.12.2026. #-rivit eivät mene kehotteeseen.
+Coarse cold northern beach sand and fine gravel seen from above: grey-beige sand, small dark pebbles, a few tiny shell fragments, slightly damp.
+Seamless tileable square ground texture, viewed perfectly straight from above (orthographic top-down), fills the whole frame edge to edge with no border, uniform even flat lighting with no cast shadows and no vignette, no perspective, no horizon, no objects standing up, no text, no watermark. Style: dark Nordic survival game like Valheim, hand-painted but realistic detail, muted desaturated natural palette, slightly gritty. The pattern must repeat without visible seams and without any single large feature that would make tiling obvious.

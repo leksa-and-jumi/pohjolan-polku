@@ -136,7 +136,8 @@
         "Neck1",
         "Neck01",
         "neck_01",
-        "NeckBase"
+        "NeckBase",
+        "Neck"
       ],
       "head": [
         "Head01",
@@ -158,7 +159,8 @@
         "L_FrontLeg",
         "front_thigh_l",
         "LeftUpperArm",
-        "upperarm_l"
+        "upperarm_l",
+        "LeftArm"
       ],
       "legs[0].k": [
         "LeftFrontLowerLeg",
@@ -169,7 +171,8 @@
         "L_FrontLeg1",
         "front_calf_l",
         "LeftLowerArm",
-        "lowerarm_l"
+        "lowerarm_l",
+        "LeftForeArm"
       ],
       "legs[1].u": [
         "RightFrontLeg",
@@ -180,7 +183,8 @@
         "R_FrontLeg",
         "front_thigh_r",
         "RightUpperArm",
-        "upperarm_r"
+        "upperarm_r",
+        "RightArm"
       ],
       "legs[1].k": [
         "RightFrontLowerLeg",
@@ -191,7 +195,8 @@
         "R_FrontLeg1",
         "front_calf_r",
         "RightLowerArm",
-        "lowerarm_r"
+        "lowerarm_r",
+        "RightForeArm"
       ],
       "legs[2].u": [
         "LeftBackLeg",
@@ -203,7 +208,8 @@
         "L_BackLeg",
         "back_thigh_l",
         "LeftThigh",
-        "thigh_l"
+        "thigh_l",
+        "LeftUpLeg"
       ],
       "legs[2].k": [
         "LeftBackLowerLeg",
@@ -215,7 +221,8 @@
         "L_BackLeg1",
         "back_calf_l",
         "LeftShin",
-        "calf_l"
+        "calf_l",
+        "LeftLeg"
       ],
       "legs[3].u": [
         "RightBackLeg",
@@ -227,7 +234,8 @@
         "R_BackLeg",
         "back_thigh_r",
         "RightThigh",
-        "thigh_r"
+        "thigh_r",
+        "RightUpLeg"
       ],
       "legs[3].k": [
         "RightBackLowerLeg",
@@ -239,7 +247,8 @@
         "R_BackLeg1",
         "back_calf_r",
         "RightShin",
-        "calf_r"
+        "calf_r",
+        "RightLeg"
       ],
       "tail": [
         "Tail1",
@@ -247,7 +256,8 @@
         "Tail_01",
         "tail_01",
         "TailBase",
-        "Tail0"
+        "Tail0",
+        "Tail"
       ]
     },
     "valinnaiset": [
