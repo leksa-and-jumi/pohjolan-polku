@@ -410,7 +410,7 @@ const LOOT={meadow:[['puu',3,6,1],['kivi',2,5,.8],['nahka',1,3,.7],['marja',2,5,
   void:[['varjokangas',1,3,1],['kide',2,4,.7],['kiderauta',1,3,.6],['kidenuoli',6,12,.6]],
   ash:[['tulirauta',2,4,1],['tulikristalli',1,2,.7],['tuhkanahka',1,3,.7],['piikki',1,2,.6],['tulinuoli',6,12,.6]]};
 function openRuinChest(c){const key='R:'+c.id;if(!c.opened){c.opened=true;const got={};for(const[k,a,b,p]of LOOT[c.style])if(rnd()<p)got[k]=(got[k]||0)+a+Math.floor(rnd()*(b-a+1));
-    if(!Object.keys(got).length){const[k,a]=LOOT[c.style][0];got[k]=a}storeData[key]=got;snd(660,.3,'sine',.1);setTimeout(()=>snd(990,.4,'sine',.08),150);bits(c.x,c.y+.9,c.z,'#ffd27a',16,4);stats.chests=(stats.chests||0)+1;tip('chest');dirty=true}
+    if(!Object.keys(got).length){const[k,a]=LOOT[c.style][0];got[k]=a}storeData[key]=got;aani('arkku_auki')||(snd(660,.3,'sine',.1),setTimeout(()=>snd(990,.4,'sine',.08),150));bits(c.x,c.y+.9,c.z,'#ffd27a',16,4);stats.chests=(stats.chests||0)+1;tip('chest');dirty=true}
   openStoreT({key,title:'Vanha arkku',lid:c.lid,keepOpen:true,size:12})}
 const FURN={};let furnOpen=false,furnB=null,furnUiT=0;
 function makeFurnace(){const g=new T.Group(),st=M('#8a857a',{map:rockTex,roughness:.95}),dk=M('#2a2624',{map:rockTex,roughness:1}),ir=M('#3a3a3e',{metalness:.8,roughness:.45}),
@@ -447,7 +447,7 @@ function buildIcons(){ICONS={};let rr=null;try{rr=new T.WebGLRenderer({alpha:tru
     else{const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d');g.fillStyle=DOT[k]||'#999';g.beginPath();g.arc(48,48,30,0,TAU);g.fill();g.fillStyle='rgba(0,0,0,.55)';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText((LABEL[k]||k)[0],48,50);ICONS[k]=cv.toDataURL()}}
   if(rr){rr.dispose();try{rr.forceContextLoss()}catch(e){}}}
 function openStore(b){openStoreT({key:bKey(b),title:'Arkku',lid:b.g&&b.g.userData.lid,size:18})}
-function openStoreT(t){if(P.dead||overOpen)return;if(!ICONS)buildIcons();storeT=t;storeB=t;storeOpen=true;craftOpen=true;if(!storeData[t.key])storeData[t.key]={};$('stitle').textContent=t.title;renderStore();$('store').hidden=false;if(t.lid)t.lid.rotation.x=-1.1;snd(300,.2,'triangle',.06);if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
+function openStoreT(t){if(P.dead||overOpen)return;if(!ICONS)buildIcons();storeT=t;storeB=t;storeOpen=true;craftOpen=true;if(!storeData[t.key])storeData[t.key]={};$('stitle').textContent=t.title;renderStore();$('store').hidden=false;if(t.lid)t.lid.rotation.x=-1.1;aani('arkku_auki',{v:.6})||snd(300,.2,'triangle',.06);if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
 $('furn').addEventListener('click',e=>{const id=e.target.closest('button')&&e.target.closest('button').id;if(!id||!furnB)return;if(id==='fclose'){closeFurn();return}const d=FURN[bKey(furnB)];if(!d)return;
   if(id==='fa1'||id==='faA'){const n=Math.min(id==='fa1'?1:inv.tahtimalmi,10-d.ore,inv.tahtimalmi);if(n>0){inv.tahtimalmi-=n;d.ore+=n}}
   else if(id==='fw1'||id==='fwA'){const n=Math.min(id==='fw1'?1:inv.puu,20-d.fuel,inv.puu);if(n>0){inv.puu-=n;d.fuel+=n;snd(160,.2,'sawtooth',.04,.6)}}

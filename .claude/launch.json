@@ -1,1 +1,1 @@
-{"version":"0.0.1","configurations":[{"name":"mallistudio","runtimeExecutable":"python3","runtimeArgs":["-m","http.server","8123"],"port":8123}]}
+{"version": "0.0.1", "configurations": [{"name": "mallistudio", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8123"], "port": 8123}, {"name": "aanet", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8151"], "port": 8151}]}

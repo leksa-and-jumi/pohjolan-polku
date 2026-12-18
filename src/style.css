@@ -28,6 +28,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .diffs button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 .diffs.lang{grid-template-columns:repeat(4,1fr)}.diffs.gfx{grid-template-columns:repeat(3,1fr)}.diffs.lang button{text-align:center}
 .fld{display:grid;gap:4px;font-size:14px;color:var(--dim)}.fld input{font:16px 'Alegreya Sans',sans-serif;padding:10px 12px;min-height:44px;border-radius:6px;border:1px solid var(--edge);background:#1c160f;color:var(--ink)}
+.aanet{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-bottom:12px}.aanet .liuku{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:15px;min-height:44px}.aanet input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
 .guide{margin:0 0 6px;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .warn{color:#ffb39e!important;min-height:1em}
 .danger{color:#ffb39e!important}

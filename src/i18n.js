@@ -1,6 +1,9 @@
 window.PPI=(()=>{
 const RAW=`Pohjolan polku|Pohjolan polku|Pohjolan polku|Pohjolan polku
 Grafiikka|Graphics|Grafik|กราฟิก
+Äänet|Sound|Ljud|เสียง
+Musiikki|Music|Musik|เพลง
+Tehosteet|Effects|Effekter|เอฟเฟกต์เสียง
 Kaunis|Beautiful|Vacker|สวยงาม
 Tasapaino|Balanced|Balanserad|สมดุล
 Nopea|Fast|Snabb|เร็ว

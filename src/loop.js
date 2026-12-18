@@ -39,10 +39,10 @@ const clock=new T.Clock();let t0=0,saveT=0;
 const BLOCKP={shLx:-1.3,shLz:-.5,elL:-1.4,wrL:0};
 const BOWP={shLx:-1.55,shLz:-.08,elL:-.05,wrL:0,shRx:-1.45,shRz:.6,elR:-2.1,wrR:0,spY:-.2};
 const arrows=[],arrowG=new T.CylinderGeometry(.015,.015,.85,5),arrowM=M('#8a6a48'),arrowHM=M('#dff4ff',{emissive:col('#3a9aff'),emissiveIntensity:.8}),arrowMM=M('#9aff5a',{emissive:col('#3a8a0a'),emissiveIntensity:.8}),arrowTM=M('#ffb040',{emissive:col('#ff5a00'),emissiveIntensity:1.4}),arrowKM=M('#e8d8ff',{emissive:col('#a06aff'),emissiveIntensity:1.4}),av=new T.Vector3();
-function startDraw(){if(P.dead||P.act||P.drawing)return;if(!(inv.nuoli+inv.huurrenuoli+inv.myrkkynuoli+inv.tulinuoli+inv.kidenuoli)){toast('Sinulla ei ole nuolia — valmista niitä (Tab)');return}P.drawing=true;P.draw=0;snd(180,.4,'triangle',.03,1.6)}
+function startDraw(){if(P.dead||P.act||P.drawing)return;if(!(inv.nuoli+inv.huurrenuoli+inv.myrkkynuoli+inv.tulinuoli+inv.kidenuoli)){toast('Sinulla ei ole nuolia — valmista niitä (Tab)');return}P.drawing=true;P.draw=0;aani('jousi_veto')||snd(180,.4,'triangle',.03,1.6)}
 function releaseDraw(){P.drawing=false;const ch=P.draw;P.draw=0;if(ch<.15)return;const ki=inv.kidenuoli>0,tu=!ki&&inv.tulinuoli>0,my=!ki&&!tu&&inv.myrkkynuoli>0,fr=!ki&&!tu&&!my&&inv.huurrenuoli>0;if(ki)inv.kidenuoli--;else if(tu)inv.tulinuoli--;else if(my)inv.myrkkynuoli--;else if(fr)inv.huurrenuoli--;else if(inv.nuoli>0)inv.nuoli--;else return;
   camera.getWorldDirection(av);const aim=camera.position.clone().addScaledVector(av,80),sp=new T.Vector3(P.x,P.y+1.5,P.z),dir=aim.sub(sp).normalize(),spd=22+38*ch;
-  const m=new T.Mesh(arrowG,ki?arrowKM:tu?arrowTM:my?arrowMM:fr?arrowHM:arrowM);m.castShadow=true;scene.add(m);arrows.push({m,p:sp,v:dir.multiplyScalar(spd),dmg:(ki?32:tu?24:my?18:fr?13:7)*(.35+.65*ch),l:10,stuck:false});snd(520,.15,'triangle',.08,.4);refreshTools()}
+  const m=new T.Mesh(arrowG,ki?arrowKM:tu?arrowTM:my?arrowMM:fr?arrowHM:arrowM);m.castShadow=true;scene.add(m);arrows.push({m,p:sp,v:dir.multiplyScalar(spd),dmg:(ki?32:tu?24:my?18:fr?13:7)*(.35+.65*ch),l:10,stuck:false});aani('jousi_laukaus')||snd(520,.15,'triangle',.08,.4);refreshTools()}
 function update(dt){
   gameT+=dt;t0+=dt;updTorch(dt);timeU.value=t0;updSky(dt);
   let sp=0;
@@ -87,7 +87,7 @@ function update(dt){
     if(t.shake>0&&!t.fall){t.shake=Math.max(0,t.shake-dt);const s=Math.sin(t.shake*60)*t.shake*.08;setTree(t,t.s,t.ry,s)}
     if(!t.fall||!t.alive)continue;t.fall+=dt;const k=Math.min(t.fall/1.6,1);
     if(k<1)drawTree(t,k*k*k*(t.fallMax||1.52));
-    else if(!t.landed){t.landed=true;thud(.5);cam.shake=Math.max(cam.shake,.15*clamp(1-Math.hypot(t.x-P.x,t.z-P.z)/30));const fx=Math.sin(t.fallDir),fz=Math.cos(t.fallDir);
+    else if(!t.landed){t.landed=true;aani('puu_maahan',{x:t.x,z:t.z})||thud(.5);cam.shake=Math.max(cam.shake,.15*clamp(1-Math.hypot(t.x-P.x,t.z-P.z)/30));const fx=Math.sin(t.fallDir),fz=Math.cos(t.fallDir);
       for(let j=0;j<5;j++)bits(t.x+fx*j*1.3,H(t.x+fx*j*1.3,t.z+fz*j*1.3)+.3,t.z+fz*j*1.3,t.type?'#9aa04a':'#3e5a2c',4,4)}
     if(t.fall>2.1){t.alive=false;drawTree(t,0,true);const fx=Math.sin(t.fallDir),fz=Math.cos(t.fallDir),n=t.type?2:3;
       if(!t.remote&&rnd()<.4)dropItem('pihka',t.x+fx*1.6,H(t.x+fx*1.6,t.z+fz*1.6)+.4,t.z+fz*1.6,0,0,2,0);
@@ -96,13 +96,13 @@ function update(dt){
   }
   // loose pickups
   for(const l of loose){if(l.taken||Math.abs(l.x-P.x)>1.6||Math.abs(l.z-P.z)>1.6)continue;if(Math.hypot(l.x-P.x,l.z-P.z)<1.4&&!P.dead){l.taken=true;setI(l.mesh,l.i,0,-80,0,0,0);l.mesh.instanceMatrix.needsUpdate=true;
-    const k=l.type==='oksa'?'puu':'kivi';inv[k]++;toast(l.type==='oksa'?'+1 puuta (oksa)':'+1 kivi');snd(l.type==='oksa'?520:760,.07,'sine',.09,1.3);dirty=true;refreshTools()}}
+    const k=l.type==='oksa'?'puu':'kivi';inv[k]++;toast(l.type==='oksa'?'+1 puuta (oksa)':'+1 kivi');aani('keraa')||snd(l.type==='oksa'?520:760,.07,'sine',.09,1.3);dirty=true;refreshTools()}}
   // items
   for(const it of items){it.t+=dt;
     if(it.mag){const dx=P.x-it.x,dy=P.y+1-it.y,dz=P.z-it.z,d=Math.hypot(dx,dy,dz);const s=Math.min(1,dt*(10+it.t*4));it.x+=dx*s;it.y+=dy*s;it.z+=dz*s;it.m.scale.setScalar(Math.max(.2,Math.min(it.type==='avain'?1.6:1,d)));
       if(d<.35){it.gone=true;scene.remove(it.m);inv[it.inv]+=it.amt;if(it.type==='wood')stats.logs++;if(it.type==='tahtimalmi')stats.star+=it.amt;if(it.type==='huurrerauta')stats.frost+=it.amt;if(it.type==='suorauta')stats.bog+=it.amt;if(it.type==='tulirauta')stats.ash=(stats.ash||0)+it.amt;if(it.type==='kiderauta')stats.kyr=(stats.kyr||0)+it.amt;tip('item_'+it.type);
         if(it.type==='avain')toast('Sait Mustan metsän avaimen! Kompassi näyttää portin.');else if(it.type==='kruunu')toast('Sait Varjojarlin kruunun!');else if(it.type==='susipaa')toast(`Suden pää! (${inv.susipaa}/2)`);else if(it.type==='kallo')toast(`Luurangon kallo! (${inv.kallo}/2)`);else if(it.type==='zombinpaa')toast(`Zombin pää! (${inv.zombinpaa}/3)`);else if(it.type==='kultamiekka')toast('Kultainen miekka! Se on uhrilahja Varjojarlin alttarille.');else toast(`+${it.amt} ${NAMES[it.inv]}`);
-        snd(it.type==='wood'?520:760,.07,'sine',.09,1.3);dirty=true;refreshTools()}}
+        aani('keraa')||snd(it.type==='wood'?520:760,.07,'sine',.09,1.3);dirty=true;refreshTools()}}
     else{if(!it.settled){it.vy-=18*dt;it.x+=it.vx*dt;it.y+=it.vy*dt;it.z+=it.vz*dt;const g=H(it.x,it.z)+it.r;if(it.y<=g){it.y=g;if(Math.abs(it.vy)>2.2){it.vy*=-.35;it.vx*=.55;it.vz*=.55}else{it.settled=true;it.vy=0;if(it.type==='wood'){const dx=Math.cos(it.ry)*.55,dz=-Math.sin(it.ry)*.55,h1=H(it.x+dx,it.z+dz),h2=H(it.x-dx,it.z-dz);it.m.rotation.order='YXZ';it.m.rotation.z=Math.atan2(h1-h2,1.1);it.y=(h1+h2)/2+it.r}}}}
       if(it.spin){it.m.rotation.y+=dt*1.5;if(it.settled)it.m.position.y=it.y+.25+Math.sin(t0*2)*.08}
       if(it.t>.5&&!P.dead&&Math.hypot(it.x-P.x,it.z-P.z)<1.8&&Math.abs(it.y-P.y)<2)it.mag=true}
@@ -147,7 +147,7 @@ function update(dt){
   if(W2(P.x)){snM.opacity=.85;snow.position.set(P.x,P.y-4,P.z);for(let i=0;i<1800;i++){let y=snP[i*3+1]-dt*(1.6+(i%5)*.3);if(y<0)y+=30;snP[i*3+1]=y;snP[i*3]+=Math.sin(t0+i)*dt*.3}snG.attributes.position.needsUpdate=true}else snM.opacity=0;
   for(const a of arrows){a.l-=dt;if(!a.stuck){a.v.y-=9.8*dt;a.p.addScaledVector(a.v,dt);a.m.position.copy(a.p);a.m.quaternion.setFromUnitVectors(UP,av.copy(a.v).normalize());
       for(const e of enemies){if(e.dead)continue;const sc=e.def.sc||1,cy=e.y+(e.def.fly?e.yOff:(e.def.quad||e.def.spider?.55:1)*sc);if(Math.hypot(a.p.x-e.x,a.p.y-cy,a.p.z-e.z)<e.def.rad+.55*sc){let k=a.dmg;if(e.type==='boss2'&&!(tiers.sword>=3||tiers.axe>=3))k*=.35;const hd=Math.hypot(a.v.x,a.v.z)||1;hurtEnemy(e,Math.max(1,Math.round(k)),a.v.x/hd*.3,a.v.z/hd*.3);a.l=0;break}}
-      if(a.l>0&&a.p.y<groundAt(a.p.x,a.p.z,a.p.y+1)){a.stuck=true;a.l=Math.min(a.l,8);snd(300,.05,'square',.03)}}
+      if(a.l>0&&a.p.y<groundAt(a.p.x,a.p.z,a.p.y+1)){a.stuck=true;a.l=Math.min(a.l,8);aani('nuoli_osuu',{x:a.p.x,z:a.p.z})||snd(300,.05,'square',.03)}}
     if(a.l<=0){scene.remove(a.m);a.gone=true}}
   for(let i=arrows.length-1;i>=0;i--)if(arrows[i].gone)arrows.splice(i,1);
   towerWall.visible=!towerOpen&&W2(P.x);for(const o of OBS){o.beam.material.opacity=o.active?.5+Math.sin(t0*3)*.08:.12+Math.sin(t0*1.5+o.k)*.04}
@@ -158,7 +158,7 @@ function update(dt){
   if(P.tool==='hammer'&&!P.dead){place=computePlace();if(ghostId!==place.id)setGhost(place.id);ghost.visible=true;ghost.position.set(place.x,place.y,place.z);ghost.rotation.y=place.rot*PI/2;ghostMat.color.set(place.ok?0x66ff88:0xff5544)}
   else if(ghost)ghost.visible=false;
   if(Math.hypot(P.x-gcx,P.z-gcz)>6)rebuildGrass();
-  while(qi<Q.length-1&&Q[qi].done()){tip('q_'+Q[qi].t);if(Q[qi].t.startsWith('Herätä 3'))tip('q_Herätä_3');qi++;dirty=true;toast('Tehtävä suoritettu!');snd(523,.15,'triangle',.12);setTimeout(()=>snd(784,.25,'triangle',.12),140);
+  while(qi<Q.length-1&&Q[qi].done()){tip('q_'+Q[qi].t);if(Q[qi].t.startsWith('Herätä 3'))tip('q_Herätä_3');qi++;dirty=true;toast('Tehtävä suoritettu!');aani('ui_tehtava')||(snd(523,.15,'triangle',.12),setTimeout(()=>snd(784,.25,'triangle',.12),140));
     }
   if(loreT>0){loreT-=dt;if(loreT<=0)$('lore').hidden=true}
   if(isNight&&gameT>20)tip('night');if(P.hp<45&&!P.dead)tip('lowhp');if(gateOpen&&zf>.5)tip('gate');if(W3(P.x))tip('w3');if(W4(P.x))tip('w4');if(W5(P.x)){tip('w5');if(Math.hypot(P.x-COLO.x,P.z-COLO.z)<40)tip('guards')}if(W6(P.x))tip('w6');if(W2(P.x)){tip('w2');if(tiers.axe>=4||tiers.sword>=4||gameT>600)tip('obelisks')}
@@ -207,5 +207,5 @@ function hud(){
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
   if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(dt);if(running&&!paused)furnTick(dt);if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP);vkAnimoi(V,{sp:0,ground:true},dt)}
-  updCam();if(running)hud();gfxFrame();renderer.render(scene,camera)}
+  updCam();if(running){hud();aaniPaivita(dt)}gfxFrame();renderer.render(scene,camera)}
 applyPoseTo(V,curP);updateGear();updSky(0);rebuildGrass();setGhost(PIECES[0].id);ghost.visible=false;loop();
