@@ -413,375 +413,375 @@
       "id": "ase-kirves-1",
       "nimi": "Ase: Kivikirves",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kirves-1.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3134 → 1455 kolmiota, 228 kt, mitat 0,12×0,82×0,37 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 4,1 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kirves-2",
       "nimi": "Ase: Rautakirves",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kirves-2.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 2952 → 1455 kolmiota, 196 kt, mitat 0,08×0,86×0,30 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 3,3 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kirves-3",
       "nimi": "Ase: Tähtikirves",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kirves-3.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3139 → 1454 kolmiota, 250 kt, mitat 0,10×0,88×0,36 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 4,0 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (tähti (sininen)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kirves-4",
       "nimi": "Ase: Huurrekirves",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kirves-4.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3154 → 1455 kolmiota, 329 kt, mitat 0,14×0,88×0,38 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 5,2 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (huurre (jäänsininen)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kirves-5",
       "nimi": "Ase: Suokirves",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kirves-5.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3154 → 1455 kolmiota, 230 kt, mitat 0,14×0,90×0,45 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 3,7 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (suo (vihreä)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kirves-6",
       "nimi": "Ase: Tulikirves",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kirves-6.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3154 → 1455 kolmiota, 270 kt, mitat 0,18×0,92×0,38 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 5,1 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (tuli (oranssi)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kirves-7",
       "nimi": "Ase: Kidekirves",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kirves-7.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 2698 → 1455 kolmiota, 325 kt, mitat 0,16×0,92×0,43 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 5,9 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (kide (violetti)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-miekka-2",
       "nimi": "Ase: Rautamiekka",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-miekka-2.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3130 → 1454 kolmiota, 214 kt, mitat 0,09×1,00×0,18 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 3,2 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-miekka-3",
       "nimi": "Ase: Tähtimiekka",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-miekka-3.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3152 → 1455 kolmiota, 252 kt, mitat 0,08×1,02×0,24 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 3,3 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (tähti (sininen)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-miekka-4",
       "nimi": "Ase: Huurremiekka",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-miekka-4.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3148 → 1455 kolmiota, 318 kt, mitat 0,13×1,04×0,27 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 3,3 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (huurre (jäänsininen)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-miekka-5",
       "nimi": "Ase: Suomiekka",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-miekka-5.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 2508 → 1454 kolmiota, 236 kt, mitat 0,12×1,04×0,21 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 2,8 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (suo (vihreä)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-miekka-6",
       "nimi": "Ase: Tulimiekka",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-miekka-6.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3144 → 1454 kolmiota, 264 kt, mitat 0,08×1,06×0,21 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 3,0 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (tuli (oranssi)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-miekka-7",
       "nimi": "Ase: Kidemiekka",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-miekka-7.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3112 → 1455 kolmiota, 298 kt, mitat 0,10×1,08×0,24 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, terä +Z. Kahvan säde 4,2 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Hehku: emissiveTexture HSV-maskista (kide (violetti)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kilpi-1",
       "nimi": "Kilpi: Puukilpi",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kilpi-1.glb",
       "budjetti": {
         "kolmiot": 1200,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 2998 → 1164 kolmiota, 227 kt, mitat 0,70×0,69×0,11 m (L×K×S). Sopimus: origo takapinnassa keskellä, etupinta (kupu) +Z, ylös +Y. Pelissä vasemman kämmenselän puolella kyynärvarren suuntaisesti; jousen kanssa selässä. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kilpi-2",
       "nimi": "Kilpi: Rautakilpi",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kilpi-2.glb",
       "budjetti": {
         "kolmiot": 1200,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 2916 → 1164 kolmiota, 204 kt, mitat 0,70×0,69×0,14 m (L×K×S). Sopimus: origo takapinnassa keskellä, etupinta (kupu) +Z, ylös +Y. Pelissä vasemman kämmenselän puolella kyynärvarren suuntaisesti; jousen kanssa selässä. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kilpi-3",
       "nimi": "Kilpi: Tähtikilpi",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kilpi-3.glb",
       "budjetti": {
         "kolmiot": 1200,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3148 → 1163 kolmiota, 267 kt, mitat 0,71×0,71×0,12 m (L×K×S). Sopimus: origo takapinnassa keskellä, etupinta (kupu) +Z, ylös +Y. Pelissä vasemman kämmenselän puolella kyynärvarren suuntaisesti; jousen kanssa selässä. Hehku: emissiveTexture HSV-maskista (tähti (sininen)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kilpi-4",
       "nimi": "Kilpi: Huurrekilpi",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kilpi-4.glb",
       "budjetti": {
         "kolmiot": 1200,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 2385 → 1164 kolmiota, 201 kt, mitat 0,72×0,71×0,15 m (L×K×S). Sopimus: origo takapinnassa keskellä, etupinta (kupu) +Z, ylös +Y. Pelissä vasemman kämmenselän puolella kyynärvarren suuntaisesti; jousen kanssa selässä. Hehku: emissiveTexture HSV-maskista (huurre (jäänsininen)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kilpi-5",
       "nimi": "Kilpi: Suokilpi",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kilpi-5.glb",
       "budjetti": {
         "kolmiot": 1200,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 2863 → 1164 kolmiota, 237 kt, mitat 0,72×0,71×0,10 m (L×K×S). Sopimus: origo takapinnassa keskellä, etupinta (kupu) +Z, ylös +Y. Pelissä vasemman kämmenselän puolella kyynärvarren suuntaisesti; jousen kanssa selässä. Hehku: emissiveTexture HSV-maskista (suo (vihreä)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kilpi-6",
       "nimi": "Kilpi: Tulikilpi",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kilpi-6.glb",
       "budjetti": {
         "kolmiot": 1200,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3154 → 1164 kolmiota, 270 kt, mitat 0,73×0,73×0,19 m (L×K×S). Sopimus: origo takapinnassa keskellä, etupinta (kupu) +Z, ylös +Y. Pelissä vasemman kämmenselän puolella kyynärvarren suuntaisesti; jousen kanssa selässä. Hehku: emissiveTexture HSV-maskista (tuli (oranssi)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-kilpi-7",
       "nimi": "Kilpi: Kidekilpi",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-kilpi-7.glb",
       "budjetti": {
         "kolmiot": 1200,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3076 → 1164 kolmiota, 275 kt, mitat 0,74×0,73×0,14 m (L×K×S). Sopimus: origo takapinnassa keskellä, etupinta (kupu) +Z, ylös +Y. Pelissä vasemman kämmenselän puolella kyynärvarren suuntaisesti; jousen kanssa selässä. Hehku: emissiveTexture HSV-maskista (kide (violetti)), voimakkuus pelissä ASE_HEHKU. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-jousi",
       "nimi": "Ase: Jousi",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-jousi.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3047 → 1455 kolmiota, 202 kt, mitat 0,06×0,95×0,22 m (L×K×S). Sopimus: origo kahvassa, raajat ±Y, selkä +Z; raajojen kärjet scene-extrasissa (ase.karjet), pelissä jänne Line-viivana kärjistä oikeaan käteen vedettäessä. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     },
     {
       "id": "ase-vasara",
       "nimi": "Työkalu: Vasara",
       "tyyppi": "esine",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/ase-vasara.glb",
       "budjetti": {
         "kolmiot": 1500,
         "kt": 350,
         "tekstuuri": 1024
       },
       "luukartta": "ei",
-      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lahde": "Meshy T2.5 (meshy-7 PBR) → tools/putki/aseet.py (Blender 5.2) → optimoi.mjs (JPEG, kvantisointi)",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
-      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3052 → 1454 kolmiota, 202 kt, mitat 0,17×0,66×0,28 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, lyöntipinta +Z. Kahvan säde 3,4 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
     }
   ]
 }

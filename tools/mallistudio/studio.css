@@ -36,6 +36,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .t-staging{background:#5a4510;color:#ffd666}
 .t-hyvaksytty{background:#1d4a24;color:#8af09a}
 .malli:disabled{opacity:.6}
+.lista .ryhma{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:10px 0 2px}
 
 .pudotus{display:block;border:2px dashed var(--edge);border-radius:8px;padding:16px 8px;text-align:center;cursor:pointer;font-size:14px}
 .pudotus.yli,body.raahaus .pudotus{border-color:var(--gold);background:rgba(230,182,92,.1)}

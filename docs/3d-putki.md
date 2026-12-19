@@ -401,6 +401,44 @@ Koko kokoaminen on skriptissä `tools/putki/rakenna-viikinki-v2.py` (käyttö sk
 - `optimoi.mjs` ajaa prunen asetuksella `keepExtras`. Tyhjät kiinnityspiste-nodet on merkitty extrasilla, jotta prune ei poista niitä.
 - Pelissä (`src/viikinki.js`): jousiluuasetukset luetaan GLB:n scenen extrasista (`jousiluut`), joten julkaisu ei tarvitse `tools/`-kansion JSONia. Lataus yrittää ensin `viikinki-v2`:ta ja sitten vanhaa `viikinki`:ä. Asusteet yhdistetään latauksessa vartaloverkkoon (yksi piirtokutsu); `asuste_puukko` jää erilliseksi ja pysyy tupessa. Työkalu- ja kypärärasioiden kierrot on kalibroitu vanhan viikingin asentoihin (`VK_RASIAT`). Jos rigiä muutetaan, kalibrointi pitää mitata uudelleen.
 
+
+### Resepti: aseet ja kilvet (22 mallia, `ase-*`)
+
+Aseet ovat manifestissa tyypillä `esine` ja luukartalla `ei`. Budjetti: aseet 1 500 kolmiota, kilvet 1 200, 350 kt, tekstuuri 1 024.
+
+**Mallin sopimus** (pelin `src/aseet.js` ja Mallistudio luottavat tähän):
+- Kirves, miekka ja vasara: origo on tarttumakohta kahvan keskilinjalla. Varsi on +Y:n suuntaan kärki ylöspäin, ja terä (vasaralla lyöntipinta) osoittaa +Z:aan.
+- Kilpi: origo on takapinnassa keskellä. Etupinta (kupu) on +Z:n puolella ja ylösmenevä suunta +Y.
+- Jousi: origo on kahvassa, raajat ±Y:n suuntaan ja selkä +Z:aan. Raajojen kärjet ovat scenen extrasissa (`ase.karjet`).
+- Mitat ovat pelin yksiköissä (`src/rigs.js`). Pelin GLB-viikingillä mallin metri on `VK.S` = 2,0 / 1,8 pelin yksikköä, joten ase näkyy kädessä 0,9-kertaisena viikingin metreihin verrattuna, samoin kuin vanhat koodiaseet.
+- Scenen extras `ase` (JSON): `tyyppi`, `pituus`/`halkaisija`, `ote_sade` (kahvan säde otteen kohdalla), `karjet` (jousi) ja `hehku` (tasot 3–7).
+- Tasojen 3–7 hehku on `emissiveTexture`, joka tehdään perusvärin HSV-maskista. Pelissä materiaalin `emissive` on valkoinen ja voimakkuus `ASE_HEHKU[hehku]`. Hehkut: tähti = sininen, huurre = jäänsininen, suo = vihreä, tuli = oranssi, kide = violetti.
+
+**Siivous** Blenderissä (suuntaus PCA:lla, decimate, tekstuurit, hehkumaski ja extras). Asetukset ovat tiedostossa `tools/putki/aseet.json`: pituus, otteen korkeus, hehkun sävyalue ja suunnan käännöt mallikohtaisesti.
+```
+/Applications/Blender.app/Contents/MacOS/Blender -b --python-exit-code 1 -P tools/putki/aseet.py -- \
+  --kaikki --kuvat /tmp/aseet-kuvat          # tai --id ase-kirves-3 (voi toistaa)
+```
+- Tulos tallentuu tiedostoon `assets/source/<id>/<id>-siivottu.glb`. `--kuvat` renderöi jokaisesta mallista sivu- ja kulmakuvan, joissa origo näkyy punaisena pallona. Tarkista niistä, että terä on +Z:n puolella ja kärki ylhäällä. Jos ei ole, lisää malliin `aseet.json`:ssa `kaanna_y` tai `kaanna_z`.
+- Tulosteen `[aseet] RAPORTTI {...}` kertoo kolmiot, mitat ja `ote_sade`n. Hehkun peittoalaa säädetään avaimilla `hehkut.<nimi>` (`savy`, `min_s`, `min_v`, `v_pct`, `vahvistus`).
+
+**Optimointi, tarkistus ja hyväksyntä:**
+```
+cd tools
+node putki/optimoi.mjs --id ase-kirves-3 --kuvamuoto jpeg --laatu 82 --kvantisoi --lahde "Meshy T2.5 → aseet.py → optimoi.mjs"
+node putki/tarkista.mjs --id ase-kirves-3
+node putki/hyvaksy.mjs --id ase-kirves-3 --kylla
+```
+- `--kvantisoi` lisää `KHR_mesh_quantization`in (sijainti 14, normaali 10, UV 12 bittiä). JPEG pakataan mozjpegillä. Molempia tarvitaan, jotta hehkuva ase pysyy alle 350 kt:n.
+- `tarkista.mjs` lukee `ase`-extrasin. Aseelta se ei vaadi jalkoja maahan eikä katsetta +Z:aan, mutta varoittaa, jos origo ei ole varren sisällä tai jos jouselta puuttuvat kärjet.
+
+**Pelissä** (`src/aseet.js`, kutsut `src/viikinki.js`:n `vkAnimoi`ssa):
+- Malli ladataan vasta, kun tasoa tarvitaan (`ladattuMalli`). Koodigeometria jää varalle ja näkyy latauksen ajan tai jos lataus epäonnistuu. Kopiot jakavat materiaalit, ja metallille tehdään yksi pieni PMREM-taivas.
+- GLB-viikingillä ase kiinnitetään käsiluuhun. Ote lasketaan lepoasennosta kerran kutakin kahvan sädettä kohti: kahvan keskilinja kulkee rystysten ja kämmenen välistä, ja jokaista sorminiveltä kierretään kahvan ympäri, kunnes sormi koskettaa kahvaa. Kiertymät sekoitetaan mixerin asentoon joka ruutu ennen jousiluita. Oikea ranne taipuu pikkusormen puolelle iskun vaiheen mukaan (`ASE_RANNE`), jotta terä johtaa iskua. Kilpeä kallistetaan ja siirretään (`ASE_KILPI`), jotta kyynärvarsi jää sen taakse. Jousen kanssa kilpi siirtyy selkään (`ASE_SELKA`). Jousen jänne on `Line`, ja vedettäessä sen keskikohta seuraa oikean käden etusormea.
+- Vanha koodiviikinki käyttää samoja GLB-aseita vanhoissa pivoteissa (varsi +Z, terä -Y).
+- Moninpeli: `net.js` lähettää myös kirveen ja miekan tason (`ax`, `sw`). Vanhat asiakkaat jättävät kentät huomiotta, ja puuttuva taso tarkoittaa koodiasetta.
+- Mallistudiossa aseet ovat omana ryhmänään. Ase-paneelin ruksi "Viikingin kädessä" näyttää aseen viikinki v2:n kädessä samalla otteella kuin pelissä, ja klippipainikkeilla voi vaihtaa animaatiota (jousi pysähtyy täyteen vetoon).
+
 ---
 
 ## 7. Tarkistuslista jokaiselle mallille

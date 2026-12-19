@@ -33,6 +33,8 @@ function tagSprite(txt,bubble){const c=document.createElement('canvas');c.width=
   const w=Math.min(500,g.measureText(txt).width+32);g.fillStyle=bubble?'rgba(241,232,212,.94)':'rgba(10,8,6,.6)';g.fillRect(256-w/2,14,w,64);g.fillStyle=bubble?'#1d140b':'#f1e8d4';g.fillText(txt,256,58);
   const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(3.2,.6,1);sp.renderOrder=20;return sp}
 function gearOn(v,gs){v.axe.visible=gs.tool==='axe';v.sword.visible=gs.tool==='sword';v.hammer.visible=gs.tool==='hammer';v.bow.visible=gs.tool==='bow';v.shield.visible=gs.sh>0;
+  // aseiden tasot GLB-malleille (src/aseet.js). Vanha asiakas ei lähetä ax/sw: 0 = koodilla piirretty ase kuten ennen.
+  v.aseTaso={axe:Math.max(0,gs.ax|0),sword:Math.max(0,gs.sw|0),shield:Math.max(0,gs.sh|0)};
   armorVis(v,Math.min(5,Math.max(0,gs.arm|0)))}
 function mpStatus(){if(!mpRoom){$('mpinfo').hidden=true;return}const n=mpRoom.peers().filter(p=>p.kind==='viewer').length;$('mpinfo').hidden=false;$('mpinfo').innerHTML='';const b=document.createElement('b');b.textContent='Peli '+mpCode;$('mpinfo').append(b,document.createTextNode(` · ${n} pelaaja${n===1?'':'a'} · Enter: viesti`))}
 async function startMP(code){$('mpmsg').textContent='Yhdistetään…';
@@ -48,13 +50,13 @@ function closeChat(){chatOpen=false;$('chat').hidden=true;$('chat').blur();lock(
 function updMP(dt){if(!mpRoom)return;for(const[k,g]of ghosts){if(g.gone){ghosts.delete(k);continue}if(g.seen===false&&!g.dead){scene.remove(g.m.g);g.gone=true;ghosts.delete(k)}g.seen=false}
   mpSendT-=dt;if(mpSendT<=0){mpSendT=1/15;const a=P.act;
     mpSend({n:($('mpname').value||'Viikinki').slice(0,16),x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),ry:+P.ry.toFixed(2),sp:+(P.lastSp||0).toFixed(1),g:P.ground?1:0,
-      ak:a?a.kind:'',at:a?+a.t.toFixed(2):0,blk:P.block?1:0,drw:P.drawing?1:0,dead:P.dead?1:0,tool:P.tool,arm:tiers.armor,sh:tiers.shield})}
+      ak:a?a.kind:'',at:a?+a.t.toFixed(2):0,blk:P.block?1:0,drw:P.drawing?1:0,dead:P.dead?1:0,tool:P.tool,arm:tiers.armor,sh:tiers.shield,ax:tiers.axe,sw:tiers.sword})}
   if(!myPeer){const me=mpRoom.peers().find(p=>p.sameTab);if(me)myPeer=me.peer}
   const seenG=new Set();
   for(const p of mpRoom.peers()){if(p.sameTab||p.kind!=='viewer')continue;const q=p.presence||{};try{mpApply(p,q,seenG)}catch(err){}if(typeof q.x!=='number'||!isFinite(q.x)||!isFinite(q.z))continue;
     let rm=remotes.get(p.peer);if(!rm){const v=makeViking();scene.add(v.g);rm={v,cur:pose(REST),tg:pose(REST),ph:0,x:q.x,y:+q.y||0,z:q.z,ry:+q.ry||0,name:'',gk:'',msgAt:0,tag:null,bub:null};remotes.set(p.peer,rm);v.g.position.set(q.x,rm.y,q.z)}
     const nm=String(q.n||'Viikinki').slice(0,16);if(nm!==rm.name){rm.name=nm;if(rm.tag)rm.v.g.remove(rm.tag);rm.tag=tagSprite(nm,false);rm.tag.position.y=2.3;rm.v.g.add(rm.tag)}
-    const gk=[q.tool,q.arm,q.sh].join('|');if(gk!==rm.gk){rm.gk=gk;gearOn(rm.v,{tool:String(q.tool),arm:+q.arm||0,sh:+q.sh||0})}
+    const gk=[q.tool,q.arm,q.sh,q.ax,q.sw].join('|');if(gk!==rm.gk){rm.gk=gk;gearOn(rm.v,{tool:String(q.tool),arm:+q.arm||0,sh:+q.sh||0,ax:+q.ax||0,sw:+q.sw||0})}
     const m=q.msg;if(m&&typeof m.t==='string'&&+m.at!==rm.msgAt){rm.msgAt=+m.at;if(rm.bub)rm.v.g.remove(rm.bub);rm.bub=tagSprite(m.t.slice(0,80),true);rm.bub.position.y=2.85;rm.v.g.add(rm.bub);rm.bubT=7;toast(rm.name+': '+m.t.slice(0,80))}
     if(rm.bub){rm.bubT-=dt;if(rm.bubT<=0){rm.v.g.remove(rm.bub);rm.bub=null}}
     rm.dead=!!q.dead;rm.peer=p.peer;const k=1-Math.pow(.002,dt);rm.x=lerp(rm.x,q.x,k);rm.y=lerp(rm.y,+q.y||0,k);rm.z=lerp(rm.z,q.z,k);rm.ry=lerpAng(rm.ry,+q.ry||0,k);

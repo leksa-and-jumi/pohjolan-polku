@@ -221,7 +221,8 @@ const vkKirjekuori=(t,sis,ulos)=>clamp(t/sis)*clamp((1-t)/ulos);
 
 /* Joka ruutu: s = {sp, run, ground, vy, ak, at, blk, drw, draw, dead, aim}. Kutsutaan applyPoseTo:n jälkeen. */
 function vkAnimoi(v,s,dt){
-  if(!v.glb&&!(VK.valmis&&vkPuku(v)))return;
+  if(typeof aseetPaivita==='function')aseetPaivita(v,s,dt);   // aseet GLB-malleina (src/aseet.js), myös koodiviikingille
+  if(!v.glb&&!(VK.valmis&&vkPuku(v))){if(typeof aseJanne==='function')aseJanne(v,s);return}
   const G=v.glb,K=VK.klipit,on=n=>!!K[n],P_=G.paino;
   // 1) perustila: idle / walk / run / jump, ylävartalolle lisäksi block ja bow
   let kanta='idle';if(s.dead)kanta=on('death')?'death':on('hurt')?'hurt':'idle';else if(!s.ground&&on('jump'))kanta='jump';else if(s.sp>.1)kanta=s.sp<3.2&&on('walk')?'walk':on('run')?'run':'walk';
@@ -259,12 +260,15 @@ function vkAnimoi(v,s,dt){
   if(wBow>.01&&s.aim&&G.sp2)vkKierra(G,G.sp2,VK_Z,clamp(s.aim,-.8,.8)*wBow)
   // 6) TAP/PUNCH ilman klippiä: ylävartalo varjoluurangosta
   if(actN&&!actK&&wAct>0)vkKohdista(v,wAct);
+  // 6b) ote: sormet kahvan ympärille (src/aseet.js), mixerin jälkeen ja ennen jousiluita
+  if(typeof aseOte==='function')aseOte(v,s,dt);
   // 7) v2: jousiluut ja kasvot. Järjestys: mixer -> maailmamatriisit -> kasvot -> jousiluut (kutsujan pitää asettaa
   // v.g:n paikka ja kierto ennen tätä, jotta jouset näkevät tämän ruudun liikkeen).
   if(G.jousi){const vuoro=vkJousiVuoro(v,G,dt);
     if(vuoro||G.oma)G.juuri.updateWorldMatrix(true,true);   // muiden pelaajien katse on vapaa, joten niille riittää jousivuoro
     vkKasvot(G,s,dt,wHurt,wAct,actN);
     if(vuoro){G.jousi.paivita(G.dtK);G.dtK=0}}
+  if(typeof aseJanne==='function')aseJanne(v,s);
 }
 // Kiertää luuta mallin akselin (juuren koordinaatistossa) ympäri
 function vkKierra(G,luu,akseli,kulma){const qm=vkMalliQ(luu.parent,G.juuri,G.qc),inv=G.qb.copy(qm).invert();
