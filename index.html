@@ -6,7 +6,8 @@
 <title>Pohjolan polku</title>
 <meta name="claude:search" content="3D-seikkailu- ja selviytymispeli selaimessa, jossa viikinki aloittaa tyhjin käsin metsäisellä saarella. Pelaaja kerää oksia ja kiviä, valmistaa kirveen, vasaran, miekan, kilven ja panssarin, rakentaa hirsitaloja ja taistelee peikkoja, susia ja luurankosotureita vastaan. Vuoripeikon kukistaminen antaa avaimen Mustan metsän porttiin, jonka takana on vahvempia vihollisia, tähtirautaa ja viimeinen vastus, Varjojarl. Toinen maailma, Huurremaa, on talvinen vuoristo, jossa on jäägolemeja, yetejä, jäälepakoita, jousi ja nuolet, sängyt sekä Jäälohikäärme. Tunnelmallinen grafiikka, jossa on varjot, tuuli, sumu sekä päivä ja yö.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
@@ -19,43 +20,50 @@
 </div>
 <div id="lataus" role="status">
 <div class="otsikko" data-nt>Pohjolan polku</div>
-<div class="latauspalkki"><i id="latauspalkki"></i></div>
+<img class="koriste" src="assets/kuvat/ui/koriste-2.webp" alt="" width="480" height="89" decoding="async">
+<div class="latauspalkki" aria-hidden="true"><i id="latauspalkki"></i></div>
 <p>Ladataan maailmaa…</p>
 <small id="latashidas" hidden>Tämä voi kestää hetken hitaalla yhteydellä.</small>
+<p id="vinkki" class="vinkki"></p>
 </div>
 <div id="card">
+<header class="logo">
 <h1 data-nt>Pohjolan polku</h1>
-<p class="sub">Heräät tyhjin käsin tuntemattomalta saarelta. Kerää oksia ja kiviä, valmista työkalut ja aseet, rakenna talo ja kukista Vuoripeikko. Sen avaimella pääset Mustaan metsään, jossa vaanii vielä vahvempi vihollinen.</p>
+<img class="koriste" src="assets/kuvat/ui/koriste-2.webp" alt="" width="480" height="89" decoding="async">
+</header>
+<p class="sub">Heräät vieraalta saarelta tyhjin käsin, meri selän takana. Veistä kirves, nosta katto pääsi päälle ja herätä Vuoripeikko – sen avain avaa tien Mustaan metsään.</p>
+<div id="cpanel" class="paneeli">
+<span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 <div id="mainv">
 <button id="jatka" hidden></button>
-<h3 class="sec">Maailmat</h3>
+<h2 class="sec">Maailmasi</h2>
 <div id="wlist"><p class="dim">Ladataan maailmaa…</p></div>
-<div class="row"><button id="newworld" disabled>Uusi maailma</button><button id="setbtn" class="alt">Asetukset</button></div>
-<div id="mp"><b>Moninpeli kavereiden kanssa</b>
-<div class="row"><label>Nimesi<input id="mpname" maxlength="16" autocomplete="off"></label></div>
-<div class="row"><button id="mpnew" class="alt">Luo peli</button><input id="mpcode" maxlength="6" placeholder="KOODI" autocomplete="off" aria-label="Pelikoodi"><button id="mpjoin" class="alt">Liity koodilla</button></div>
-<small id="mpmsg">Luo peli ja kerro koodi kavereille. Kaverit tarvitsevat oman Claude-tilin, ja sinun pitää jakaa peli heille.</small></div>
-<small id="loadmsg">Peli toimii tietokoneella näppäimistöllä ja hiirellä. Edistyminen tallentuu tähän selaimeen.</small>
+<div class="row"><button id="newworld" class="alt" disabled>Uusi maailma</button><button id="setbtn" class="alt">Asetukset</button></div>
+<hr class="solmu">
+<div id="mp"><h2 class="sec">Pelaa kavereiden kanssa</h2>
+<div class="row mprivi"><label>Nimesi<input id="mpname" maxlength="16" autocomplete="off"></label><button id="mpnew" class="alt">Luo peli</button></div>
+<div class="row mprivi"><input id="mpcode" maxlength="6" placeholder="KOODI" autocomplete="off" aria-label="Pelikoodi"><button id="mpjoin" class="alt">Liity koodilla</button></div>
+<small id="mpmsg">Luo peli ja kerro koodi kavereille. He tarvitsevat oman Claude-tilin, ja sinun on jaettava peli heille.</small></div>
 </div>
 <div id="nwv" hidden>
-<h3 class="sec">Uusi maailma</h3>
-<label class="fld">Maailman nimi<input id="nwname" maxlength="24" autocomplete="off"></label>
-<h3 class="sec">Vaikeustaso</h3><div id="nwdiff" class="diffs"></div>
-<small id="nwmsg" class="warn"></small>
-<div class="row"><button id="nwok">Luo maailma</button><button id="nwcancel" class="alt">Peruuta</button></div>
+<h2 class="sec">Uusi maailma</h2>
+<label class="fld">Maailman nimi<input id="nwname" maxlength="24" autocomplete="off" placeholder="Esim. Korpinsaari"></label>
+<h2 class="sec">Vaikeustaso</h2><div id="nwdiff" class="diffs"></div>
+<small id="nwmsg" class="warn" role="alert"></small>
+<div class="row"><button id="nwok">Luo ja aloita</button><button id="nwcancel" class="alt">Peruuta</button></div>
 </div>
 <div id="wsv" hidden>
-<h3 class="sec">Maailman asetukset</h3>
+<h2 class="sec">Maailman asetukset</h2>
 <label class="fld">Maailman nimi<input id="wsname" maxlength="24" autocomplete="off"></label>
-<h3 class="sec">Vaikeustaso</h3><div id="wsdiff" class="diffs"></div>
-<small id="wsmsg" class="warn"></small>
+<h2 class="sec">Vaikeustaso</h2><div id="wsdiff" class="diffs"></div>
+<small id="wsmsg" class="warn" role="alert"></small>
 <div class="row"><button id="wsok">Tallenna</button><button id="wsback" class="alt">Takaisin</button><button id="wsdel" class="alt danger">Poista maailma</button></div>
 </div>
 <div id="setv" hidden>
-<h3 class="sec">Kieli</h3><div id="langs" class="diffs lang" data-nt></div>
-<h3 class="sec">Grafiikka</h3><div id="sgfx" class="diffs gfx"></div><small id="sgfxmsg" class="warn" hidden></small>
-<h3 class="sec">Äänet</h3><div id="saani" class="aanet"></div>
-<h3 class="sec">Näin pelaat</h3>
+<h2 class="sec">Kieli</h2><div id="langs" class="diffs lang" data-nt></div>
+<h2 class="sec">Grafiikka</h2><div id="sgfx" class="diffs gfx"></div><small id="sgfxmsg" class="warn" hidden></small>
+<h2 class="sec">Äänet</h2><div id="saani" class="aanet"></div>
+<h2 class="sec">Näin pelaat</h2>
 <ol class="guide">
 <li>Kerää oksia ja kiviä kävelemällä niiden yli. Avaa valmistus Tab-näppäimellä ja tee ensin kivikirves.</li>
 <li>Kaada puita ja louhi kiviä. Tee vasara ja rakenna talo, nuotio ja sänky. Sängyssä nukut yön yli, ja kuoltuasi heräät siitä.</li>
@@ -64,8 +72,8 @@
 <li>Korppi Kraak antaa vinkkejä matkan varrella. Tehtävä näkyy vasemmassa yläkulmassa, ja kompassi näyttää suunnan.</li>
 <li>Paina P tai Esc pysäyttääksesi pelin. Tauolla voit vaihtaa vaikeustasoa tai tallentaa ja lopettaa.</li>
 </ol>
-<h3 class="sec">Ohjaimet</h3>
-<ul>
+<h2 class="sec">Ohjaimet</h2>
+<ul class="ohjaimet">
 <li><kbd>W A S D</kbd></li><li>Liiku · <kbd>Vaihto</kbd> juokse · <kbd>Välilyönti</kbd> hyppää</li>
 <li><kbd>Hiiri</kbd></li><li>Kamera · vasen nappi lyö · oikea nappi torjuu kilvellä</li>
 <li><kbd>Tab</kbd></li><li>Valmistusvalikko: aseet, työkalut, kilvet ja panssarit</li>
@@ -75,6 +83,8 @@
 </ul>
 <div class="row"><button id="setback">Takaisin</button></div>
 </div>
+</div>
+<small id="loadmsg">Pelataan näppäimistöllä ja hiirellä. Edistys tallentuu tähän selaimeen.</small>
 </div>
 </div>
 
@@ -107,7 +117,7 @@
 <div class="frow"><span>Tähtirauta valmiina</span><b id="fout">0</b><button id="ftake">Ota tähtirauta</button></div>
 <p class="have" id="fhave"></p><p class="have">Yksi tähtimalmi sulaa kolmella puulla. Uuniin mahtuu 10 malmia ja 20 puuta.</p></div></div>
 <div id="fade"></div><div id="verho"></div>
-<div id="over" hidden><div class="pn"><h2 id="oh"></h2><p id="op"></p><button id="ob">Jatka</button><div id="pausex" hidden><h3 class="sec">Vaikeustaso</h3><div id="pdiff" class="diffs"></div><h3 class="sec">Grafiikka</h3><div id="pgfx" class="diffs gfx"></div><small id="pgfxmsg" class="warn" hidden></small><h3 class="sec">Äänet</h3><div id="paani" class="aanet"></div><div id="devx" hidden><h3 class="sec">Tekijän pikamatka</h3><div id="devj" class="diffs lang"></div></div><button id="pquit" class="alt">Tallenna ja lopeta</button></div></div></div>
+<div id="over" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="vieritys"><h2 id="oh"></h2><p id="op"></p><button id="ob">Jatka</button><div id="pausex" hidden><h3 class="sec">Vaikeustaso</h3><div id="pdiff" class="diffs"></div><h3 class="sec">Grafiikka</h3><div id="pgfx" class="diffs gfx"></div><small id="pgfxmsg" class="warn" hidden></small><h3 class="sec">Äänet</h3><div id="paani" class="aanet"></div><div id="devx" hidden><h3 class="sec">Tekijän pikamatka</h3><div id="devj" class="diffs lang"></div></div><button id="pquit" class="alt">Tallenna ja lopeta</button></div></div></div></div>
 
 <script src="src/i18n.js"></script>
 <script src="src/valikko.js"></script>

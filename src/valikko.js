@@ -23,6 +23,10 @@ const el=id=>document.getElementById(id);
 function edistys(p){const b=el('latauspalkki');if(b)b.style.transform='scaleX('+Math.max(.04,Math.min(1,p)).toFixed(3)+')'}
 document.addEventListener('load',e=>{if(V.valmis||!e.target||e.target.tagName!=='SCRIPT')return;V.osat++;edistys(.08+.84*(1-Math.exp(-V.osat/7)))},true);
 edistys(.06);
+// Latausruudun vinkki (i18n.js kääntää tekstin, kun se lisätään sivulle)
+const VINKIT=['Sänky on myös herätyspaikkasi: kuoltuasi heräät siitä.','Pidä hiiren oikeaa nappia pohjassa, niin kilpi torjuu iskun.',
+  'Kaksi suden päätä uhrialttarilla herättää Vuoripeikon.','Tab avaa valmistuksen. Tee ensin kivikirves.','Korppi Kraak tietää, minne kannattaa kulkea seuraavaksi.'];
+{const v=el('vinkki');if(v)v.textContent=VINKIT[Math.floor(Math.random()*VINKIT.length)]}
 // Hidas yhteys: lisärivi muutaman sekunnin jälkeen
 V.hidasT=setTimeout(()=>{const h=el('latashidas');if(h&&!V.valmis)h.hidden=false},7000);
 
