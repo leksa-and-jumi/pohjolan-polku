@@ -1,0 +1,5 @@
+# Primitive stone axe (pelaajan ase/työkalu, 19.12.2026). #-rivit eivät mene kehotteeseen.
+A single primitive stone axe prop for a 3D game: a one-handed primitive survival axe: a sharp knapped grey flint stone head tightly lashed with rawhide leather strips into a split rough wooden haft, bark still on parts of the haft.
+Realistic proportions, sturdy handle that a hand can grip.
+Stylized 3D game asset in the style of a dark Nordic survival game like Valheim: chunky readable low-poly shapes with hand-painted, slightly gritty, weathered textures, dark muted palette, believable worn materials, not cartoonish, not cute, no plastic look. The single object alone, complete and fully visible with margin around it, shown upright from a slight three-quarter angle, centred. Soft even neutral studio lighting, no cast shadows, plain light grey background, no text, no watermark, no hands, no character, no stand or base.
+Avoid: extra blades, broken or bent shapes, multiple objects, text, ornament clutter, photorealism, cartoon style.

@@ -408,6 +408,380 @@
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-18",
       "muistiinpanot": "ET.boss2 (rig jarl, sc 2.3). Konseptit 18.12., Leo valitsee."
+    },
+    {
+      "id": "ase-kirves-1",
+      "nimi": "Ase: Kivikirves",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kirves-2",
+      "nimi": "Ase: Rautakirves",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kirves-3",
+      "nimi": "Ase: Tähtikirves",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kirves-4",
+      "nimi": "Ase: Huurrekirves",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kirves-5",
+      "nimi": "Ase: Suokirves",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kirves-6",
+      "nimi": "Ase: Tulikirves",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kirves-7",
+      "nimi": "Ase: Kidekirves",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-miekka-2",
+      "nimi": "Ase: Rautamiekka",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-miekka-3",
+      "nimi": "Ase: Tähtimiekka",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-miekka-4",
+      "nimi": "Ase: Huurremiekka",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-miekka-5",
+      "nimi": "Ase: Suomiekka",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-miekka-6",
+      "nimi": "Ase: Tulimiekka",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-miekka-7",
+      "nimi": "Ase: Kidemiekka",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kilpi-1",
+      "nimi": "Kilpi: Puukilpi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1200,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kilpi-2",
+      "nimi": "Kilpi: Rautakilpi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1200,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kilpi-3",
+      "nimi": "Kilpi: Tähtikilpi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1200,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kilpi-4",
+      "nimi": "Kilpi: Huurrekilpi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1200,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kilpi-5",
+      "nimi": "Kilpi: Suokilpi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1200,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kilpi-6",
+      "nimi": "Kilpi: Tulikilpi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1200,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-kilpi-7",
+      "nimi": "Kilpi: Kidekilpi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1200,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-jousi",
+      "nimi": "Ase: Jousi",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
+    },
+    {
+      "id": "ase-vasara",
+      "nimi": "Työkalu: Vasara",
+      "tyyppi": "esine",
+      "tila": "suunnitteilla",
+      "tiedosto": null,
+      "budjetti": {
+        "kolmiot": 1500,
+        "kt": 350,
+        "tekstuuri": 1024
+      },
+      "luukartta": "ei",
+      "lahde": "Meshy: Nano Banana Pro -konsepti → Meshy image to 3D",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-19",
+      "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian)."
     }
   ]
 }
