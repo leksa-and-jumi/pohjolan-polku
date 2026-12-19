@@ -647,6 +647,115 @@
           "tarkistettava": true
         }
       ]
+    },
+    "varjojarl": {
+      "luukartta": "humanoidi",
+      "klipit": [
+        {
+          "peli": "idle",
+          "meshy_id": 253,
+          "meshy_avain": "Idle_13",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Seisoo, huojuu raskaasti."
+        },
+        {
+          "peli": "walk",
+          "meshy_id": 669,
+          "meshy_avain": "Slow_Orc_Walk_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Raskas laahustava kävely paikallaan."
+        },
+        {
+          "peli": "run",
+          "meshy_id": 658,
+          "meshy_avain": "run_fast_2_inplace",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Juoksu pelaajaa kohti."
+        },
+        {
+          "peli": "combat_idle",
+          "meshy_id": 89,
+          "meshy_avain": "Combat_Stance",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Valmiusasento."
+        },
+        {
+          "peli": "combo",
+          "meshy_id": 105,
+          "meshy_avain": "Triple_Combo_Attack",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kolmen iskun sarja (atk combo)."
+        },
+        {
+          "peli": "spin",
+          "meshy_id": 238,
+          "meshy_avain": "Axe_Spin_Attack",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Pyörähdysisku (atk spin)."
+        },
+        {
+          "peli": "bolts",
+          "meshy_id": 125,
+          "meshy_avain": "Charged_Spell_Cast",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Varjosalamat (atk bolts)."
+        },
+        {
+          "peli": "leap",
+          "meshy_id": 382,
+          "meshy_avain": "Jump_and_Slam_Back_Down",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Hyppy ja maahan lyönti (atk leap)."
+        },
+        {
+          "peli": "roar",
+          "meshy_id": 386,
+          "meshy_avain": "Zombie_Scream",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Nousee haudasta / karjaisee."
+        },
+        {
+          "peli": "death",
+          "meshy_id": 187,
+          "meshy_avain": "Knock_Down",
+          "era": 1,
+          "tarkistettava": true,
+          "kuvaus": "Kaatuu."
+        },
+        {
+          "peli": "hurt",
+          "meshy_id": 178,
+          "meshy_avain": "Hit_Reaction",
+          "era": 2,
+          "tarkistettava": true,
+          "kuvaus": "Osuman nytkähdys."
+        },
+        {
+          "peli": "summon",
+          "meshy_id": 129,
+          "meshy_avain": "mage_soell_cast",
+          "era": 2,
+          "tarkistettava": true,
+          "kuvaus": "Kutsuu luusoturit (atk summon)."
+        },
+        {
+          "peli": "slash",
+          "meshy_id": 219,
+          "meshy_avain": "Right_Hand_Sword_Slash",
+          "era": 2,
+          "tarkistettava": true,
+          "kuvaus": "Yksittäinen miekan isku (varalla)."
+        }
+      ]
     }
   }
 }
