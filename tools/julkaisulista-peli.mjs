@@ -8,6 +8,10 @@
 //  - tools/peli-blobit.json nimellä blobit.json, jos se on olemassa
 //  - maastotekstuurit assets/textures/*.jpg tavallisina tiedostoina (src/maasto.js; ~1,9 Mt). Jos kartassa
 //    on niille /_blob/-osoite, peli käyttää sitä; muuten suhteellista polkua.
+//  - valikon juliste ja muut kuvat assets/kuvat/*.jpg (src/valikko.js, index.html; repossa)
+//  - valikon taustavideo assets/video/valikko.mp4, JOS se on olemassa (gitignoroitu, tehdään työkalulla
+//    tools/elokuva/valikkovideo.py). Jos kartassa on avain assets/video/valikko.mp4 (/_blob/-osoite), peli hakee
+//    videon sieltä eikä tiedostoa tarvitse julkaista tavallisena tiedostona. Ilman videota valikko näyttää julisteen.
 //
 // GLB-malleja EI listata: artifakti ei jaa .glb-tiedostoja tavallisina tiedostoina, ja julkaisu hylkää ne.
 // Mallit (assets/models/*.glb) ladataan artifaktin assets-tiedostoiksi (upload_asset), ja niiden
@@ -47,6 +51,10 @@ for (const t of readdirSync(join(JUURI, 'src')).sort()) if (!t.startsWith('.') &
 const tekstuurit = join(JUURI, 'assets', 'textures');
 if (existsSync(tekstuurit)) for (const t of readdirSync(tekstuurit).sort()) if (/\.(jpe?g|png|webp)$/i.test(t)) lisaa('assets/textures/' + t);
 
+// Valikon juliste (src/valikko.js): kuvat sellaisinaan
+const kuvat = join(JUURI, 'assets', 'kuvat');
+if (existsSync(kuvat)) for (const t of readdirSync(kuvat).sort()) if (/\.(jpe?g|png|webp)$/i.test(t)) lisaa('assets/kuvat/' + t);
+
 // index.html:n paikalliset viittaukset (ulkoiset https://-osoitteet ja #-ankkurit ohitetaan)
 const html = readFileSync(join(JUURI, 'index.html'), 'utf8');
 for (const m of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
@@ -70,6 +78,14 @@ if (existsSync(mallit)) {
     const as = 'assets/models/' + t, b = blobit[as];
     if (!(typeof b === 'string' && b.startsWith('/_blob/'))) console.error(`HUOM: ${as} puuttuu tools/peli-blobit.json:sta. Lataa se upload_assetilla ja lisää osoite.`);
   }
+}
+
+// Valikon taustavideo (valinnainen, gitignoroitu): tavallisena tiedostona, ellei blob-kartassa ole sille osoitetta
+{
+  const as = 'assets/video/valikko.mp4', b = blobit[as];
+  if (typeof b === 'string' && b.startsWith('/_blob/')) { /* haetaan blobista */ }
+  else if (onTiedosto(join(JUURI, as))) lisaa(as);
+  else console.error(`HUOM: ${as} puuttuu (valinnainen). Valikko näyttää julisteen. Tee video: tools/elokuva/valikkovideo.py`);
 }
 
 // Äänet (src/aanet.js): assets/aanet/paketit/<avain>.json -> blob-kartan avain assets/aanet/<avain>.json

@@ -6,37 +6,28 @@
 <title>Pohjolan polku</title>
 <meta name="claude:search" content="3D-seikkailu- ja selviytymispeli selaimessa, jossa viikinki aloittaa tyhjin käsin metsäisellä saarella. Pelaaja kerää oksia ja kiviä, valmistaa kirveen, vasaran, miekan, kilven ja panssarin, rakentaa hirsitaloja ja taistelee peikkoja, susia ja luurankosotureita vastaan. Vuoripeikon kukistaminen antaa avaimen Mustan metsän porttiin, jonka takana on vahvempia vihollisia, tähtirautaa ja viimeinen vastus, Varjojarl. Toinen maailma, Huurremaa, on talvinen vuoristo, jossa on jäägolemeja, yetejä, jäälepakoita, jousi ja nuolet, sängyt sekä Jäälohikäärme. Tunnelmallinen grafiikka, jossa on varjot, tuuli, sumu sekä päivä ja yö.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 
-<div id="menu">
-<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14202e"/><stop offset=".55" stop-color="#3b4b5e"/><stop offset=".8" stop-color="#c8794a"/><stop offset="1" stop-color="#e3a25e"/></linearGradient>
-<symbol id="pn" viewBox="0 0 40 100"><path d="M20 0 30 22 25 22 35 44 28 44 40 70 23 70 23 100 17 100 17 70 0 70 12 44 5 44 15 22 10 22Z"/></symbol>
-</defs>
-<rect width="1200" height="700" fill="url(#sk)"/>
-<circle cx="860" cy="470" r="60" fill="#f6c27a" opacity=".85"/>
-<path d="M0 520 140 380 230 450 380 300 520 440 640 340 780 470 900 360 1050 460 1200 350 1200 700 0 700Z" fill="#3a4757"/>
-<path d="M380 300 420 340 400 345 440 375 520 440 500 380 470 360 430 330Z" fill="#c7d2dc" opacity=".7"/>
-<path d="M0 600 200 500 330 560 470 480 620 570 760 500 930 580 1080 510 1200 560 1200 700 0 700Z" fill="#26313c"/>
-<g fill="#0b0f0e"><path d="M960 610V470h8v-20l8 20h8v-30l8 30h8v-20l8 20h8v-25l8 25h8v-20l8 20h8v140Z"/><rect x="990" y="545" width="50" height="65" fill="#3b2450"/><circle cx="1015" cy="520" r="6" fill="#b06cff"/></g>
-<g fill="#121b16">
-<use href="#pn" x="560" y="470" width="50" height="125"/><use href="#pn" x="600" y="440" width="64" height="160"/><use href="#pn" x="650" y="490" width="44" height="110"/>
-<use href="#pn" x="20" y="470" width="56" height="140"/><use href="#pn" x="80" y="500" width="44" height="110"/><use href="#pn" x="130" y="450" width="62" height="155"/>
-<use href="#pn" x="190" y="490" width="46" height="115"/><use href="#pn" x="240" y="460" width="58" height="145"/><use href="#pn" x="300" y="505" width="40" height="100"/>
-<use href="#pn" x="350" y="475" width="52" height="130"/><use href="#pn" x="410" y="495" width="44" height="110"/><use href="#pn" x="460" y="460" width="60" height="150"/><use href="#pn" x="515" y="500" width="42" height="105"/>
-</g>
-<g fill="#0f1511"><path d="M720 610V545l60-40 60 40v65Z"/><path d="M705 552l75-55 75 55-8 6-67-49-67 49Z" fill="#3b2a18"/><rect x="768" y="572" width="24" height="38" fill="#e29a4a" opacity=".8"/></g>
-<rect y="610" width="1200" height="90" fill="#0d130f"/>
-<g fill="#0d130f"><circle cx="905" cy="560" r="9"/><path d="M893 568h24l6 44h-36Z"/><circle cx="896" cy="560" r="6"/></g>
-</svg>
+<div id="menu" class="lataa">
+<div id="mtausta" aria-hidden="true">
+<img id="juliste" src="assets/kuvat/valikko-juliste.jpg" alt="" decoding="async">
+<video id="mvideo" muted loop playsinline autoplay preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+<div class="vinjetti"></div>
+</div>
+<div id="lataus" role="status">
+<div class="otsikko" data-nt>Pohjolan polku</div>
+<div class="latauspalkki"><i id="latauspalkki"></i></div>
+<p>Ladataan maailmaa…</p>
+<small id="latashidas" hidden>Tämä voi kestää hetken hitaalla yhteydellä.</small>
+</div>
 <div id="card">
-<h1>Pohjolan polku</h1>
+<h1 data-nt>Pohjolan polku</h1>
 <p class="sub">Heräät tyhjin käsin tuntemattomalta saarelta. Kerää oksia ja kiviä, valmista työkalut ja aseet, rakenna talo ja kukista Vuoripeikko. Sen avaimella pääset Mustaan metsään, jossa vaanii vielä vahvempi vihollinen.</p>
 <div id="mainv">
+<button id="jatka" hidden></button>
 <h3 class="sec">Maailmat</h3>
 <div id="wlist"><p class="dim">Ladataan maailmaa…</p></div>
 <div class="row"><button id="newworld" disabled>Uusi maailma</button><button id="setbtn" class="alt">Asetukset</button></div>
@@ -115,10 +106,11 @@
 <div class="fbarw"><div id="fbar"></div></div><p id="fstat" class="fst"></p>
 <div class="frow"><span>Tähtirauta valmiina</span><b id="fout">0</b><button id="ftake">Ota tähtirauta</button></div>
 <p class="have" id="fhave"></p><p class="have">Yksi tähtimalmi sulaa kolmella puulla. Uuniin mahtuu 10 malmia ja 20 puuta.</p></div></div>
-<div id="fade"></div>
+<div id="fade"></div><div id="verho"></div>
 <div id="over" hidden><div class="pn"><h2 id="oh"></h2><p id="op"></p><button id="ob">Jatka</button><div id="pausex" hidden><h3 class="sec">Vaikeustaso</h3><div id="pdiff" class="diffs"></div><h3 class="sec">Grafiikka</h3><div id="pgfx" class="diffs gfx"></div><small id="pgfxmsg" class="warn" hidden></small><h3 class="sec">Äänet</h3><div id="paani" class="aanet"></div><div id="devx" hidden><h3 class="sec">Tekijän pikamatka</h3><div id="devj" class="diffs lang"></div></div><button id="pquit" class="alt">Tallenna ja lopeta</button></div></div></div>
 
 <script src="src/i18n.js"></script>
+<script src="src/valikko.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js"></script>

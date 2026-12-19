@@ -8,6 +8,9 @@ try{worlds=JSON.parse(localStorage.getItem(WK)||'[]');if(!Array.isArray(worlds))
 if(!worlds.length){try{const old=localStorage.getItem(SAVE);if(old&&JSON.parse(old).inv){const id='w'+Date.now().toString(36);localStorage.setItem('pp-w-'+id,old);worlds.push({id,name:window.PPI?PPI.t('Oma maailma'):'Oma maailma',diff:'normal',t:Date.now()});saveW()}}catch(e){}}
 function play(w){if(started)return;started=true;curW=w;DIFF=w.diff||'normal';const sv=loadWorld(w.id);if(sv)applySave(sv);w.t=Date.now();saveW();begin()}
 function renderWorlds(){const L=$('wlist');L.innerHTML='';const ws=[...worlds].sort((a,b)=>(b.t||0)-(a.t||0));
+  // Jatka: viimeksi pelattu maailma isona pääpainikkeena
+  const J=$('jatka'),jw=ws.find(w=>loadWorld(w.id));J.hidden=!jw;if(jw){J.innerHTML='';const s=document.createElement('span');s.textContent='Jatka';
+    const n=document.createElement('small');n.setAttribute('data-nt','');n.textContent=jw.name;J.append(s,n);J.onclick=()=>play(jw)}
   if(!ws.length){const p=document.createElement('p');p.className='dim';p.textContent='Sinulla ei ole vielä maailmoja. Luo ensimmäinen!';L.appendChild(p);return}
   for(const w of ws){const r=document.createElement('div');r.className='wrow';const wi=document.createElement('div');wi.className='wi';
     const b=document.createElement('b');b.setAttribute('data-nt','');b.textContent=w.name;const s1=document.createElement('small');s1.textContent='Vaikeustaso: '+dName(w.diff);const s2=document.createElement('small');s2.textContent=loadWorld(w.id)?'Viimeksi pelattu '+fmtDate(w.t):'Ei vielä pelattu';wi.append(b,s1,s2);
@@ -32,3 +35,4 @@ let DEV=false;(async()=>{try{const u=window.claude&&window.claude.use?await wind
 $('pquit').onclick=()=>{save();$('pquit').textContent='Tallennetaan…';$('pquit').disabled=true;setTimeout(()=>{try{location.reload()}catch(e){}},200)};
 RUINS.forEach(buildRuin);
 renderWorlds();$('newworld').disabled=false;
+if(window.valikkoValmis)valikkoValmis();   // latausruutu väistyy, taustavideo alkaa (valikko.js)

@@ -9,11 +9,6 @@ button:hover{filter:brightness(1.08)}button:focus-visible{outline:3px solid #fff
 button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;background:#16202b;overflow:auto}
-#menu svg{position:absolute;inset:0;width:100%;height:100%}
-#card{position:relative;margin:16px clamp(16px,6vw,90px);max-width:580px;padding:26px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;backdrop-filter:blur(3px)}
-#card h1{font-size:clamp(36px,6vw,52px);color:var(--gold)}
-#card .sub{font-size:18px;color:var(--dim);margin:10px 0 14px}
 #card ul{margin:0 0 18px;padding:0;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
 #card kbd{font:700 13px 'Alegreya Sans',sans-serif;background:#2c2317;border:1px solid var(--edge);border-radius:4px;padding:1px 6px;color:var(--gold);white-space:nowrap}
 #card .row{display:flex;gap:12px;flex-wrap:wrap}
@@ -104,3 +99,114 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:16;transition:opacity .5s}
 @media(max-width:900px){#res{display:none}}
 @media(max-width:700px){.slot{width:68px;font-size:12px}#prompt{bottom:190px;font-size:16px}}
+
+/* ===== Elokuvamainen päävalikko, latausruutu ja taukovalikko (src/valikko.js) ===== */
+:root{--otsikko:Cinzel,Optima,'Optima Nova',Candara,'Trajan Pro','Palatino Linotype',Georgia,serif;--kerma:#f4ead6;--kulta2:#e9c983;--viiva:rgba(233,201,131,.32)}
+#menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;background:#0a0e13;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.35) transparent}
+#mtausta{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 60% 35%,#3a4a5c 0%,#1a2430 45%,#07090c 100%)}
+#juliste,#mvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 50%}
+#juliste{animation:kenburns 36s ease-in-out infinite alternate;transform-origin:56% 45%}
+#mtausta:has(#mvideo.soi) #juliste{animation-play-state:paused}
+@keyframes kenburns{to{transform:scale(1.07)}}
+#mvideo{opacity:0;transition:opacity 1.4s ease}
+#mvideo.soi{opacity:1}
+.vinjetti{position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(5,7,10,.86) 0%,rgba(5,7,10,.6) 32%,rgba(5,7,10,.14) 60%,rgba(5,7,10,0) 76%),
+  radial-gradient(140% 110% at 65% 45%,transparent 45%,rgba(0,0,0,.6) 100%),
+  linear-gradient(180deg,rgba(0,0,0,.35),transparent 20%,transparent 74%,rgba(0,0,0,.55))}
+
+/* Latausruutu */
+.vinjetti{transition:opacity .8s ease}
+#menu.lataa .vinjetti{opacity:.45}
+#lataus{position:fixed;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center;
+  background:radial-gradient(80% 70% at 50% 50%,rgba(4,6,9,.12),rgba(4,6,9,.7));transition:opacity .8s ease}
+#lataus.pois{opacity:0;pointer-events:none}
+.otsikko,#card h1{font-family:var(--otsikko);font-weight:400;text-transform:uppercase;letter-spacing:.2em;color:var(--kerma);text-shadow:0 0 32px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.45)}
+#lataus .otsikko{font-size:clamp(26px,6vw,64px);line-height:1.1;margin-right:-.2em}
+#lataus .otsikko::after{content:'';display:block;width:70%;height:1px;margin:.5em auto 0;background:linear-gradient(90deg,transparent,rgba(233,201,131,.85),transparent)}
+.latauspalkki{position:relative;width:min(260px,60vw);height:2px;border-radius:2px;background:rgba(244,234,214,.14);overflow:hidden}
+#latauspalkki{display:block;height:100%;background:linear-gradient(90deg,rgba(233,201,131,.45),#f2d79b);transform-origin:left;transform:scaleX(.04);transition:transform .5s ease}
+.latauspalkki::after{content:'';position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,240,200,.8),transparent);transform:translateX(-100%);animation:kiilto 1.8s ease-in-out infinite}
+@keyframes kiilto{to{transform:translateX(260%)}}
+#lataus p{margin:0;font:600 12px/1.4 var(--otsikko);letter-spacing:.32em;text-transform:uppercase;color:rgba(244,234,214,.75)}
+#lataus small{font-size:14px;color:var(--dim);max-width:34ch}
+
+/* Valikkokortti */
+#card{position:relative;z-index:1;width:min(560px,calc(100% - 32px));margin:auto 0 auto clamp(16px,7vw,112px);padding:clamp(24px,6vh,64px) 0}
+#menu.lataa #card{opacity:0;visibility:hidden;animation:varmistus 0s 15s forwards}
+#menu.lataa #lataus{animation:piiloon 0s 15s forwards}
+@keyframes varmistus{to{opacity:1;visibility:visible}}@keyframes piiloon{to{opacity:0;visibility:hidden}}
+#menu:not(.lataa) #card{animation:nakyy .9s .1s ease both}
+#mainv,#nwv,#wsv,#setv{animation:nakyy .45s ease both}
+@keyframes nakyy{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#card h1{font-size:clamp(28px,4.4vw,64px);line-height:1.08;margin:0 -.2em 0 0;white-space:nowrap}
+#card h1::after{content:'';display:block;width:min(340px,72%);height:1px;margin-top:.4em;background:linear-gradient(90deg,rgba(233,201,131,.9),rgba(233,201,131,0))}
+#card .sub{font-size:17px;line-height:1.5;color:rgba(244,234,214,.8);margin:16px 0 20px;max-width:48ch;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#card .sec,#pausex .sec{display:flex;align-items:center;gap:12px;font:600 12px/1.3 var(--otsikko);letter-spacing:.26em;text-transform:uppercase;color:var(--kulta2);margin:22px 0 12px}
+#card .sec::after,#pausex .sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--viiva),transparent)}
+#card small{color:rgba(244,234,214,.62);text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#card .dim{color:rgba(244,234,214,.7)}
+#card kbd{background:rgba(233,201,131,.08);border-color:rgba(233,201,131,.35);border-radius:2px;color:var(--kulta2)}
+#card ul,#card .guide{color:rgba(244,234,214,.88)}
+
+/* Napit: valikko ja taukovalikko */
+#menu button,#over button{font:600 13px/1.2 var(--otsikko);letter-spacing:.16em;text-transform:uppercase;color:#1b1309;background:linear-gradient(180deg,#f3d897,#d4a44d);
+  border:1px solid rgba(255,236,190,.85);border-radius:2px;padding:12px 24px;min-height:46px;cursor:pointer;
+  box-shadow:0 8px 24px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s ease,box-shadow .25s ease,background-color .25s,border-color .25s,color .25s,filter .25s}
+#menu button:hover,#over button:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 0 0 1px rgba(255,226,160,.3),0 0 28px -4px rgba(233,190,110,.55),0 10px 26px -10px rgba(0,0,0,.85)}
+#menu button:active,#over button:active{transform:none;filter:brightness(.97)}
+#menu button.alt,#over button.alt{color:var(--kerma);background:rgba(10,13,18,.55);border-color:rgba(233,201,131,.36);box-shadow:none}
+#menu button.alt:hover,#over button.alt:hover{color:#fff;background:rgba(233,201,131,.13);border-color:rgba(233,201,131,.85);box-shadow:0 0 22px -6px rgba(233,190,110,.5)}
+#menu button:focus-visible,#over button:focus-visible{outline:1px solid #fbe9bf;outline-offset:4px}
+#menu button:disabled,#over button:disabled{opacity:.4;transform:none;filter:none;box-shadow:none;cursor:not-allowed}
+#menu button.danger:hover,#over button.danger:hover{border-color:#ff9a80;background:rgba(255,120,90,.12)}
+#menu .diffs button,#over .diffs button{font:15px/1.3 'Alegreya Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none;text-align:left;padding:10px 14px}
+#menu .diffs button.alt:not(.on){background:rgba(10,13,18,.7)}
+#menu .diffs.lang button,#over .diffs.lang button{text-align:center}
+#menu .diffs button small,#over .diffs button small{color:rgba(244,234,214,.62)}
+#menu .diffs button.on,#over .diffs button.on{border-color:var(--kulta2);background:rgba(233,201,131,.16);box-shadow:inset 0 0 0 1px var(--kulta2)}
+#card #jatka{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;max-width:380px;padding:14px 22px;font-size:15px;margin:0 0 4px}
+#card #jatka small{display:block;margin:0;font:italic 15px 'Alegreya Sans',sans-serif;letter-spacing:.02em;text-transform:none;color:rgba(27,19,9,.72);text-shadow:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Maailmalista, kentät, moninpeli */
+#menu .wrow{background:linear-gradient(90deg,rgba(12,15,20,.74),rgba(12,15,20,.46));border:1px solid rgba(233,201,131,.2);border-radius:3px;transition:border-color .25s,background .25s}
+#menu .wrow:hover{border-color:rgba(233,201,131,.5)}
+#menu .wrow .wi b{font:600 17px var(--otsikko);letter-spacing:.04em;color:var(--kerma)}
+#menu .wrow button{padding:9px 14px;min-height:40px;font-size:11.5px}
+#wlist{scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.35) transparent}
+#menu .fld input,#menu #mp input{background:rgba(8,10,14,.62);border:1px solid rgba(233,201,131,.3);border-radius:2px;color:var(--kerma);transition:border-color .2s,box-shadow .2s}
+#menu .fld input:focus,#menu #mp input:focus{outline:none;border-color:var(--kulta2);box-shadow:0 0 0 3px rgba(233,201,131,.16)}
+#menu #mp{border-top-color:var(--viiva)}
+#menu #mp b{font:600 12px/1.3 var(--otsikko);letter-spacing:.24em;text-transform:uppercase;color:var(--kulta2)}
+#menu input[type=range],#over input[type=range]{accent-color:var(--kulta2)}
+
+/* Taukovalikko ja muut peittokuvat pelin päällä: kevyt (ei videota), tummennus ja Nopea-grafiikkaa lukuun ottamatta pieni sumennus */
+#over{background:radial-gradient(120% 100% at 50% 40%,rgba(6,8,11,.42),rgba(3,4,6,.8))}
+body:not(.gfx-nopea) #over{-webkit-backdrop-filter:blur(5px) saturate(.85);backdrop-filter:blur(5px) saturate(.85)}
+#over>div{scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.35) transparent;background:linear-gradient(180deg,rgba(14,17,22,.84),rgba(9,11,15,.92));border:1px solid rgba(233,201,131,.3);border-radius:3px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);max-height:92vh;overflow:auto;width:min(520px,94vw)}
+#over:not([hidden])>div{animation:nakyy .35s ease both}
+#over h2{font:400 clamp(24px,4.4vw,40px)/1.15 var(--otsikko);letter-spacing:.16em;text-transform:uppercase;color:var(--kerma);margin-right:-.16em}
+#over h2::after{content:'';display:block;width:60%;height:1px;margin:.45em auto 0;background:linear-gradient(90deg,transparent,rgba(233,201,131,.8),transparent)}
+#over p{color:rgba(244,234,214,.82)}
+#pausex .sec{margin:18px 0 10px}
+
+/* Siirtymä valikosta peliin: häivytys mustan kautta */
+#verho{position:fixed;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none;transition:opacity .9s ease}
+#verho.on{opacity:1;transition-duration:.38s}
+
+/* Kapeat ruudut ja matalat ikkunat */
+@media (max-width:700px){
+  .vinjetti{background:linear-gradient(180deg,rgba(5,7,10,.55),rgba(5,7,10,.72) 40%,rgba(5,7,10,.86)),radial-gradient(140% 110% at 50% 40%,transparent 40%,rgba(0,0,0,.6) 100%)}
+  #card{width:auto;margin:auto 16px}
+  #card h1{letter-spacing:.13em;margin-right:-.13em;white-space:normal;font-size:clamp(30px,10vw,48px)}
+  #card .sub{font-size:16px}
+  #juliste,#mvideo{object-position:50% 50%}
+}
+@media (max-width:480px){
+  #menu .wrow{flex-wrap:wrap}#menu .wrow .wi{flex:1 1 100%}#menu .wrow button{flex:1}
+  .diffs{grid-template-columns:1fr}.diffs.lang{grid-template-columns:repeat(2,1fr)}.diffs.gfx{grid-template-columns:1fr}
+  #card .row button{flex:1 1 auto}
+  #mp input{width:100%!important}
+  #over>div{padding:22px 18px}
+}
+@media (max-height:560px){#card{padding:16px 0}#card .sub{margin:10px 0 12px}#card h1{font-size:clamp(28px,4.6vw,48px)}}

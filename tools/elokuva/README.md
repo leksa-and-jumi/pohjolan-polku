@@ -36,6 +36,17 @@ tai aseta `POHJOLA_AANET=/polku/assets/aanet`). ffmpegiä ei tarvita: Blender ko
 Kontaktiarkki esikatselujen vertailuun:
 `$B -b -P tools/elokuva/kontaktiarkki.py -- arkki.png 3 kuva1.png kuva2.png ...`
 
+### Päävalikon taustavideo ja juliste
+
+```sh
+$B -b --factory-startup --python-exit-code 1 -P tools/elokuva/valikkovideo.py
+#    -> assets/video/valikko.mp4 (1280x536, H.264, ei ääntä, ~12 s silmukka, ~2,6 Mt; gitignoroitu)
+#    -> assets/kuvat/valikko-juliste.jpg (videon ensimmäinen ruutu 1920x804, ~170 kt; repossa)
+```
+
+Leike: vuono (k1) → polku (k2) → viikinki metsässä (k3) → sudet sumussa (k4) → takaisin vuonoon, kuvien välillä
+ja silmukan saumassa 1/3 s ristihäivytys. Peli (`src/valikko.js`) näyttää julisteen, jos videota ei ole.
+
 ## Tiedostot
 
 | tiedosto | sisältö |

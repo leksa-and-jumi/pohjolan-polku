@@ -33,6 +33,7 @@ Pelikoodi|Game code|Spelkod|รหัสเกม
 Luo peli ja kerro koodi kavereille. Kaverit tarvitsevat oman Claude-tilin, ja sinun pitää jakaa peli heille.|Create a game and tell your friends the code. Friends need their own Claude account, and you must share the game with them.|Skapa ett spel och berätta koden för dina vänner. Vännerna behöver ett eget Claude-konto, och du måste dela spelet med dem.|สร้างเกมแล้วบอกรหัสให้เพื่อน เพื่อนต้องมีบัญชี Claude ของตัวเอง และคุณต้องแชร์เกมให้พวกเขา
 Peli toimii tietokoneella näppäimistöllä ja hiirellä. Edistyminen tallentuu tähän selaimeen.|The game works on a computer with keyboard and mouse. Progress is saved in this browser.|Spelet fungerar på dator med tangentbord och mus. Framstegen sparas i den här webbläsaren.|เกมนี้เล่นบนคอมพิวเตอร์ด้วยคีย์บอร์ดและเมาส์ ความคืบหน้าจะถูกบันทึกในเบราว์เซอร์นี้
 Ladataan maailmaa…|Loading world…|Laddar världen…|กำลังโหลดโลก…
+Tämä voi kestää hetken hitaalla yhteydellä.|This may take a moment on a slow connection.|Det kan ta en stund med en långsam anslutning.|อาจใช้เวลาสักครู่หากการเชื่อมต่อช้า
 Lataus epäonnistui|Loading failed|Laddningen misslyckades|โหลดไม่สำเร็จ
 Pelin 3D-kirjasto ei latautunut. Lataa sivu uudelleen.|The game's 3D library did not load. Reload the page.|Spelets 3D-bibliotek laddades inte. Ladda om sidan.|ไลบรารี 3D ของเกมโหลดไม่สำเร็จ โปรดโหลดหน้าใหม่
 Virhe|Error|Fel|ข้อผิดพลาด
