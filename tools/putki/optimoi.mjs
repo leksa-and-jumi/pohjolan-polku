@@ -9,6 +9,8 @@
 // Liput:
 //   --pakkaus meshopt|draco|ei   Oletus "ei", kunnes on varmistettu, että pelin r128 purkaa meshoptin.
 //   --tekstuuri N                Tekstuurien maksimikoko (oletus: manifestin budjetti, muuten 1024).
+//   --sivukartat N               Normaali-, metallic-roughness- ja occlusion-kartat enintään N² (esim. 1024), väri
+//                                --tekstuuri-koossa. Peli ei käytä metallisuutta, ja normaalikartta kestää pienennyksen.
 //   --kuvamuoto sailyta|jpeg|png|webp   Oletus "sailyta". (webp vaatii r128:ssa EXT_texture_webp-tuen: testaa ensin.)
 //   --laatu 1-100                JPEG/WebP-laatu (oletus 85).
 //   --karsi-kanavat              Poista animaatiokanavat, joiden arvo on koko klipin ajan sama kuin luun
@@ -39,7 +41,7 @@ import {
 const PAKKAUKSET = ['meshopt', 'draco', 'ei'];
 const KUVAMUODOT = ['sailyta', 'jpeg', 'png', 'webp'];
 
-export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', kuvamuoto = 'sailyta', laatu = 85, harva = false, karsiKanavat = false, kvantisoi = false }) {
+export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', kuvamuoto = 'sailyta', laatu = 85, harva = false, karsiKanavat = false, kvantisoi = false, sivukartat = 0 }) {
   if (!PAKKAUKSET.includes(pakkaus)) throw new Error(`--pakkaus pitää olla ${PAKKAUKSET.join('|')}`);
   if (!KUVAMUODOT.includes(kuvamuoto)) throw new Error(`--kuvamuoto pitää olla ${KUVAMUODOT.join('|')}`);
   const io = await luoIO();
@@ -56,14 +58,20 @@ export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', 
     // ne merkitään extrasilla, jotta prune ei poista niitä.
     prune({ keepExtras: true }),
     resample(), // poistaa animaatioista turhat avainkehykset (häviötön)
-    textureCompress({
-      // JPEG mozjpeg-kooderilla: noin 25 % pienempi samalla laadulla (sama purku selaimessa)
-      encoder: kuvamuoto === 'jpeg' ? mozjpegSharp : sharp,
-      resize: [tekstuuri, tekstuuri], // vain pienentää, ei suurenna
-      ...(kuvamuoto !== 'sailyta' ? { targetFormat: kuvamuoto } : {}),
-      quality: laatu,
-    }),
   ];
+  // JPEG mozjpeg-kooderilla: noin 25 % pienempi samalla laadulla (sama purku selaimessa)
+  const kooderi = kuvamuoto === 'jpeg' ? mozjpegSharp : sharp;
+  const muoto = kuvamuoto !== 'sailyta' ? { targetFormat: kuvamuoto } : {};
+  const SIVU = /^(normalTexture|metallicRoughnessTexture|occlusionTexture)$/;
+  if (sivukartat > 0 && sivukartat < tekstuuri) {
+    vaiheet.push(
+      textureCompress({ encoder: kooderi, slots: SIVU, resize: [sivukartat, sivukartat], ...muoto, quality: laatu }),
+      textureCompress({ encoder: kooderi, slots: /^(?!(normalTexture|metallicRoughnessTexture|occlusionTexture)$)/, resize: [tekstuuri, tekstuuri], ...muoto, quality: laatu }),
+    );
+  } else {
+    // vain pienentää, ei suurenna
+    vaiheet.push(textureCompress({ encoder: kooderi, resize: [tekstuuri, tekstuuri], ...muoto, quality: laatu }));
+  }
   if (karsiKanavat) vaiheet.push(karsiVakiokanavat(), prune({ keepExtras: true }));
   if (harva) vaiheet.push(sparse({ ratio: 0.5 }));
   if (kvantisoi) vaiheet.push(quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }));
@@ -136,7 +144,7 @@ async function main() {
   const pakkaus = l.pakkaus || 'ei';
 
   console.log(`Optimoidaan ${rel(sisaan)} → ${rel(ulos)}`);
-  console.log(`  tekstuuri ≤ ${tekstuuri}², pakkaus: ${pakkaus}, kuvamuoto: ${l.kuvamuoto || 'sailyta'}`);
+  console.log(`  tekstuuri ≤ ${tekstuuri}²${l.sivukartat ? ` (normaali- ja metallic-roughness-kartat ≤ ${l.sivukartat}²)` : ''}, pakkaus: ${pakkaus}, kuvamuoto: ${l.kuvamuoto || 'sailyta'}`);
   if (pakkaus !== 'ei') console.log(keltainen(`  ! ${pakkaus}-pakkaus: varmista, että peli (three.js r128) osaa purkaa sen.`));
   const { ennen, jalkeen } = await optimoi({
     sisaan, ulos, tekstuuri, pakkaus,
@@ -145,6 +153,7 @@ async function main() {
     harva: Boolean(l.harva),
     karsiKanavat: Boolean(l['karsi-kanavat']),
     kvantisoi: Boolean(l.kvantisoi),
+    sivukartat: Number(l.sivukartat || 0),
   });
   console.log(vihrea(`  Valmis: ${kt(ennen)} → ${kt(jalkeen)}`));
 

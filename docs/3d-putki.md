@@ -439,6 +439,18 @@ node putki/hyvaksy.mjs --id ase-kirves-3 --kylla
 - Moninpeli: `net.js` lähettää myös kirveen ja miekan tason (`ax`, `sw`). Vanhat asiakkaat jättävät kentät huomiotta, ja puuttuva taso tarkoittaa koodiasetta.
 - Mallistudiossa aseet ovat omana ryhmänään. Ase-paneelin ruksi "Viikingin kädessä" näyttää aseen viikinki v2:n kädessä samalla otteella kuin pelissä, ja klippipainikkeilla voi vaihtaa animaatiota (jousi pysähtyy täyteen vetoon).
 
+### Resepti: Varjojarl (pomo boss2, kaksi Meshyn animaatiopakettia)
+
+- Siivous: `--sisaan …/meshy-animaatiot-erakaikki-1.glb --lisaklipit …/meshy-animaatiot-erakaikki-2.glb --id varjojarl --korkeus 2.2 --kolmiot 16000 --kaanna auto --paikallaan-klipit combo,hurt --alku-lepoon`.
+  - `--paikallaan-klipit a,b` litistää lantion vaakasijainnin lepoasentoon vain luetelluissa klipeissä (combo liikkui 2 m eteen, hurt ajautui 1,3 m sivulle).
+  - `--alku-lepoon` siirtää muiden klippien lantion niin, että ensimmäinen avain on lepoasennossa. Klipin oma liike säilyy (Meshyn death alkoi 1,7 m takaa, combat_idle 0,5 m sivusta).
+- Optimointi: `node putki/optimoi.mjs --id varjojarl --sisaan … --kuvamuoto jpeg --sivukartat 1024 --karsi-kanavat`. `--sivukartat N` pienentää normal-, metallicRoughness- ja occlusion-kartat N²:een, ja baseColor jää manifestin kokoon (2048). Ilman sitä tulos oli 3,6 Mt (budjetti 2,4 Mt).
+- Pelissä (`src/glbhahmot.js`):
+  - Mittakaava `sc .9` vastaa vanhaa jarl-rigiä.
+  - Iskujen ajoitukset (`GH_ISKUT.varjojarl`) on mitattu käden nopeushuipuista.
+  - Leap-klipin loppukierto (169°) kumotaan `GH_KORJAA`-taulukossa.
+  - Violetit halkeamat poimitaan baseColorista emissiiviseksi kartaksi (`GH_HALKEAMAT`), paitsi Nopea-grafiikassa.
+
 ---
 
 ## 7. Tarkistuslista jokaiselle mallille
