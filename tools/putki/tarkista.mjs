@@ -216,6 +216,13 @@ export async function analysoi(glbPolku) {
     katse: katseLuista(root),
   };
 
+  // Aseet ja kilvet (tools/putki/aseet.py): scenen extras "ase" kertoo sopimuksen (origo = ote, ei jaloissa).
+  let ase = null;
+  try {
+    const e = scene.getExtras && scene.getExtras();
+    if (e && typeof e.ase === 'string') ase = JSON.parse(e.ase);
+  } catch { ase = null; }
+
   return {
     tiedosto: glbPolku,
     tavut: fs.statSync(glbPolku).size,
@@ -227,6 +234,7 @@ export async function analysoi(glbPolku) {
     animaatiot,
     mitat,
     laajennukset: root.listExtensionsUsed().map((e) => e.extensionName),
+    ase,
   };
 }
 
@@ -274,9 +282,16 @@ export function vertaa(raportti, malli, luukartat, klipit) {
   }
 
   const m = raportti.mitat;
-  if (Math.abs(m.alinY) > 0.05) varoitukset.push(`Alin kohta on y=${m.alinY}. Origon pitäisi olla jaloissa (y=0).`);
-  if (m.katse !== null && Math.abs(m.katse) > 45) varoitukset.push(`Luiden mukaan hahmo katsoo ${m.katse}° sivuun +Z-suunnasta. Pelissä hahmon pitää katsoa +Z-suuntaan.`);
-  if (Math.abs(m.keskiX) > 0.2 || Math.abs(m.keskiZ) > 0.2) varoitukset.push(`Malli ei ole keskellä (x=${m.keskiX}, z=${m.keskiZ}).`);
+  const ase = raportti.ase;
+  if (ase) {
+    // Ase: origo on tarttumakohta (kilvellä takapinta), joten jalka- ja keskitystarkistukset eivät koske sitä.
+    if (ase.tyyppi !== 'kilpi' && !(m.alinY < 0 && m.alinY > -m.korkeus)) varoitukset.push(`Aseen origo (ote) ei ole varren sisällä (alin y ${m.alinY}, pituus ${m.korkeus}).`);
+    if (ase.tyyppi === 'jousi' && !(Array.isArray(ase.karjet) && ase.karjet.length === 2)) varoitukset.push('Jousen extrasista puuttuvat raajojen kärjet (karjet).');
+  } else {
+    if (Math.abs(m.alinY) > 0.05) varoitukset.push(`Alin kohta on y=${m.alinY}. Origon pitäisi olla jaloissa (y=0).`);
+    if (m.katse !== null && Math.abs(m.katse) > 45) varoitukset.push(`Luiden mukaan hahmo katsoo ${m.katse}° sivuun +Z-suunnasta. Pelissä hahmon pitää katsoa +Z-suuntaan.`);
+    if (Math.abs(m.keskiX) > 0.2 || Math.abs(m.keskiZ) > 0.2) varoitukset.push(`Malli ei ole keskellä (x=${m.keskiX}, z=${m.keskiZ}).`);
+  }
   if (malli?.tyyppi === 'hahmo' && (m.korkeus < 1.4 || m.korkeus > 2.4)) varoitukset.push(`Korkeus ${m.korkeus} m on outo pelaajahahmolle (peli: noin 1,8–2,0 m).`);
   if (raportti.laajennukset.includes('KHR_draco_mesh_compression')) varoitukset.push('Draco-pakkaus: three.js r128 tarvitsee DRACOLoaderin ja dekooderin.');
   if (raportti.laajennukset.includes('EXT_meshopt_compression')) varoitukset.push('Meshopt-pakkaus: varmista, että pelin r128-lataaja osaa purkaa sen.');
@@ -297,6 +312,7 @@ function tulosta(r, v, malli) {
   rivi('Luut', r.luut.length ? `${r.luut.length}: ${r.luut.join(', ')}` : '-');
   rivi('Animaatiot', r.animaatiot.map((a) => `${a.nimi} (${a.kesto} s)`).join(', ') || '-');
   rivi('Laajennukset', r.laajennukset.join(', ') || '-');
+  if (r.ase) rivi('Ase', JSON.stringify(r.ase));
   if (v.luukartta) {
     console.log('  Luukartta:');
     for (const [p, o] of Object.entries(v.luukartta)) console.log(`    ${p.padEnd(10)} ${o ? vihrea('✓ ' + o.luu) : punainen('✗ puuttuu')}`);

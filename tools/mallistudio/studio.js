@@ -326,6 +326,7 @@
 
   function poistaMalli() {
     if (!S.malli) return;
+    aseKadesta();
     if (S.mixer) { S.mixer.stopAllAction(); S.mixer.uncacheRoot(S.malli.root); }
     if (S.luuranko) { scene.remove(S.luuranko); S.luuranko = null; }
     scene.remove(S.malli.root);
@@ -361,6 +362,7 @@
     paivitaLuukartta();
     paivitaHyvaksynta();
     asetaHahmo();
+    paivitaAseosio();
     kamera('sovita');
   }
 
@@ -795,7 +797,11 @@
     const mallit = S.manifesti.mallit || [];
     if (!mallit.length) { el.innerHTML = '<p class="pieni">Manifestissa ei ole vielä malleja.</p>'; return; }
     el.innerHTML = '';
-    for (const m of mallit) {
+    // Aseet ja kilvet (id ase-*) omana ryhmänään listan lopussa
+    const onAseId = m => /^ase-/.test(m.id || '');
+    const jarjestys = mallit.filter(m => !onAseId(m)).concat(mallit.filter(onAseId));
+    for (const m of jarjestys) {
+      if (onAseId(m) && !el.querySelector('.ryhma')) { const h = document.createElement('h3'); h.className = 'ryhma'; h.textContent = 'Aseet'; el.appendChild(h); }
       const b = document.createElement('button'); b.className = 'malli'; b.dataset.id = m.id;
       const t = m.tila || 'suunnitteilla';
       b.innerHTML = `<b><span class="paatos"></span>${esc(m.nimi || m.id)}</b><span class="merkki t-${esc(t)}">${esc(TILAT[t] || t)}</span><small>${esc(m.id)}${m.tiedosto ? '' : ' · ei tiedostoa'}</small>`;
@@ -1012,6 +1018,165 @@
     }
   }
 
+  /* ---------- aseet: esikatselu viikinki v2:n kädessä ---------- */
+  // Sama ote kuin pelissä (src/aseet.js): kahvan keskilinja kulkee nyrkin läpi ja sormet kiertyvät kahvan ympärille
+  // (ratkaistaan kerran lepoasennosta), kilpi kämmenselän puolelle kyynärvarren suuntaisesti, jousi vasempaan käteen.
+  // Aseet ovat pelin yksiköissä (src/rigs.js) ja viikinki mallin metreissä: pelin VK.S = 2,0 / 1,8.
+  const VK_S = 2.0 / 1.8;
+  const AOTE = { kallistus: .32, syvyys: .9, kammen: .02, sormiPaksuus: .0085, min: .012, max: .03, kulmat: [95, 105, 85], peukalo: [45, 60, 70], ranne: .45 };
+  const AKILPI = { kallistus: .34, ulos: .055 };
+  const ASORMET = ['Index', 'Middle', 'Ring', 'Pinky'];
+  const AKLIPIT = { lepo: /idle/i, kavely: /walk/i, juoksu: /run/i, isku: /chop/i, viilto: /slash/i, torjunta: /block/i, jousi: /bow/i };
+  const AV = { gltf: null, lataa: null, mixer: null, toiminto: null, klippi: 'lepo', lepo: new Map(), kadet: {}, ratk: {}, ryhma: null, sormet: [], janne: null };
+  const luuNimi = n => n.replace(/^mixamorig[:_]?/, '');
+  function luuNimella(root, nimi) { let l = null; root.traverse(o => { if (!l && o.isBone && luuNimi(o.name) === nimi) l = o; }); return l; }
+  function aseTiedot(m) {
+    if (!m) return null;
+    let a = m.root && m.root.userData && m.root.userData.ase;
+    try { if (typeof a === 'string') a = JSON.parse(a); } catch (e) { a = null; }
+    if (!a && /^ase-/.test(m.id || '')) a = { tyyppi: m.id.split('-')[1] };
+    return a && a.tyyppi ? a : null;
+  }
+  function paivitaAseosio() {
+    const a = aseTiedot(S.malli);
+    $('aseosio').hidden = !a;
+    $('asekadessa').checked = false;
+    if (a) $('asetieto').textContent = `Tyyppi ${a.tyyppi}` + (a.ote_sade ? ` · kahvan säde ${fi(a.ote_sade * 100, 1)} cm` : '') + (a.hehku ? ` · hehku: ${a.hehku}` : '') + (a.karjet ? ' · jänne raajojen kärjistä' : '');
+  }
+  async function lataaViikinki() {
+    if (AV.gltf) return AV.gltf;
+    if (AV.lataa) return AV.lataa;
+    const mm = S.manifesti && (S.manifesti.mallit || []).find(m => m.id === 'viikinki-v2');
+    const polku = (mm && mm.tiedosto) || 'assets/models/viikinki-v2.glb';
+    const url = (S.blobit && typeof S.blobit[polku] === 'string' && S.blobit[polku].startsWith('/_blob/')) ? S.blobit[polku] : (POHJA || '') + polku;
+    AV.lataa = (async () => {
+      const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const ab = await r.arrayBuffer();
+      const g = await new Promise((ok, virhe) => loader.parse(ab, '', ok, virhe));
+      g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) AV.lepo.set(o, { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }); });
+      AV.kadet.R = kasiTiedot(g.scene, 'Right'); AV.kadet.L = kasiTiedot(g.scene, 'Left');
+      AV.mixer = new T.AnimationMixer(g.scene);
+      AV.gltf = g; return g;
+    })();
+    try { return await AV.lataa; } catch (e) { AV.lataa = null; throw e; }
+  }
+  // Käden mittasuhteet lepoasennosta käsiluun koordinaatistossa (kuten pelin aseKasi)
+  function kasiTiedot(root, puoli) {
+    const kasi = luuNimella(root, puoli + 'Hand'); if (!kasi) return null;
+    const ketjut = {};
+    for (const s of ['Thumb', ...ASORMET]) { const k = []; for (let i = 1; i <= 4; i++) { const b = luuNimella(root, puoli + 'Hand' + s + i); if (!b) break; k.push(b); } if (k.length >= 3) ketjut[s] = k; }
+    if (!ketjut.Index || !ketjut.Pinky || ketjut.Index[0].parent !== kasi || ketjut.Pinky[0].parent !== kasi) return null;
+    const K = new T.Vector3(); let n = 0;
+    for (const s of ASORMET) if (ketjut[s] && ketjut[s][0].parent === kasi) { K.add(ketjut[s][0].position); n++; }
+    K.divideScalar(n);
+    const Yh = K.clone().normalize(), Ak = ketjut.Index[0].position.clone().sub(ketjut.Pinky[0].position);
+    Ak.addScaledVector(Yh, -Ak.dot(Yh)).normalize();
+    const Np = new T.Vector3().crossVectors(Ak, Yh).normalize();
+    if (ketjut.Thumb && ketjut.Thumb[0].position.dot(Np) < 0) Np.negate();
+    return { kasi, ketjut, K, Yh, A: Ak, Np, u: new T.Vector3().crossVectors(Ak, Yh).normalize() };
+  }
+  function oteKehys(H, r) {
+    const Ad = H.A.clone().addScaledVector(H.Yh, AOTE.kallistus).normalize();
+    const o = H.K.clone().multiplyScalar(AOTE.syvyys).addScaledVector(H.Np, AOTE.kammen + r);
+    const Z = H.Yh.clone().addScaledVector(Ad, -H.Yh.dot(Ad)).normalize(), X = new T.Vector3().crossVectors(Ad, Z);
+    return { o, Ad, q: new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Ad, Z)) };
+  }
+  function oteRatkaise(H, r) {
+    const kehys = oteKehys(H, r), R = r + AOTE.sormiPaksuus, tulos = {}, v = new T.Vector3();
+    const etaisyys = p => { const d = v.copy(p).sub(kehys.o); return d.addScaledVector(kehys.Ad, -d.dot(kehys.Ad)).length(); };
+    for (const s in H.ketjut) {
+      const ketju = H.ketjut[s], juuri = new T.Object3D(), sim = []; let ed = juuri;
+      for (const b of ketju) { const l = AV.lepo.get(b), o = new T.Object3D(); o.position.copy(l.p); o.quaternion.copy(l.q); o.scale.copy(l.s); ed.add(o); sim.push(o); ed = o; }
+      const paat = () => { juuri.updateMatrixWorld(true); const p = sim.map(o => new T.Vector3().setFromMatrixPosition(o.matrixWorld)), n = p.length; p.push(p[n - 1].clone().add(p[n - 1].clone().sub(p[n - 2]).multiplyScalar(.6))); return p; };
+      const maxK = (s === 'Thumb' ? AOTE.peukalo : AOTE.kulmat).map(x => x * PI / 180);
+      const kierra = (i, kulma, akseli) => { const o = sim[i], qp = o.parent.getWorldQuaternion(new T.Quaternion()), qa = new T.Quaternion().setFromAxisAngle(akseli, kulma); o.quaternion.premultiply(qp.clone().invert().multiply(qa).multiply(qp)); };
+      for (let i = 0; i < Math.min(3, sim.length - 1); i++) {
+        const lepo = sim[i].quaternion.clone();
+        const koe = (k, ak) => { sim[i].quaternion.copy(lepo); if (k) kierra(i, k, ak); const p = paat(); let m = 1e9; for (let j = i + 1; j < p.length; j++) { m = Math.min(m, etaisyys(p[j]), etaisyys(p[j].clone().add(p[j - 1]).multiplyScalar(.5))); } return m; };
+        const ak = s === 'Thumb' && i === 0 ? H.Yh.clone().negate() : kehys.Ad.clone();
+        if (koe(.2, ak) > koe(-.2, ak)) ak.negate();
+        let paras = 0; for (let k = 0; k <= maxK[i] + 1e-6; k += .026) { paras = k; if (koe(k, ak) <= R) break; }
+        sim[i].quaternion.copy(lepo); if (paras) kierra(i, paras, ak);
+      }
+      ketju.forEach((b, i) => { if (i < 3) tulos[b.name] = { b, q: sim[i].quaternion.clone() }; });
+    }
+    return { kehys, q: tulos };
+  }
+  const oteSade = r => clamp((r || .024) / VK_S, AOTE.min, AOTE.max);
+  // Kilven kehys kuten pelissä: kämmenselän puolelle, kallistettu ranteen ympäri ja siirretty ulos
+  function kilpiKehys(H) {
+    const Z = H.Np.clone().negate(), Y = H.Yh.clone().negate(), X = new T.Vector3().crossVectors(Y, Z);
+    const q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z));
+    const p = H.K.clone().multiplyScalar(.55).addScaledVector(Z, .028), s = 1 / VK_S;
+    const h = p.clone().negate().applyQuaternion(q.clone().invert()).multiplyScalar(1 / s);
+    const Rq = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), AKILPI.kallistus);
+    p.add(h.clone().sub(h.clone().applyQuaternion(Rq)).add(new T.Vector3(0, 0, AKILPI.ulos)).applyQuaternion(q).multiplyScalar(s));
+    return { o: p, q: q.multiply(Rq) };
+  }
+  async function aseKateen() {
+    const m = S.malli, a = aseTiedot(m); if (!m || !a) return;
+    tila('Haetaan viikinki v2…');
+    let g; try { g = await lataaViikinki(); } catch (e) { tila('Viikinki v2:ta ei saatu: ' + e.message, true); $('asekadessa').checked = false; return; }
+    if (S.malli !== m || !$('asekadessa').checked) { tila(''); return; }
+    tila('');
+    const puoli = a.tyyppi === 'kilpi' || a.tyyppi === 'jousi' ? 'L' : 'R', H = AV.kadet[puoli];
+    if (!H) { tila('Viikingin kädestä puuttuu sormiluita, otetta ei voi näyttää.', true); return; }
+    scene.add(g.scene); g.scene.position.set(0, 0, 0);
+    const ryhma = new T.Group(); H.kasi.add(ryhma);
+    ryhma.scale.setScalar(1 / VK_S);
+    const r = oteSade(a.ote_sade), ratk = oteRatkaise(H, r);
+    if (a.tyyppi === 'kilpi') { const k = kilpiKehys(H); ryhma.position.copy(k.o); ryhma.quaternion.copy(k.q); }
+    else { ryhma.position.copy(ratk.kehys.o); ryhma.quaternion.copy(ratk.kehys.q); }
+    m.root.position.set(0, 0, 0); m.root.quaternion.identity(); ryhma.add(m.root);
+    AV.ryhma = ryhma; AV.puoli = puoli; AV.H = H; AV.sormet = Object.values(ratk.q);
+    // jousen jänne (Line) raajojen kärjistä keskelle; jännittäessä keskikohta oikean käden etusormeen
+    AV.janne = null;
+    if (a.tyyppi === 'jousi' && Array.isArray(a.karjet) && a.karjet.length === 2) {
+      const p = new Float32Array(9); p.set(a.karjet[0], 0); p.set(a.karjet[1], 6); for (let i = 0; i < 3; i++) p[3 + i] = (a.karjet[0][i] + a.karjet[1][i]) / 2;
+      const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(p, 3));
+      const L = new T.Line(gg, new T.LineBasicMaterial({ color: col('#e6dcc6') })); L.frustumCulled = false; m.root.add(L);
+      AV.janne = { L, lepo: new T.Vector3().fromArray(p, 3), kasi: luuNimella(g.scene, 'RightHandIndex2') };
+    }
+    soitaAseKlippi(a.tyyppi === 'jousi' ? 'jousi' : AV.klippi === 'jousi' ? 'lepo' : AV.klippi);
+    kamera('sovita');
+  }
+  function aseKadesta() {
+    if (!AV.ryhma) return;
+    const m = S.malli;
+    if (AV.janne) { AV.janne.L.parent && AV.janne.L.parent.remove(AV.janne.L); AV.janne.L.geometry.dispose(); AV.janne = null; }
+    if (m && m.root.parent === AV.ryhma) { AV.ryhma.remove(m.root); scene.add(m.root); }
+    AV.ryhma.parent && AV.ryhma.parent.remove(AV.ryhma); AV.ryhma = null; AV.sormet = [];
+    if (AV.gltf) scene.remove(AV.gltf.scene);
+    if (AV.toiminto) { AV.toiminto.stop(); AV.toiminto = null; }
+  }
+  function soitaAseKlippi(nimi) {
+    AV.klippi = nimi;
+    document.querySelectorAll('#aseklipit button').forEach(b => b.classList.toggle('on', b.dataset.klippi === nimi));
+    if (!AV.gltf || !AV.mixer) return;
+    const clip = AV.gltf.animations.find(c => AKLIPIT[nimi].test(c.name)) || AV.gltf.animations.find(c => /idle/i.test(c.name));
+    if (!clip) return;
+    const uusi = AV.mixer.clipAction(clip);
+    if (AV.toiminto === uusi) return;
+    uusi.reset().play();
+    // jousiklippi pysäytetään täyteen vetoon kuten pelissä (P.draw = 1 → klipin aika 3,4 s)
+    if (nimi === 'jousi') { uusi.time = Math.min(3.4, clip.duration); uusi.timeScale = 0; } else uusi.timeScale = 1;
+    if (AV.toiminto) AV.toiminto.crossFadeTo(uusi, .25, false);
+    AV.toiminto = uusi;
+  }
+  function paivitaAseViikinki(dt) {
+    if (!AV.ryhma || !AV.mixer) return;
+    AV.mixer.update(S.tauko ? 0 : dt * S.nopeus);
+    for (const x of AV.sormet) x.b.quaternion.copy(x.q);           // ote mixerin päälle
+    if (AV.puoli === 'R') AV.H.kasi.quaternion.multiply(new T.Quaternion().setFromAxisAngle(AV.H.u, AOTE.ranne));   // ranne pikkusormen puolelle
+    if (AV.janne) {
+      const J = AV.janne, pos = J.L.geometry.attributes.position, p = new T.Vector3();
+      if (AV.klippi === 'jousi' && J.kasi) { AV.gltf.scene.updateMatrixWorld(true); J.kasi.getWorldPosition(p); J.L.worldToLocal(p); } else p.copy(J.lepo);
+      pos.setXYZ(1, p.x, p.y, p.z); pos.needsUpdate = true;
+    }
+  }
+  $('asekadessa').onchange = e => { if (e.target.checked) aseKateen(); else { aseKadesta(); kamera('sovita'); } };
+  document.querySelectorAll('#aseklipit button').forEach(b => b.onclick = () => soitaAseKlippi(b.dataset.klippi));
+
   /* ---------- silmukka ---------- */
   function koko() {
     const w = nakyma.clientWidth, h = nakyma.clientHeight;
@@ -1027,6 +1192,7 @@
     paivitaLiike(dt);
     if (S.mixer && !S.tauko) S.mixer.update(dt * S.nopeus);
     paivitaHahmo(dt);
+    paivitaAseViikinki(dt);
     if (S.nykyinen) {
       const a = S.nykyinen.a, d = S.nykyinen.clip.duration || 1;
       $('aikajana').firstChild.style.width = (a.time % d) / d * 100 + '%';
@@ -1039,7 +1205,7 @@
   // testauksen apu konsolista
   // askella(n, dt): n ruutua kiinteällä dt:llä (testeihin ja kuviin, kun selain hidastaa requestAnimationFramea)
   const askella = (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) askel(dt); kello2.getDelta(); };
-  window.mallistudio = { S, A, scene, renderer, camera, ohjaus, kamera, soita, asetaLiike, askella, vieGlb, lataaPuskuri, lataaUrl, puukkoKateen, analysoi: () => S.malli && analysoi() };
+  window.mallistudio = { S, A, AV, scene, renderer, camera, ohjaus, kamera, soita, asetaLiike, askella, vieGlb, lataaPuskuri, lataaUrl, puukkoKateen, analysoi: () => S.malli && analysoi() };
 
   koko(); asetaValo('paiva'); alusta(); yhdistaDb(); ruutu();
 })();

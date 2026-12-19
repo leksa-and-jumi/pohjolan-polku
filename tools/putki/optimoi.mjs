@@ -13,6 +13,8 @@
 //   --laatu 1-100                JPEG/WebP-laatu (oletus 85).
 //   --karsi-kanavat              Poista animaatiokanavat, joiden arvo on koko klipin ajan sama kuin luun
 //                                lepoasento (häviötön; esim. jousiluut ja silmäluut, joita klipit eivät liikuta).
+//   --kvantisoi                  Verkon kärjet kokonaisluvuiksi (KHR_mesh_quantization; three.js r128 tukee): sijainti 14,
+//                                normaali 10, UV 12 bittiä. Pienentää staattisen verkon noin puoleen (aseet).
 //   --harva                      Muotoavaimet (morph targets) harvoina accessoreina: vain liikkuvat
 //                                verteksit tallennetaan (r128 GLTFLoader tukee sparse-accessoreita).
 //   --lahde "teksti"             Kirjataan manifestiin (esim. "Meshy T2.5 + N1, rig mixamo").
@@ -27,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { MeshoptEncoder } from 'meshoptimizer';
 import draco3d from 'draco3dgltf';
-import { dedup, prune, resample, textureCompress, meshopt, draco, sparse } from '@gltf-transform/functions';
+import { dedup, prune, resample, textureCompress, meshopt, draco, sparse, quantize } from '@gltf-transform/functions';
 import { luoIO } from './tarkista.mjs';
 import {
   lueLiput, tarkistaId, polut, lueManifesti, kirjoitaManifesti, etsiMalli, suhteellinen,
@@ -37,7 +39,7 @@ import {
 const PAKKAUKSET = ['meshopt', 'draco', 'ei'];
 const KUVAMUODOT = ['sailyta', 'jpeg', 'png', 'webp'];
 
-export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', kuvamuoto = 'sailyta', laatu = 85, harva = false, karsiKanavat = false }) {
+export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', kuvamuoto = 'sailyta', laatu = 85, harva = false, karsiKanavat = false, kvantisoi = false }) {
   if (!PAKKAUKSET.includes(pakkaus)) throw new Error(`--pakkaus pitää olla ${PAKKAUKSET.join('|')}`);
   if (!KUVAMUODOT.includes(kuvamuoto)) throw new Error(`--kuvamuoto pitää olla ${KUVAMUODOT.join('|')}`);
   const io = await luoIO();
@@ -55,7 +57,8 @@ export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', 
     prune({ keepExtras: true }),
     resample(), // poistaa animaatioista turhat avainkehykset (häviötön)
     textureCompress({
-      encoder: sharp,
+      // JPEG mozjpeg-kooderilla: noin 25 % pienempi samalla laadulla (sama purku selaimessa)
+      encoder: kuvamuoto === 'jpeg' ? mozjpegSharp : sharp,
       resize: [tekstuuri, tekstuuri], // vain pienentää, ei suurenna
       ...(kuvamuoto !== 'sailyta' ? { targetFormat: kuvamuoto } : {}),
       quality: laatu,
@@ -63,6 +66,7 @@ export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', 
   ];
   if (karsiKanavat) vaiheet.push(karsiVakiokanavat(), prune({ keepExtras: true }));
   if (harva) vaiheet.push(sparse({ ratio: 0.5 }));
+  if (kvantisoi) vaiheet.push(quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }));
   if (pakkaus === 'meshopt') vaiheet.push(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   if (pakkaus === 'draco') vaiheet.push(draco({ method: 'edgebreaker' }));
   await doc.transform(...vaiheet);
@@ -70,6 +74,14 @@ export async function optimoi({ sisaan, ulos, tekstuuri = 1024, pakkaus = 'ei', 
   fs.mkdirSync(path.dirname(ulos), { recursive: true });
   await io.write(ulos, doc);
   return { ennen: fs.statSync(sisaan).size, jalkeen: fs.statSync(ulos).size };
+}
+
+/** sharp, jonka JPEG-koodaus käyttää mozjpegiä (gltf-transform antaa vain quality-asetuksen). */
+function mozjpegSharp(kuva, asetukset) {
+  const s = sharp(kuva, asetukset);
+  const toFormat = s.toFormat.bind(s);
+  s.toFormat = (muoto, o = {}) => toFormat(muoto, muoto === 'jpeg' ? { ...o, mozjpeg: true } : o);
+  return s;
 }
 
 /**
@@ -132,6 +144,7 @@ async function main() {
     laatu: Number(l.laatu || 85),
     harva: Boolean(l.harva),
     karsiKanavat: Boolean(l['karsi-kanavat']),
+    kvantisoi: Boolean(l.kvantisoi),
   });
   console.log(vihrea(`  Valmis: ${kt(ennen)} → ${kt(jalkeen)}`));
 

@@ -1,0 +1,187 @@
+{
+ "_ohje": "tools/putki/aseet.py lukee tämän. Mitat pelin yksiköissä (viikinki 2,0 korkea, sama kuin src/rigs.js). pituus = kärjestä kärkeen +Y-akselilla (kilvellä halkaisija). ote = tarttumakohdan etäisyys varren alapäästä (kirves, vasara); miekalla osuus ponnesta väistimeen. hehku = emissiveTexture: perusvärikartan pikselit, joiden sävy (astetta, [keskikohta, puolileveys]), värikylläisyys ja kirkkaus ylittävät rajat. kaanna_y / kaanna_z kääntävät automaattisen suunnan, jos se on väärin (tarkista koostekuvasta).",
+ "oletus": {
+  "kolmiot": 1500,
+  "tekstuuri": 1024,
+  "normaali": 512,
+  "mr": 512,
+  "hehkukoko": 512,
+  "laatu": 86
+ },
+ "hehkut": {
+  "tahti": {
+   "savy": [
+    200,
+    30
+   ],
+   "min_s": 0.3,
+   "min_v": 0.5,
+   "valkoinen_v": 0.96,
+   "vahvistus": 1.6
+  },
+  "huurre": {
+   "savy": [
+    200,
+    25
+   ],
+   "min_s": 0.2,
+   "min_v": 0.82,
+   "v_pct": 90,
+   "vahvistus": 1.0
+  },
+  "suo": {
+   "savy": [
+    120,
+    50
+   ],
+   "min_s": 0.18,
+   "min_v": 0.35,
+   "v_pct": 96,
+   "vahvistus": 1.6
+  },
+  "tuli": {
+   "savy": [
+    22,
+    24
+   ],
+   "min_s": 0.6,
+   "min_v": 0.5,
+   "vahvistus": 1.4
+  },
+  "kide": {
+   "savy": [
+    275,
+    30
+   ],
+   "min_s": 0.32,
+   "min_v": 0.38,
+   "vahvistus": 1.3
+  }
+ },
+ "mallit": {
+  "ase-kirves-1": {
+   "tyyppi": "kirves",
+   "pituus": 0.82,
+   "ote": 0.13
+  },
+  "ase-kirves-2": {
+   "tyyppi": "kirves",
+   "pituus": 0.86,
+   "ote": 0.13
+  },
+  "ase-kirves-3": {
+   "tyyppi": "kirves",
+   "pituus": 0.88,
+   "ote": 0.13,
+   "hehku": "tahti"
+  },
+  "ase-kirves-4": {
+   "tyyppi": "kirves",
+   "pituus": 0.88,
+   "ote": 0.13,
+   "hehku": "huurre"
+  },
+  "ase-kirves-5": {
+   "tyyppi": "kirves",
+   "pituus": 0.9,
+   "ote": 0.13,
+   "hehku": "suo"
+  },
+  "ase-kirves-6": {
+   "tyyppi": "kirves",
+   "pituus": 0.92,
+   "ote": 0.2,
+   "hehku": "tuli"
+  },
+  "ase-kirves-7": {
+   "tyyppi": "kirves",
+   "pituus": 0.92,
+   "ote": 0.13,
+   "hehku": "kide"
+  },
+  "ase-miekka-2": {
+   "tyyppi": "miekka",
+   "pituus": 1.0,
+   "ote": 0.72
+  },
+  "ase-miekka-3": {
+   "tyyppi": "miekka",
+   "pituus": 1.02,
+   "ote": 0.72,
+   "hehku": "tahti"
+  },
+  "ase-miekka-4": {
+   "tyyppi": "miekka",
+   "pituus": 1.04,
+   "ote": 0.72,
+   "hehku": "huurre"
+  },
+  "ase-miekka-5": {
+   "tyyppi": "miekka",
+   "pituus": 1.04,
+   "ote": 0.72,
+   "hehku": "suo"
+  },
+  "ase-miekka-6": {
+   "tyyppi": "miekka",
+   "pituus": 1.06,
+   "ote": 0.72,
+   "hehku": "tuli"
+  },
+  "ase-miekka-7": {
+   "tyyppi": "miekka",
+   "pituus": 1.08,
+   "ote": 0.72,
+   "hehku": "kide"
+  },
+  "ase-kilpi-1": {
+   "tyyppi": "kilpi",
+   "pituus": 0.7,
+   "kolmiot": 1200
+  },
+  "ase-kilpi-2": {
+   "tyyppi": "kilpi",
+   "pituus": 0.7,
+   "kolmiot": 1200
+  },
+  "ase-kilpi-3": {
+   "tyyppi": "kilpi",
+   "pituus": 0.72,
+   "kolmiot": 1200,
+   "hehku": "tahti"
+  },
+  "ase-kilpi-4": {
+   "tyyppi": "kilpi",
+   "pituus": 0.72,
+   "kolmiot": 1200,
+   "hehku": "huurre"
+  },
+  "ase-kilpi-5": {
+   "tyyppi": "kilpi",
+   "pituus": 0.72,
+   "kolmiot": 1200,
+   "hehku": "suo"
+  },
+  "ase-kilpi-6": {
+   "tyyppi": "kilpi",
+   "pituus": 0.74,
+   "kolmiot": 1200,
+   "hehku": "tuli"
+  },
+  "ase-kilpi-7": {
+   "tyyppi": "kilpi",
+   "pituus": 0.74,
+   "kolmiot": 1200,
+   "hehku": "kide"
+  },
+  "ase-jousi": {
+   "tyyppi": "jousi",
+   "pituus": 0.95
+  },
+  "ase-vasara": {
+   "tyyppi": "vasara",
+   "pituus": 0.66,
+   "ote": 0.12
+  }
+ }
+}
