@@ -140,11 +140,14 @@ function refreshTools(){
   sl('s2',P.tool==='sword',tiers.sword>0,tiers.sword?TIERN[tiers.sword]+'miekka':'Ei miekkaa');
   sl('s3',P.tool==='hammer',hasHammer,hasHammer?'Vasara':'Ei vasaraa');
   $('s4b').className='slot pn'+(P.tool==='bow'?' on':'')+(tiers.bow?'':' off');$('s4t').textContent=tiers.bow?`Jousi (${inv.nuoli+inv.huurrenuoli+inv.myrkkynuoli+inv.tulinuoli+inv.kidenuoli})`:'Ei jousta';
-  $('buildbar').hidden=P.tool!=='hammer';PIECES.forEach((p,i)=>$('bp'+i).className='pn'+(i===sel?' on':''));
+  $('buildbar').hidden=P.tool!=='hammer';PIECES.forEach((p,i)=>$('bp'+i).className='pn'+(i===sel?' on':'')+(has(p.c)?'':' ei'));
   if(ghost)ghost.visible=P.tool==='hammer';
-  const ks=Object.keys(DOT).filter(k=>k==='puu'||k==='kivi'||inv[k]>0);
-  $('res').innerHTML=ks.map(k=>`<div class="pn"><i style="background:${DOT[k]}"></i>${LABEL[k]}<b>${inv[k]}</b></div>`).join('');
+  const ks=Object.keys(DOT).filter(k=>k==='puu'||k==='kivi'||inv[k]>0),rs=getComputedStyle($('res')),mx=Math.max(3,(parseInt(rs.getPropertyValue('--rivit'))||12)*(parseInt(rs.getPropertyValue('--sarakkeet'))||1)),yli=ks.length>mx?ks.length-mx+1:0;
+  // Jos kaikki eivät mahdu: puu ja kivi aina, muista uusimmat (myöhempien maailmojen) tavarat; loput näkyvät Tab-valikossa
+  const nk=yli?ks.slice(0,2).concat(ks.slice(2+yli)):ks;
+  $('res').innerHTML=nk.map(k=>`<div class="pn"><i style="background:${DOT[k]}"></i>${LABEL[k]}<b>${inv[k]}</b></div>`).join('')+(yli?`<div class="pn muut">${yli} muuta tavaraa (Tab)</div>`:'');
 }
+addEventListener('resize',()=>{if(running)refreshTools()});   // resurssilistan rivimäärä riippuu ikkunan korkeudesta
 function equip(t,silent){if(P.act)return;P.drawing=false;P.draw=0;
   if(t==='bow'&&!tiers.bow){if(!silent)toast('Valmista ensin jousi (Tab) — tarvitset jänteitä yeteiltä');return}
   if(t==='axe'&&!tiers.axe){if(!silent)toast('Valmista ensin kirves (Tab)');return}
@@ -156,7 +159,7 @@ function renderCraft(){
   $('chave').textContent='Sinulla: '+Object.keys(DOT).filter(k=>inv[k]>0&&k!=='avain').map(k=>`${LABEL[k]} ${inv[k]}`).join(' · ')||'Sinulla ei ole vielä mitään.';
   let last='',html='';RECIPES.forEach((r,i)=>{if(r.g!==last){html+=`<h3>${r.g}</h3>`;last=r.g}
     const done=!r.ok(),can=!done&&has(r.c);
-    html+=`<div class="r"><div><b>${r.n}</b><p>${r.d}</p><div class="c">${Object.keys(r.c).map(k=>`<span class="${(inv[k]||0)>=r.c[k]?'ok':'no'}">${r.c[k]} ${NAMES[k]} (${inv[k]||0})</span>`).join('')}</div></div>${done?'<span class="done">Valmistettu</span>':`<button data-r="${i}" ${can?'':'disabled'}>Valmista</button>`}</div>`});
+    html+=`<div class="r ${done?'tehty':can?'voi':'ei'}"><div><b>${r.n}</b><p>${r.d}</p><div class="c">${Object.keys(r.c).map(k=>`<span class="${(inv[k]||0)>=r.c[k]?'ok':'no'}">${r.c[k]} ${NAMES[k]} (${inv[k]||0})</span>`).join('')}</div></div>${done?'<span class="done">Valmistettu</span>':`<button data-r="${i}" ${can?'':'disabled'}>Valmista</button>`}</div>`});
   $('clist').innerHTML=html}
 function openCraft(){if(P.dead||overOpen)return;craftOpen=true;renderCraft();$('craft').hidden=false;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
 function closeCraft(){craftOpen=false;$('craft').hidden=true;lock()}
