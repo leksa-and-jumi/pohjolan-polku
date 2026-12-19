@@ -30,6 +30,23 @@ $B -b --python-exit-code 1 -P tools/elokuva/koosta.py
 #    -> assets/source/elokuva/pohjolan-polku-demo.mp4
 ```
 
+### Ääniraita v2 (trailer-musiikki ja -efektit)
+
+`koosta.py` tekee demon pelin äänillä. Trailerin oma ääniraita tehdään erikseen ja liitetään valmiiseen videoon:
+
+```sh
+PY=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13   # Blenderin Python (numpy mukana)
+# 5. Ääniraita: Envaton trailer-musiikki ja -efektit leikattuna kuviin, miksaus, -14 LUFS, true peak <= -1 dBTP
+$PY tools/elokuva/aaniraita.py            # -> assets/source/elokuva/aaniraita-v2.wav (+ mittausraportti)
+# 6. Uusi ääni valmiiseen videoon (kuva sama, koodataan uudelleen lähes häviöttömästi)
+$B -b --python-exit-code 1 -P tools/elokuva/liita_aani.py   # -> assets/source/elokuva/pohjolan-polku-traileri-v2.mp4
+$PY tools/elokuva/aaniraita.py --mittaa assets/source/elokuva/pohjolan-polku-traileri-v2.mp4
+```
+
+Lähteet: `assets/source/aanet/raw/` (gitignoroitu, worktreessa haetaan päächeckoutista; lisenssit
+`docs/aanilisenssit.md`, osio Traileri). Ajat tulevat `tapahtumat.json`:sta, joten jos kuvien pituudet muuttuvat,
+ääniraita seuraa. Kaari ja miksausratkaisut on kuvattu `aaniraita.py`:n alussa.
+
 Äänet luetaan pelin gitignoroidusta kansiosta `assets/aanet/` (worktreessa haetaan päächeckoutista,
 tai aseta `POHJOLA_AANET=/polku/assets/aanet`). ffmpegiä ei tarvita: Blender koodaa videon itse.
 
@@ -59,6 +76,7 @@ ja silmukan saumassa 1/3 s ristihäivytys. Peli (`src/valikko.js`) näyttää ju
 | `jalki.py` | compositor: bloom, lift/gain-sävytys (kylmät varjot, lämmin valo), linssin dispersio, vinjetti, filmirae |
 | `kuvat.py` | kahdeksan kuvaa (kamera, valo, sumu, hahmot, tapahtumien ruudut äänille) |
 | `rakenna.py`, `renderoi.py`, `otsikko.py`, `koosta.py` | ajoskriptit (yllä) |
+| `aaniraita.py`, `liita_aani.py` | trailerin ääniraita v2 ja sen liittäminen videoon |
 
 ## Kuvat
 

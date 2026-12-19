@@ -69,3 +69,23 @@ Uudet äänet pitää siis lisensoida ja julkaista pelissä, kun tilaus on voima
 | mus_pomo | Boss Battle Video Game Loop | DariusMusicProduction | 66ceb297-a972-4071-a964-8b29caa4f3fd | X7FTAWZSV3 | pomotaistelun musiikki |
 
 Envaton sivu kohteelle: `https://app.envato.com/sound-effects/<id>` (musiikki: `https://app.envato.com/music/<id>`).
+
+## Traileri
+
+Trailerin (elokuvademon) ääniraita v2, tehty `tools/elokuva/aaniraita.py`:llä. Nämä kohteet on lisensoitu
+samalle projektille **Pohjolan polku** (19.12.2026). Traileri on pelin mainosvideo, joten se kuuluu samaan
+lopputuotteeseen. Raakatiedostot ovat gitignoroidussa kansiossa `assets/source/aanet/raw/`, ja valmis video
+`assets/source/elokuva/pohjolan-polku-traileri-v2.mp4` ei kuulu repoon. Lisäksi ääniraidassa on pelin omia
+lähteitä yllä olevasta taulukosta (tuuli, metsä, Musta metsä -drone, korppi, sudet, karjunta, tömähdykset,
+miekan heilautus, askeleet).
+
+| Envaton kohde | Tekijä | Envaton id | Lisenssikoodi | Mihin trailerissa |
+|---|---|---|---|---|
+| Epic Viking Trailer (musiikki) | Orchestralis | 54461abf-11f1-43bd-ac09-63684581f618 | FP2SA5KMJ8 | taistelukuvat (versio No Shouts) ja kappaleen loppu otsikon logo hitiksi |
+| Medieval Viking Female Vocals (musiikki) | Orchestralis | fbf32551-0e92-47d6-a0f7-d586f6a155a0 | M58EAN936K | naislaulu alussa (No Drums -> täysi versio) ja lopussa (Vocals Only) |
+| Cinematic Trailer Braams | LDj_Audio | 8c4abdaa-9606-41a7-8843-c7cf25ce89ec | FCZ3QLT9HX | braamit leikkaukseen, karjaisuun, kirvesiskuun ja otsikkoon |
+| Cinematic Trailer Braam With Resonant Tail | sounddogs | 86137ad5-7f2f-4a2d-bac9-7f6b122cd3ff | N4D6VYWJHU | käänteinen imu taistelukuviin, otsikon soiva häntä |
+| Trailer Riser | GameChestAudio | d5b531b8-afaa-4f69-bc41-9cf90ea377cb | F5AN7P24C8 | nousu susikuvasta taisteluun |
+| Deep Sub Cinematic Trailer Hit | Ghetty | c236bf41-433b-4438-9915-cfc4ee9d9371 | UC9AXJ8YN2 | sub-iskut (leikkaus, karjaisu, kirvesisku, otsikko) |
+| Cinematic Bass Sub Drop Downers | AetherFX | 8bf9a9cd-0b77-4c65-ac63-1de548a0f890 | F27VEA4TGW | sub drop mustan dipin jälkeen susikuvaan |
+| Cinematic Trailer Whoosh Hits Pack | ARCHIMUSIC | a214ff0b-c5e8-4baa-b91f-08051a78c711 | D3XQT8KV65 | kirveen whoosh ja isku, otsikon kaiku |
