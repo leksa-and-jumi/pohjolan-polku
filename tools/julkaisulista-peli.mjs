@@ -9,6 +9,7 @@
 //  - maastotekstuurit assets/textures/*.jpg tavallisina tiedostoina (src/maasto.js; ~1,9 Mt). Jos kartassa
 //    on niille /_blob/-osoite, peli käyttää sitä; muuten suhteellista polkua.
 //  - valikon juliste ja muut kuvat assets/kuvat/*.jpg (src/valikko.js, index.html; repossa)
+//  - valikon käyttöliittymätekstuurit ja -koristeet assets/kuvat/ui/*.{jpg,webp} (src/style.css; repossa)
 //  - valikon taustavideo assets/video/valikko.mp4, JOS se on olemassa (gitignoroitu, tehdään työkalulla
 //    tools/elokuva/valikkovideo.py). Jos kartassa on avain assets/video/valikko.mp4 (/_blob/-osoite), peli hakee
 //    videon sieltä eikä tiedostoa tarvitse julkaista tavallisena tiedostona. Ilman videota valikko näyttää julisteen.
@@ -54,6 +55,10 @@ if (existsSync(tekstuurit)) for (const t of readdirSync(tekstuurit).sort()) if (
 // Valikon juliste (src/valikko.js): kuvat sellaisinaan
 const kuvat = join(JUURI, 'assets', 'kuvat');
 if (existsSync(kuvat)) for (const t of readdirSync(kuvat).sort()) if (/\.(jpe?g|png|webp)$/i.test(t)) lisaa('assets/kuvat/' + t);
+
+// Valikon käyttöliittymämateriaalit (src/style.css: nahka, rauta, puu, pergamentti, kulmahelat, solmukoristeet; ~290 kt)
+const uiKuvat = join(kuvat, 'ui');
+if (existsSync(uiKuvat)) for (const t of readdirSync(uiKuvat).sort()) if (/\.(jpe?g|png|webp)$/i.test(t)) lisaa('assets/kuvat/ui/' + t);
 
 // index.html:n paikalliset viittaukset (ulkoiset https://-osoitteet ja #-ankkurit ohitetaan)
 const html = readFileSync(join(JUURI, 'index.html'), 'utf8');

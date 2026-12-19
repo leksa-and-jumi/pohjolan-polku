@@ -82,7 +82,7 @@ function gfxValitse(k){if(!GFX_TASOT[k])return;GFX_K=k;GFX=GFX_TASOT[k];try{loca
   if(scene.fog&&scene.fog.density===gfxSumuOma)scene.fog.density=gfxSumuPohja;gfxSumuOma=-1;
   maastoLaatu();if(!running)rebuildGrass();gfxNapit();document.body.classList.toggle('gfx-nopea',k==='nopea');if(window.valikkoVideo)valikkoVideo()}
 function gfxNapit(){for(const[id,mid]of [['sgfx','sgfxmsg'],['pgfx','pgfxmsg']]){const el=$(id);if(!el)continue;el.innerHTML='';
-  for(const k in GFX_TASOT){const g=GFX_TASOT[k],b=document.createElement('button');b.type='button';b.className='alt'+(k===GFX_K?' on':'');
+  for(const k in GFX_TASOT){const g=GFX_TASOT[k],b=document.createElement('button');b.type='button';b.className='alt'+(k===GFX_K?' on':'');b.setAttribute('aria-pressed',k===GFX_K);
     const bb=document.createElement('b');bb.textContent=g.n;const sm=document.createElement('small');sm.textContent=g.d;b.append(bb,sm);b.onclick=()=>gfxValitse(k);el.appendChild(b)}
   const m=$(mid);if(m){m.textContent=gfxMsaa(GFX)!==GFX_MSAA?'Reunojen pehmennys vaihtuu, kun lataat sivun uudelleen.':'';m.hidden=!m.textContent}}}
 gfxNapit();document.body.classList.toggle('gfx-nopea',GFX_K==='nopea');

@@ -11,7 +11,7 @@ Terävin kuva ja pehmeät varjot. Vaatii tehokkaan koneen.|Sharpest image and so
 Hyvä kuva ja tasainen liike. Suositus.|Good image and smooth motion. Recommended.|Bra bild och jämn rörelse. Rekommenderas.|ภาพดีและการเคลื่อนไหวลื่นไหล แนะนำ
 Kevein. Vähemmän ruohoa ja varjoja.|Lightest. Less grass and fewer shadows.|Lättast. Mindre gräs och färre skuggor.|เบาที่สุด หญ้าและเงาน้อยลง
 Reunojen pehmennys vaihtuu, kun lataat sivun uudelleen.|Edge smoothing changes when you reload the page.|Kantutjämningen ändras när du laddar om sidan.|การลบรอยหยักของขอบจะเปลี่ยนเมื่อคุณโหลดหน้าใหม่
-Heräät tyhjin käsin tuntemattomalta saarelta. Kerää oksia ja kiviä, valmista työkalut ja aseet, rakenna talo ja kukista Vuoripeikko. Sen avaimella pääset Mustaan metsään, jossa vaanii vielä vahvempi vihollinen.|You wake up empty-handed on an unknown island. Gather sticks and stones, craft tools and weapons, build a house and defeat the Mountain Troll. Its key opens the Black Forest, where an even stronger enemy lurks.|Du vaknar tomhänt på en okänd ö. Samla pinnar och stenar, tillverka verktyg och vapen, bygg ett hus och besegra Bergstrollet. Dess nyckel öppnar Svartskogen, där en ännu starkare fiende lurar.|คุณตื่นขึ้นมามือเปล่าบนเกาะที่ไม่รู้จัก เก็บกิ่งไม้และก้อนหิน สร้างเครื่องมือและอาวุธ สร้างบ้าน และปราบโทรลล์ภูเขา กุญแจของมันเปิดทางสู่ป่าดำ ที่ซึ่งศัตรูที่แข็งแกร่งกว่ากำลังซุ่มรอ
+Heräät vieraalta saarelta tyhjin käsin, meri selän takana. Veistä kirves, nosta katto pääsi päälle ja herätä Vuoripeikko – sen avain avaa tien Mustaan metsään.|You wake on a strange island with empty hands and the sea at your back. Carve an axe, raise a roof over your head and wake the Mountain Troll – its key opens the way into the Black Forest.|Du vaknar på en främmande ö med tomma händer och havet i ryggen. Tälj en yxa, res ett tak över huvudet och väck Bergstrollet – dess nyckel öppnar vägen till Svartskogen.|คุณตื่นขึ้นบนเกาะแปลกหน้าด้วยมือเปล่า มีเพียงทะเลอยู่เบื้องหลัง จงทำขวาน สร้างหลังคาคุ้มหัว แล้วปลุกโทรลล์ภูเขา – กุญแจของมันจะเปิดทางสู่ป่าดำ
 Hiiri|Mouse|Mus|เมาส์
 Rulla|Wheel|Hjul|ล้อเมาส์
 Vaihto|Shift|Shift|Shift
@@ -24,16 +24,21 @@ Valmistusvalikko: aseet, työkalut, kilvet ja panssarit|Crafting menu: weapons, 
 Kirves · miekka · vasara · jousi (sama numero uudelleen: nyrkit)|Axe · sword · hammer · bow (same number again: fists)|Yxa · svärd · hammare · båge (samma siffra igen: nävar)|ขวาน · ดาบ · ค้อน · ธนู (กดเลขเดิมอีกครั้ง: มือเปล่า)
 Vasaralla: valitse osa · käännä · kerros ylös/alas · pura|With the hammer: choose piece · rotate · floor up/down · demolish|Med hammaren: välj del · vrid · våning upp/ner · riv|ใช้ค้อน: เลือกชิ้นส่วน · หมุน · ชั้นขึ้น/ลง · รื้อ
 Poimi, nuku sängyssä, uhraa, avaa portti · syö|Pick up, sleep in bed, sacrifice, open gate · eat|Plocka, sov i sängen, offra, öppna porten · ät|เก็บของ นอนบนเตียง บูชายัญ เปิดประตู · กิน
-Moninpeli kavereiden kanssa|Multiplayer with friends|Spela med vänner|เล่นหลายคนกับเพื่อน
+Pelaa kavereiden kanssa|Play with friends|Spela med vänner|เล่นกับเพื่อน
 Nimesi|Your name|Ditt namn|ชื่อของคุณ
 Luo peli|Create game|Skapa spel|สร้างเกม
 Liity koodilla|Join with code|Gå med via kod|เข้าร่วมด้วยรหัส
 KOODI|CODE|KOD|รหัส
 Pelikoodi|Game code|Spelkod|รหัสเกม
-Luo peli ja kerro koodi kavereille. Kaverit tarvitsevat oman Claude-tilin, ja sinun pitää jakaa peli heille.|Create a game and tell your friends the code. Friends need their own Claude account, and you must share the game with them.|Skapa ett spel och berätta koden för dina vänner. Vännerna behöver ett eget Claude-konto, och du måste dela spelet med dem.|สร้างเกมแล้วบอกรหัสให้เพื่อน เพื่อนต้องมีบัญชี Claude ของตัวเอง และคุณต้องแชร์เกมให้พวกเขา
-Peli toimii tietokoneella näppäimistöllä ja hiirellä. Edistyminen tallentuu tähän selaimeen.|The game works on a computer with keyboard and mouse. Progress is saved in this browser.|Spelet fungerar på dator med tangentbord och mus. Framstegen sparas i den här webbläsaren.|เกมนี้เล่นบนคอมพิวเตอร์ด้วยคีย์บอร์ดและเมาส์ ความคืบหน้าจะถูกบันทึกในเบราว์เซอร์นี้
+Luo peli ja kerro koodi kavereille. He tarvitsevat oman Claude-tilin, ja sinun on jaettava peli heille.|Create a game and give your friends the code. They need their own Claude account, and you must share the game with them.|Skapa ett spel och ge vännerna koden. De behöver egna Claude-konton, och du måste dela spelet med dem.|สร้างเกมแล้วบอกรหัสให้เพื่อน เพื่อนแต่ละคนต้องมีบัญชี Claude ของตัวเอง และคุณต้องแชร์เกมให้พวกเขา
+Pelataan näppäimistöllä ja hiirellä. Edistys tallentuu tähän selaimeen.|Played with keyboard and mouse. Progress is saved in this browser.|Spelas med tangentbord och mus. Framstegen sparas i den här webbläsaren.|เล่นด้วยคีย์บอร์ดและเมาส์ ความคืบหน้าจะถูกบันทึกไว้ในเบราว์เซอร์นี้
 Ladataan maailmaa…|Loading world…|Laddar världen…|กำลังโหลดโลก…
 Tämä voi kestää hetken hitaalla yhteydellä.|This may take a moment on a slow connection.|Det kan ta en stund med en långsam anslutning.|อาจใช้เวลาสักครู่หากการเชื่อมต่อช้า
+Sänky on myös herätyspaikkasi: kuoltuasi heräät siitä.|A bed is also your respawn point: when you die, you wake there.|Sängen är också din återuppståndelseplats: när du dör vaknar du där.|เตียงคือจุดเกิดใหม่ของคุณด้วย เมื่อตาย คุณจะตื่นขึ้นที่นั่น
+Pidä hiiren oikeaa nappia pohjassa, niin kilpi torjuu iskun.|Hold the right mouse button and your shield takes the blow.|Håll in höger musknapp så tar skölden emot slaget.|กดปุ่มขวาของเมาส์ค้างไว้ แล้วโล่จะรับการโจมตีแทน
+Kaksi suden päätä uhrialttarilla herättää Vuoripeikon.|Two wolf heads on the sacrificial altar wake the Mountain Troll.|Två varghuvuden på offeraltaret väcker Bergstrollet.|หัวหมาป่าสองหัวบนแท่นบูชาจะปลุกโทรลล์ภูเขา
+Tab avaa valmistuksen. Tee ensin kivikirves.|Tab opens crafting. Make a stone axe first.|Tab öppnar tillverkningen. Gör en stenyxa först.|กด Tab เพื่อเปิดการสร้างของ ทำขวานหินก่อน
+Korppi Kraak tietää, minne kannattaa kulkea seuraavaksi.|Kraak the raven knows where to head next.|Korpen Kraak vet vart du ska bege dig härnäst.|กราก อีกาดำ รู้ว่าควรไปที่ไหนต่อ
 Lataus epäonnistui|Loading failed|Laddningen misslyckades|โหลดไม่สำเร็จ
 Pelin 3D-kirjasto ei latautunut. Lataa sivu uudelleen.|The game's 3D library did not load. Reload the page.|Spelets 3D-bibliotek laddades inte. Ladda om sidan.|ไลบรารี 3D ของเกมโหลดไม่สำเร็จ โปรดโหลดหน้าใหม่
 Virhe|Error|Fel|ข้อผิดพลาด
@@ -372,7 +377,7 @@ Suorautaa! Kun sinulla on suorautaa ja noidan kristalleja, valmista kellon kieli
 Kraak kraak kraak! Suon Vanhus on kaatunut! Olet Pohjolan suurin sankari.|Kraak kraak kraak! The Elder of the Marsh has fallen! You are the greatest hero of Pohjola.|Kraak kraak kraak! Kärrets Gamle har fallit! Du är Pohjolas största hjälte.|กราก กราก กราก! ผู้เฒ่าแห่งบึงล้มแล้ว! เจ้าคือวีรบุรุษผู้ยิ่งใหญ่ที่สุดแห่งโปห์โยลา
 Kraak kraak! Jäälohikäärme on kaatunut! Olet todellinen sankari. Lepää hetki – uusia seikkailuja on tulossa.|Kraak kraak! The Ice Dragon has fallen! You are a true hero. Rest a while – new adventures are coming.|Kraak kraak! Isdraken har fallit! Du är en sann hjälte. Vila en stund – nya äventyr är på väg.|กราก กราก! มังกรน้ำแข็งล้มแล้ว! เจ้าคือวีรบุรุษตัวจริง พักสักครู่ – การผจญภัยใหม่กำลังมา
 Tauko|Paused|Paus|หยุดชั่วคราว
-Peli on tallennettu ja odottaa sinua.|The game is saved and waiting for you.|Spelet är sparat och väntar på dig.|บันทึกเกมแล้ว และกำลังรอคุณอยู่
+Tallennettu. Saari odottaa.|Saved. The island is waiting.|Sparat. Ön väntar.|บันทึกแล้ว เกาะกำลังรอคุณอยู่
 Päivä {0} alkaa|Day {0} begins|Dag {0} börjar|วันที่ {0} เริ่มต้น
 Päivä {0} · {1}|Day {0} · {1}|Dag {0} · {1}|วันที่ {0} · {1}
 aamu|morning|morgon|เช้า
@@ -432,13 +437,15 @@ Moninpeli {0} – kerro koodi kavereille!|Multiplayer {0} – tell your friends 
 Moninpeliin ei voitu liittyä. Pelaat yksin.|Could not join multiplayer. You are playing alone.|Kunde inte gå med i flerspelarläget. Du spelar ensam.|เข้าร่วมโหมดหลายผู้เล่นไม่ได้ คุณกำลังเล่นคนเดียว
 Kirjoita kaverisi antama koodi.|Type the code your friend gave you.|Skriv koden som din vän gav dig.|พิมพ์รหัสที่เพื่อนให้มา
 Pidä hiirtä painettuna ja vedä, jos kamera ei käänny|Hold the mouse button and drag if the camera doesn't turn|Håll musknappen nedtryckt och dra om kameran inte vrids|กดเมาส์ค้างแล้วลากถ้ากล้องไม่หมุน
-Maailmat|Worlds|Världar|โลก
+Maailmasi|Your worlds|Dina världar|โลกของคุณ
 Pelaa|Play|Spela|เล่น
 Maailman asetukset|World settings|Världsinställningar|ตั้งค่าโลก
+Muokkaa|Edit|Redigera|แก้ไข
 Uusi maailma|New world|Ny värld|โลกใหม่
 Asetukset|Settings|Inställningar|การตั้งค่า
-Sinulla ei ole vielä maailmoja. Luo ensimmäinen!|You don't have any worlds yet. Create your first one!|Du har inga världar än. Skapa din första!|คุณยังไม่มีโลกเลย สร้างโลกแรกของคุณ!
+Ei vielä yhtään maailmaa. Luo ensimmäinen, niin matka alkaa.|No worlds yet. Create the first one and the journey begins.|Inga världar ännu. Skapa den första så börjar resan.|ยังไม่มีโลกเลย สร้างโลกแรกแล้วการเดินทางจะเริ่มต้น
 Maailman nimi|World name|Världens namn|ชื่อโลก
+Esim. Korpinsaari|E.g. Raven Isle|T.ex. Korpön|เช่น เกาะอีกา
 Anna maailmalle nimi.|Give the world a name.|Ge världen ett namn.|ตั้งชื่อให้โลก
 Vaikeustaso|Difficulty|Svårighetsgrad|ระดับความยาก
 Rauhallinen|Peaceful|Fridfull|สงบสุข
@@ -446,15 +453,15 @@ Helppo|Easy|Lätt|ง่าย
 Normaali|Normal|Normal|ปกติ
 Vaikea|Hard|Svår|ยาก
 Viholliset hyökkäävät vain, jos lyöt niitä ensin.|Enemies only attack if you hit them first.|Fiender anfaller bara om du slår dem först.|ศัตรูจะโจมตีก็ต่อเมื่อคุณตีมันก่อน
-Vihollisia on vähemmän, ja ne tekevät vähemmän vahinkoa.|There are fewer enemies, and they deal less damage.|Det finns färre fiender, och de gör mindre skada.|ศัตรูมีน้อยลง และสร้างความเสียหายน้อยลง
-Tavallinen seikkailu.|The regular adventure.|Det vanliga äventyret.|การผจญภัยแบบปกติ
-Vihollisia on vähän enemmän, ja ne tekevät enemmän vahinkoa.|There are a few more enemies, and they deal more damage.|Det finns lite fler fiender, och de gör mer skada.|ศัตรูมีมากขึ้นเล็กน้อย และสร้างความเสียหายมากขึ้น
-Luo maailma|Create world|Skapa värld|สร้างโลก
+Vähemmän vihollisia ja kevyemmät iskut.|Fewer enemies and lighter blows.|Färre fiender och lättare slag.|ศัตรูน้อยลงและโจมตีเบาลง
+Saari sellaisena kuin se on tarkoitettu.|The island as it was meant to be.|Ön som den är tänkt att vara.|เกาะในแบบที่ตั้งใจไว้
+Enemmän vihollisia ja kovemmat iskut.|More enemies and harder blows.|Fler fiender och hårdare slag.|ศัตรูมากขึ้นและโจมตีแรงขึ้น
+Luo ja aloita|Create and begin|Skapa och börja|สร้างและเริ่ม
 Peruuta|Cancel|Avbryt|ยกเลิก
 Tallenna|Save|Spara|บันทึก
 Takaisin|Back|Tillbaka|กลับ
 Poista maailma|Delete world|Radera världen|ลบโลก
-Paina uudelleen poistaaksesi maailman pysyvästi|Press again to delete the world permanently|Tryck igen för att radera världen permanent|กดอีกครั้งเพื่อลบโลกถาวร
+Paina uudelleen, niin maailma poistetaan lopullisesti.|Press again to delete the world for good.|Tryck igen för att radera världen för gott.|กดอีกครั้งเพื่อลบโลกนี้อย่างถาวร
 Viimeksi pelattu {0}|Last played {0}|Senast spelad {0}|เล่นล่าสุด {0}
 Ei vielä pelattu|Not played yet|Inte spelad än|ยังไม่เคยเล่น
 Oma maailma|My world|Min värld|โลกของฉัน

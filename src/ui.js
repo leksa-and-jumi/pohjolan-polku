@@ -121,7 +121,7 @@ function applySave(s){
 let locked=false,lockOK=null,drag=null,wheelAcc=0,rmb=false;
 function lock(){if(lockOK===false)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockOK=false})}catch(e){lockOK=false}setTimeout(()=>{if(!locked&&lockOK===null)lockOK=false},700)}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked)lockOK=true;else if(running&&!overOpen&&!craftOpen&&!chatOpen&&!P.dead)setPause(true)});
-function setPause(on){paused=on;if(on){save();overlay('Tauko','Peli on tallennettu ja odottaa sinua.','Jatka',()=>{closeOver();paused=false;lock()});$('pausex').hidden=false;$('devx').hidden=!DEV;diffBtns($('pdiff'),DIFF,k=>{DIFF=k;if(curW){curW.diff=k;saveW()}})}else closeOver()}
+function setPause(on){paused=on;if(on){save();overlay('Tauko','Tallennettu. Saari odottaa.','Jatka',()=>{closeOver();paused=false;lock()});$('pausex').hidden=false;$('devx').hidden=!DEV;diffBtns($('pdiff'),DIFF,k=>{DIFF=k;if(curW){curW.diff=k;saveW()}})}else closeOver()}
 function look(dx,dy){cam.yaw-=dx*.0032;cam.pitch=clamp(cam.pitch+dy*.0028,-.15,1.25)}
 cv.addEventListener('mousedown',e=>{if(!running||paused||overOpen||craftOpen)return;
   if(e.button===2){if(P.tool==='hammer')demolish();else rmb=true;return}
