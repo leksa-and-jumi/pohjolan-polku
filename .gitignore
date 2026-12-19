@@ -19,3 +19,11 @@ node_modules/
 # Pelin äänitiedostot (Envato Elements). Lisenssi ei salli jakaa niitä julkisessa repossa:
 # peli saa ne artifaktin blobeina (tools/peli-blobit.json). Lisenssit: docs/aanilisenssit.md
 assets/aanet/
+
+# Valikon taustavideo ja muut videot (tehdään trailerista: tools/elokuva/valikkovideo.py). Videot eivät kuulu
+# julkiseen repoon (trailerin ääniraidassa on Envato-ääniä); valikon juliste assets/kuvat/ on repossa.
+assets/video/
+*.mp4
+*.webm
+*.m4a
+*.wav

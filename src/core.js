@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('wlist').textContent='Lataus epäonnistui';$('loadmsg').textContent='Pelin 3D-kirjasto ei latautunut. Lataa sivu uudelleen.';}
+if(!window.THREE){$('wlist').textContent='Lataus epäonnistui';$('loadmsg').textContent='Pelin 3D-kirjasto ei latautunut. Lataa sivu uudelleen.';if(window.valikkoVirhe)valikkoVirhe()}
 
 const T=THREE,PI=Math.PI,TAU=PI*2;
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;

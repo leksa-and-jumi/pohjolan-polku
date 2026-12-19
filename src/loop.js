@@ -205,7 +205,10 @@ function hud(){
     if(!pr)for(const f of fires)if(Math.hypot(f.x-P.x,f.z-P.z)<6){pr='Nuotio lämmittää ja parantaa';break}}
   $('prompt').textContent=pr;$('prompt').hidden=!pr;
 }
+let valikkoRuutu=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+  // Valikko peittää koko ruudun (juliste/video): 3D-kuva piirretään vain joka 12. ruutu, jotta varjostimet pysyvät valmiina
+  if(!running&&!$('menu').hidden&&++valikkoRuutu%12){t0+=dt;return}
   if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(dt);if(running&&!paused)furnTick(dt);if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP);vkAnimoi(V,{sp:0,ground:true},dt)}
   updCam();if(running){hud();aaniPaivita(dt)}gfxFrame();renderer.render(scene,camera)}
 applyPoseTo(V,curP);updateGear();updSky(0);rebuildGrass();setGhost(PIECES[0].id);ghost.visible=false;loop();

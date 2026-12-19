@@ -80,11 +80,11 @@ function gfxFrame(){
 function gfxValitse(k){if(!GFX_TASOT[k])return;GFX_K=k;GFX=GFX_TASOT[k];try{localStorage.setItem('pp-gfx',k)}catch(e){}
   DR.max=drMax();DR.min=Math.min(.75,DR.max);DR.epa={};DR.nosto={};DR.hyva=0;drAseta(DR.max);varjotAseta();gcx=1e9;
   if(scene.fog&&scene.fog.density===gfxSumuOma)scene.fog.density=gfxSumuPohja;gfxSumuOma=-1;
-  maastoLaatu();if(!running)rebuildGrass();gfxNapit()}
+  maastoLaatu();if(!running)rebuildGrass();gfxNapit();document.body.classList.toggle('gfx-nopea',k==='nopea');if(window.valikkoVideo)valikkoVideo()}
 function gfxNapit(){for(const[id,mid]of [['sgfx','sgfxmsg'],['pgfx','pgfxmsg']]){const el=$(id);if(!el)continue;el.innerHTML='';
   for(const k in GFX_TASOT){const g=GFX_TASOT[k],b=document.createElement('button');b.type='button';b.className='alt'+(k===GFX_K?' on':'');
     const bb=document.createElement('b');bb.textContent=g.n;const sm=document.createElement('small');sm.textContent=g.d;b.append(bb,sm);b.onclick=()=>gfxValitse(k);el.appendChild(b)}
   const m=$(mid);if(m){m.textContent=gfxMsaa(GFX)!==GFX_MSAA?'Reunojen pehmennys vaihtuu, kun lataat sivun uudelleen.':'';m.hidden=!m.textContent}}}
-gfxNapit();
+gfxNapit();document.body.classList.toggle('gfx-nopea',GFX_K==='nopea');
 // Ikkuna toiselle näytölle (eri devicePixelRatio): yläraja uusiksi
 addEventListener('resize',()=>{if(!DR.pr)return;DR.max=drMax();DR.min=Math.min(.75,DR.max);if(DR.pr>DR.max)drAseta(DR.max)});

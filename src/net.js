@@ -70,6 +70,8 @@ function updMP(dt){if(!mpRoom)return;for(const[k,g]of ghosts){if(g.gone){ghosts.
 const mpGo=code=>{if(started)return;const w={id:'w'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name:(window.PPI?PPI.t('Moninpelimaailma'):'Moninpelimaailma')+' '+code,diff:'normal',t:Date.now()};try{localStorage.removeItem('pp-w-'+w.id)}catch(e){}worlds.push(w);saveW();play(w);startMP(code)};
 $('mpnew').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];mpGo(c)};
 $('mpjoin').onclick=()=>{const c=($('mpcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<3){$('mpmsg').textContent='Kirjoita kaverisi antama koodi.';return}mpGo(c)};
-function begin(){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}aaniAlusta();
-  $('menu').hidden=true;$('hud').hidden=false;running=true;updateGear();gcx=1e9;lock();
+function begin(){if(!ac)try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}aaniAlusta();   // valikko.js voi luoda kontekstin jo valikossa (musiikki)
+  running=true;updateGear();gcx=1e9;lock();
+  // Valikko häivytetään mustan kautta (valikko.js); taustavideo pysähtyy ja vapautetaan
+  const vaihda=()=>{$('menu').hidden=true;$('hud').hidden=false};if(window.valikkoPeliin)valikkoPeliin(vaihda);else vaihda();
   if(!tiers.axe){tip('start');setTimeout(()=>toast('Pidä hiirtä painettuna ja vedä, jos kamera ei käänny'),3600)}}
