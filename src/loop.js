@@ -179,12 +179,12 @@ function updCam(){
 }
 let lastHud='';
 function hud(){
-  $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';
+  $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';$('bars').classList.toggle('matala',P.hp>0&&P.hp<30);
   const s=qi+'|'+Q[qi].p();if(s!==lastHud){lastHud=s;$('qt').textContent=Q[qi].t;$('qp').textContent=Q[qi].p()}
   const tg=Q[qi].target&&Q[qi].target();
   if(tg){const dx=tg.x-P.x,dz=tg.z-P.z,rel=Math.atan2(dx,dz)-cam.yaw;$('arrow').style.transform=`rotate(${-rel}rad)`;$('cdist').textContent=Math.round(Math.hypot(dx,dz))+' m';$('compass').hidden=false}else $('compass').hidden=true;
   let bb=null;for(const e of enemies)if(e.def.boss&&!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<90)bb=e;
-  $('bossbar').hidden=!bb;if(bb){$('bossname').textContent=bb.def.n+(bb.enraged?' · raivoissaan':'');$('bossfill').style.width=(bb.hp/bb.max*100)+'%'}
+  $('bossbar').hidden=!bb;if(bb){$('bossbar').classList.toggle('raivo',!!bb.enraged);$('bossname').textContent=bb.def.n+(bb.enraged?' · raivoissaan':'');$('bossfill').style.width=(bb.hp/bb.max*100)+'%'}
   let pr='';
   if(!P.dead){if(Math.hypot(GATE.x-P.x,GATE.z-P.z)<5&&!gateOpen)pr=inv.avain?'E — Avaa portti avaimella':'Portti on lukittu';
     if(!pr&&Math.hypot(ALT1.x-P.x,ALT1.z-P.z)<5)pr=boss&&!boss.dead?'Vuoripeikko on hereillä!':inv.susipaa>=2?'E — Uhraa 2 suden päätä':`Uhrialttari · suden päät ${inv.susipaa}/2`;

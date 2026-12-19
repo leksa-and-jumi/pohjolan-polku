@@ -639,6 +639,7 @@ E — Avaa arkku|E — Open the chest|E — Öppna kistan|E — เปิดห�
 E — Avaa oma arkku|E — Open your chest|E — Öppna din kista|E — เปิดหีบของคุณ
 Arkku on tyhjä.|The chest is empty.|Kistan är tom.|หีบว่างเปล่า
 Arkku on tyhjä|The chest is empty|Kistan är tom|หีบว่างเปล่า
+{0} muuta tavaraa (Tab)|{0} more items (Tab)|{0} föremål till (Tab)|อีก {0} รายการ (Tab)
 Astu punaiseen portaaliin|Step into the red portal|Kliv in i den röda portalen|ก้าวเข้าสู่ประตูมิติสีแดง
 Suon Vanhuksen kaaduttua kellotornin lähelle aukesi portaali|With the Elder of the Marsh fallen, a portal opened near the bell tower|När Kärrets Gamle föll öppnades en portal nära klocktornet|เมื่อผู้เฒ่าแห่งบึงล้ม ประตูมิติก็เปิดขึ้นใกล้หอระฆัง
 Selviä Tuhkamaassa|Survive in Ashland|Överlev i Asklandet|เอาชีวิตรอดในดินแดนเถ้าถ่าน

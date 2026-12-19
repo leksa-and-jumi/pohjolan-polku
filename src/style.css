@@ -10,74 +10,201 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
+/* ===== Pelinäkymä: HUD ja pelinsisäiset ikkunat =====
+ * Sama materiaalikieli kuin valikossa (alempana): nahka, taottu rauta, tammilankut ja niitit.
+ * HUD on pelin päällä koko ajan: paneelit ovat läpikuultavaa nahkaa (n. 70 % peitto), tekstuuri on staattinen kerros
+ * eikä suodattimia, sumennuksia tai jatkuvia animaatioita ole (paitsi matalan terveyden sykintä, pelkkä opacity). */
 #game{position:fixed;inset:0}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:0 1px 3px #000}
-.pn{background:var(--panel);border:1px solid var(--edge);border-radius:8px}
-#quest{position:absolute;top:16px;left:16px;padding:12px 16px;max-width:min(340px,60vw)}
-#quest h2{font-size:14px;color:var(--gold);margin-bottom:4px}
-#qt{margin:0;font-size:18px;font-weight:700}#qp{margin:2px 0 0;color:var(--dim);font-size:15px}
-#tod{margin:8px 0 0;font-size:14px;color:var(--dim);border-top:1px solid var(--edge);padding-top:6px}
-#compass{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:6px 16px;display:flex;align-items:center;gap:10px;font-size:16px}
-#arrow{display:inline-block;color:var(--gold);font-size:22px;line-height:1}
-#bossbar{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:min(480px,80vw);text-align:center;font:700 17px Cinzel,serif;color:#ffb39e}
-#bossbar i,#bars i{display:block;height:12px;background:#1a120c;border:1px solid var(--edge);border-radius:3px;overflow:hidden;margin-top:4px}
-#bossbar b{display:block;height:100%;background:linear-gradient(#e0583e,#8e2414);width:100%}
-#bars{position:absolute;left:16px;bottom:16px;width:min(260px,30vw);padding:12px 14px;display:grid;gap:8px;font-size:14px;color:var(--dim)}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;font:17px/1.4 var(--serif);color:var(--luu);text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.55)}
+#hud h2{font-family:var(--kapiteeli)}
+/* HUD-paneeli: läpikuultava nahka (peitto n. 75 %), tumma reuna ja ohut pronssinen sisäreuna.
+ * Kontrasti pahimmassa tapauksessa (paneelin takana puhdas valkoinen lumi): leipäteksti 6.8:1, toissijainen 5.5:1, otsikot 5.3:1. */
+#hud .pn{isolation:isolate;border:1px solid #060403;border-radius:4px;
+  background:linear-gradient(180deg,rgba(255,226,186,.05),rgba(0,0,0,0) 35%,rgba(0,0,0,.22)),rgba(14,11,8,.62);
+  box-shadow:inset 0 0 0 1px rgba(196,150,96,.2),inset 0 1px 0 1px rgba(255,226,186,.05),0 2px 10px rgba(0,0,0,.35)}
+#hud .pn::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.34;background:url(../assets/kuvat/ui/nahka.jpg) 0 0/300px}
+/* Niitit isompien paneelien kulmissa */
+#quest::after,#bars::after,#raven::after{content:'';position:absolute;inset:4px;pointer-events:none;
+  background:var(--niitti) left top/9px 9px no-repeat,var(--niitti) right top/9px 9px no-repeat,var(--niitti) left bottom/9px 9px no-repeat,var(--niitti) right bottom/9px 9px no-repeat;opacity:.85}
+
+/* Vasen yläkulma: tehtävä ja korpin vinkit allekkain */
+#hud{--vasen:min(380px,40vw)}
+#vasen{position:absolute;top:16px;left:16px;display:grid;gap:10px;justify-items:start;width:var(--vasen)}
+#vasen>.pn,#prompt,#hotbar .slot,#res div,#toasts div,#buildbar div{position:relative}
+#quest{padding:12px 18px 13px;width:100%}
+#quest h2{display:flex;align-items:center;gap:8px;font:700 16px/1.2 var(--kapiteeli);letter-spacing:.04em;color:#ecc890;margin:0 0 4px}
+#quest h2::after{content:'';flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(0,0,0,.6),transparent);box-shadow:0 1px 0 rgba(255,226,186,.08)}
+#qt{margin:0;font:700 19px/1.3 var(--serif);color:#fbf0da}
+#qp{margin:3px 0 0;font:16px/1.4 var(--serif);color:var(--luu2)}
+#tod{margin:8px 0 0;padding-top:6px;font:italic 16px/1.3 var(--serif);color:var(--luu2);border-top:1px solid rgba(0,0,0,.6);box-shadow:inset 0 1px 0 rgba(255,226,186,.07)}
+#raven{width:100%;padding:12px 16px 12px 12px;display:flex;gap:12px;align-items:flex-start;animation:tin .3s}
+#raven svg{width:46px;height:46px;flex:none;padding:3px;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(236,206,160,.34),rgba(236,206,160,.08) 62%,transparent 72%)}
+#raven b{font:700 17px/1.2 var(--kapiteeli);letter-spacing:.02em;color:#ecc890}
+#raven p{margin:4px 0 4px;font:17px/1.45 var(--serif);color:var(--luu)}
+#raven small{font:italic 15px var(--serif);color:var(--luu2)}
+
+/* Kompassi */
+#compass{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:5px 16px 5px 12px;display:flex;align-items:center;gap:10px}
+#arrow{display:inline-block;color:#f2c27a;font-size:22px;line-height:1;text-shadow:0 0 8px rgba(var(--hiillos),.55),0 1px 1px #000}
+#cdist{font:700 18px var(--serif);font-variant-numeric:tabular-nums;color:var(--luu)}
+
+/* Terveys ja kestävyys: taottu rautakehys, veri ja hehkuva metalli */
+#bars{position:absolute;left:16px;bottom:16px;width:min(280px,25vw);padding:10px 16px 13px;display:grid;gap:7px}
+#bars label{display:grid;gap:4px;font:700 16px/1.1 var(--kapiteeli);letter-spacing:.03em;color:var(--luu2)}
+#bars i,#bossbar i{display:block;position:relative;height:16px;border:3px solid transparent;border-radius:4px;overflow:hidden;
+  background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.56)) padding-box,
+    linear-gradient(180deg,rgba(255,232,200,.24),rgba(0,0,0,.1) 45%,rgba(0,0,0,.55)) border-box,url(../assets/kuvat/ui/rauta.jpg) 0 0/140px border-box;
+  box-shadow:0 0 0 1px #000,inset 0 2px 4px #000}
 #hpb,#stb{display:block;height:100%;width:100%;transition:width .15s}
-#hpb{background:linear-gradient(#e2604a,#9c2a1a)}#stb{background:linear-gradient(#f0cd5a,#a7801c)}
-#status{font-size:13px;color:#9fd88a}
+#hpb{background:linear-gradient(180deg,#e2583f 0,#b2291a 32%,#7c130b 72%,#4b0805);box-shadow:inset 0 1px 0 rgba(255,190,160,.5),inset -2px 0 0 rgba(255,150,120,.35)}
+#stb{background:linear-gradient(180deg,#ffe0a0 0,#f0a43c 32%,#b9621b 74%,#6a2e08);box-shadow:inset 0 1px 0 rgba(255,244,214,.6),inset -2px 0 0 rgba(255,236,190,.6)}
+#bars label:first-child i::after{content:'';position:absolute;inset:0;background:rgba(255,70,40,.45);opacity:0;pointer-events:none}
+#bars.matala label:first-child i::after{animation:sykki .8s ease-in-out infinite alternate}
+@keyframes sykki{to{opacity:1}}
+#status{font:italic 16px/1.3 var(--serif);color:#b4e09c}
+#status:empty{display:none}
+
+/* Pikapaikat 1–4 */
 #hotbar{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
-.slot{width:92px;padding:6px 4px;text-align:center;font-size:13px;font-weight:700;position:relative}
-.slot small{position:absolute;top:3px;left:7px;color:var(--gold);font-size:13px}
-.slot svg{width:30px;height:30px;display:block;margin:2px auto}
-.slot.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;background:rgba(60,44,22,.88)}
-.slot.off{opacity:.45}
-#res{position:absolute;right:16px;bottom:16px;display:grid;gap:4px;justify-items:end}
-#res div{padding:4px 10px;font-size:14px;display:flex;gap:8px;align-items:center}
-#res i{width:10px;height:10px;border-radius:50%;display:inline-block}
-#res b{font-size:16px}
-#buildbar{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(820px,70vw)}
-#buildbar div{padding:5px 10px;font-weight:700;font-size:14px;text-align:center}
-#buildbar small{display:block;font-weight:400;color:var(--dim);font-size:12px}
-#buildbar .on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;background:rgba(60,44,22,.92)}
-#prompt{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);padding:8px 16px;font-size:18px;font-weight:700;white-space:nowrap}
-#toasts{position:absolute;right:16px;top:16px;display:grid;gap:6px;justify-items:end}
-#toasts div{padding:7px 14px;font-weight:700;animation:tin .3s}
+#hud .slot{width:104px;padding:8px 6px 7px;text-align:center;font:700 16px/1.15 var(--serif);color:var(--luu)}
+#hud .slot small{position:absolute;top:5px;left:6px;width:19px;height:19px;display:grid;place-items:center;border-radius:3px;
+  font:700 14px/1 var(--kapiteeli);color:#1d1208;text-shadow:none;background:radial-gradient(circle at 38% 30%,#f2d39e,#b98a4b 50%,#6b4520 100%);box-shadow:0 1px 1px #000,inset 0 -1px 1px rgba(0,0,0,.35)}
+#hud .slot svg{width:32px;height:32px;display:block;margin:2px auto 3px;filter:drop-shadow(0 1px 1px #000)}
+#hud .slot span{display:block;overflow-wrap:anywhere}
+#hud .slot.on{border-color:#a8763c;
+  box-shadow:inset 0 0 0 1px #8c6434,inset 0 -22px 24px -16px rgba(var(--hiillos),.6),0 0 16px -4px rgba(var(--hiillos),.55),0 2px 10px rgba(0,0,0,.35)}
+#hud .slot.on::before{opacity:.5}
+#hud .slot.off{color:#bdb096;font-weight:400;font-style:italic}
+#hud .slot.off svg{opacity:.35}
+#hud .slot.off small{background:#4a3c2c;color:#b8a888}
+
+/* Resurssit oikeassa alakulmassa: pinoutuvat alhaalta ylös ja jatkuvat vasemmalle uuteen sarakkeeseen */
+#res{--rivit:12;--sarakkeet:1;position:absolute;right:16px;bottom:14px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rivit),auto);direction:rtl;gap:0 6px;align-items:end}
+#res div{direction:ltr;justify-self:end;margin:2px 0;padding:3px 10px 3px 9px;display:flex;gap:8px;align-items:center;font:16px/1.3 var(--serif);color:var(--luu2)}
+#res i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.8),inset 0 -2px 2px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.35)}
+#res .muut{font-style:italic;color:var(--luu2)}
+#res b{font:700 17px var(--serif);font-variant-numeric:tabular-nums;color:#fbf0da;min-width:1.4em;text-align:right}
+
+/* Alakeskusta: kehote, pomopalkki ja rakennusosat pinoutuvat pikapaikkojen yläpuolelle */
+#keski{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);width:min(860px,calc(100vw - 600px));display:flex;flex-direction:column;align-items:center;gap:10px}
+#prompt{padding:8px 34px;font:700 18px/1.3 var(--serif);color:#fbf0da;text-align:center;max-width:100%;
+  background:var(--niitti) left 12px center/9px 9px no-repeat,var(--niitti) right 12px center/9px 9px no-repeat,linear-gradient(180deg,rgba(255,226,186,.05),rgba(0,0,0,.22)),rgba(14,11,8,.62)!important}
+#buildbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}
+#buildbar div{padding:5px 11px 6px;font:700 16px/1.2 var(--serif);text-align:center;color:var(--luu)}
+#buildbar small{display:block;font:400 15px/1.25 var(--serif);color:var(--luu2)}
+#buildbar .ei{color:#bdb096}#buildbar .ei small{color:#e0907a}
+#buildbar .on{border-color:#a8763c;box-shadow:inset 0 0 0 1px #8c6434,inset 0 -20px 22px -14px rgba(var(--hiillos),.6),0 0 14px -4px rgba(var(--hiillos),.55)}
+#buildbar .on.ei{border-color:#7a3a22;box-shadow:inset 0 0 0 1px #6a2a18,0 0 12px -4px rgba(220,60,30,.5)}
+
+/* Pomon terveys: leveä taottu palkki, kapiteelinimi ja rautaiset päätykappaleet */
+#bossbar{position:relative;width:min(560px,100%);text-align:center;padding:0 14px}
+#bossname{display:block;margin-bottom:4px;font:700 21px/1.15 var(--kapiteeli);letter-spacing:.04em;color:#f3d6bf;text-shadow:0 1px 0 #000,0 0 10px rgba(0,0,0,.9),0 0 3px #000}
+#bossbar i{height:20px}
+#bossbar::before,#bossbar::after{content:'';position:absolute;bottom:3px;width:15px;height:15px;transform:rotate(45deg);border:1px solid #000;
+  background:linear-gradient(135deg,rgba(255,232,200,.3),rgba(0,0,0,.45)),url(../assets/kuvat/ui/rauta.jpg) 0 0/80px;box-shadow:0 1px 2px #000}
+#bossbar::before{left:4px}#bossbar::after{right:4px}
+#bossfill{display:block;height:100%;width:100%;transition:width .25s;
+  background:linear-gradient(180deg,#dc4a31 0,#a4210f 32%,#690d06 76%,#3c0503);box-shadow:inset 0 1px 0 rgba(255,180,150,.45),inset -2px 0 0 rgba(255,150,120,.4)}
+#bossbar.raivo #bossfill{background:linear-gradient(180deg,#ffcf86 0,#f0782a 30%,#b8340e 70%,#5e1205);box-shadow:inset 0 1px 0 rgba(255,240,200,.6),0 0 12px rgba(var(--hiillos),.6)}
+#bossbar.raivo #bossname{color:#ffc79a}
+
+/* Ilmoitukset */
+#toasts{position:absolute;right:16px;top:56px;display:grid;gap:6px;justify-items:end}
+#toasts div{padding:7px 16px 7px 14px;font:700 17px/1.3 var(--serif);color:#fbf0da;border-left:3px solid #c98a45!important;animation:tin .3s}
 @keyframes tin{from{opacity:0;transform:translateX(20px)}}
-#lore{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(520px,88vw);padding:20px 24px;text-align:center;border-color:#5ab8c8;background:rgba(8,20,26,.88)}
-#lore h2{font-size:22px;color:#8fe3f0;margin-bottom:8px}#lore p{margin:0;font-size:18px}
+
+/* Riimukiven teksti: kylmä kivi ja riimujen sininen hehku */
+#lore{position:absolute;left:50%;top:20%;transform:translateX(-50%);width:min(560px,88vw);padding:20px 28px 22px;text-align:center;
+  background:linear-gradient(rgba(8,16,20,.8),rgba(6,12,16,.86)),url(../assets/kuvat/ui/rauta.jpg) 0 0/260px!important;
+  box-shadow:inset 0 0 0 1px rgba(110,200,215,.35),inset 0 0 30px rgba(0,0,0,.6),0 0 30px -8px rgba(90,184,200,.5)!important}
+#lore::before{display:none}
+#lore h2{font:700 24px/1.2 var(--kapiteeli);letter-spacing:.03em;color:#aeeef8;margin-bottom:8px;text-shadow:0 0 10px rgba(90,200,220,.45),0 1px 0 #000}
+#lore p{margin:0;font:italic 19px/1.5 var(--serif);color:#e8f4f2}
+
 #hurt{position:absolute;inset:0;box-shadow:inset 0 0 160px 40px rgba(170,20,10,.75);opacity:0;transition:opacity .25s}
-#over{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:rgba(6,8,10,.6)}
-#over>div{text-align:center;padding:30px 36px;max-width:520px}
-#over h2{font-size:clamp(30px,5vw,44px);color:var(--gold);margin-bottom:10px}#over p{font-size:18px;margin:0 0 20px}
-#furn{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;background:rgba(6,8,10,.55)}#furn[hidden]{display:none}#furn>div{width:min(560px,94vw);padding:20px 22px}#furn h2{font-size:28px;color:var(--gold)}#furn .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.frow{display:flex;align-items:center;gap:10px;margin:0 0 10px}.frow span{flex:1}.frow b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}.frow button{min-height:40px;padding:6px 12px}
-.fbarw{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0 6px}#fbar{height:100%;width:0;background:linear-gradient(90deg,#ff7a2a,#ffd27a)}.fst{color:var(--gold);margin:0 0 12px;min-height:1.2em}#furn .have{color:var(--dim);font-size:14px;margin:6px 0 0}
-#store{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;background:rgba(6,8,10,.55)}
-#store[hidden]{display:none}#store>div{width:min(620px,96vw);max-height:88vh;overflow:auto;padding:20px 22px}#store h2{font-size:28px;color:var(--gold)}#store .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-#store .scols{display:grid;grid-template-columns:1fr 1fr;gap:16px}#store .sec{font:700 15px Cinzel,serif;color:var(--gold);margin:6px 0 8px}#store .have{color:var(--dim);font-size:14px;margin:12px 0 0}#store .dim{color:var(--dim)}
-.igrid{display:grid;gap:6px;margin:6px 0 12px;justify-content:start}.igrid.c6{grid-template-columns:repeat(6,64px)}.igrid.c8{grid-template-columns:repeat(8,64px)}
-.slot2{width:64px;height:64px;min-height:0;border-radius:6px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);position:relative;padding:0;cursor:pointer;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}.slot2 img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}.slot2 b{position:absolute;right:4px;bottom:2px;font-size:14px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}.slot2.empty{cursor:default}.slot2:not(.empty):hover{border-color:var(--gold)}.slot2.drop{outline:2px solid var(--gold)}
-.srow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 6px;padding:8px 10px;min-height:40px}.srow i{width:10px;height:10px;border-radius:50%;flex:none}.srow span{flex:1}.srow b{font-variant-numeric:tabular-nums}
-#craft{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;background:rgba(6,8,10,.55)}
-#craft>div{width:min(760px,94vw);max-height:88vh;overflow:auto;padding:20px 22px}
-#craft h2{font-size:28px;color:var(--gold)}
-#craft .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-#craft .have{color:var(--dim);font-size:14px;margin:0 0 12px}
-#craft .r{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--edge)}
-#craft .r b{font-size:18px}#craft .r p{margin:0;color:var(--dim);font-size:14px}
-#craft .c{font-size:14px}#craft .c span{margin-right:10px}#craft .c .no{color:#ff8a70}#craft .c .ok{color:#9fd88a}
-#craft .done{color:#9fd88a;font-weight:700}
-#craft h3{font-size:16px;color:var(--gold);margin:14px 0 2px}
-#raven{position:absolute;left:16px;bottom:140px;max-width:min(420px,60vw);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;border-color:#8a7a5a;animation:tin .3s}
-#raven svg{width:46px;height:46px;flex:none}#raven b{color:var(--gold);font-family:Cinzel,serif}#raven p{margin:4px 0 2px;font-size:16px}#raven small{color:var(--dim);font-size:12px}
-#mpinfo{position:absolute;top:16px;right:16px;padding:6px 12px;font-size:14px;color:var(--dim);pointer-events:none}#mpinfo b{color:var(--gold)}
-#chat{position:absolute;left:50%;bottom:220px;transform:translateX(-50%);width:min(460px,80vw);font:17px 'Alegreya Sans',sans-serif;padding:10px 14px;border-radius:8px;border:2px solid var(--gold);background:rgba(18,15,11,.92);color:var(--ink);pointer-events:auto}
-#toasts{top:56px!important}
+#mpinfo{position:absolute;top:16px;right:16px;padding:5px 14px;font:16px var(--serif);color:var(--luu2);pointer-events:none}#mpinfo b{color:var(--pronssi);font-family:var(--kapiteeli)}
+#chat{position:absolute;left:50%;bottom:260px;transform:translateX(-50%);width:min(460px,80vw);font:18px/1.3 var(--serif);padding:10px 14px;border-radius:4px;border:1px solid #000;color:var(--luu);pointer-events:auto;
+  background:linear-gradient(rgba(8,6,5,.8),rgba(8,6,5,.86)),url(../assets/kuvat/ui/pergamentti.jpg) 0 0/300px;box-shadow:inset 0 2px 6px rgba(0,0,0,.85),0 0 0 2px rgba(var(--hiillos),.45)}
+#chat:focus{outline:none}
 #cross{position:absolute;left:50%;top:46%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 3px #000}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:16;transition:opacity .5s}
-@media(max-width:900px){#res{display:none}}
-@media(max-width:700px){.slot{width:68px;font-size:12px}#prompt{bottom:190px;font-size:16px}}
+#over{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center}
+
+/* --- Pelinsisäiset ikkunat: valmistus (Tab), arkku ja sulatusuuni --- */
+.ikkuna{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;padding:24px 16px;font:17px/1.45 var(--serif);color:var(--luu);
+  background:radial-gradient(120% 100% at 50% 45%,rgba(6,5,4,.42),rgba(3,2,2,.82))}
+.ikkuna>.paneeli{display:flex;flex-direction:column;max-height:calc(100vh - 48px);padding:0;--hela:72px;animation:nakyy .25s ease both}
+#craft>.paneeli{width:min(780px,100%)}#store>.paneeli{width:min(660px,100%)}#furn>.paneeli{width:min(580px,100%)}
+.ikkuna .top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px clamp(16px,3.4vw,30px) 14px;
+  border-bottom:2px solid rgba(0,0,0,.65);box-shadow:0 1px 0 rgba(255,226,186,.07)}
+.ikkuna h2{font:700 clamp(25px,3.4vw,32px)/1.1 var(--kapiteeli);letter-spacing:.03em;color:#efdcb8;text-shadow:0 2px 0 #000,0 0 16px rgba(0,0,0,.6)}
+:is(#craft,#store,#furn) .top button{padding:9px 24px;min-height:44px;font-size:17px}
+.ikkuna .vieritys{overflow:auto;padding:16px clamp(16px,3.4vw,30px) 24px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6b4c2a transparent}
+.ikkuna .have{margin:0 0 12px;font:16px/1.5 var(--serif);color:var(--luu2)}
+#chave{padding:8px 12px;border-radius:4px;background:rgba(0,0,0,.32);box-shadow:inset 0 1px 4px rgba(0,0,0,.7),0 1px 0 rgba(255,228,190,.05)}
+
+/* Valmistus: ryhmät, reseptirivit ja tila (voi valmistaa / puuttuu / valmistettu) */
+#craft h3{display:flex;align-items:center;gap:10px;font:700 20px/1.2 var(--kapiteeli);letter-spacing:.02em;color:var(--pronssi);margin:22px 0 10px;text-shadow:0 1px 0 #000}
+#craft h3::before{content:'';flex:none;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f2d39e 0,#ad7f44 42%,#4a3014 75%,#1a1008);box-shadow:0 1px 1px #000}
+#craft h3::after{content:'';flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.15) 70%,transparent);box-shadow:0 1px 0 rgba(255,226,186,.07)}
+#clist>h3:first-child{margin-top:6px}
+#craft .r{position:relative;display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:center;margin:0 0 7px;padding:10px 14px 11px 18px;border:1px solid #000;border-radius:4px;
+  background:linear-gradient(90deg,rgba(14,11,8,.8),rgba(14,11,8,.88)),url(../assets/kuvat/ui/pergamentti.jpg) 0 0/320px;
+  box-shadow:inset 0 1px 0 rgba(255,228,190,.08),inset 0 0 18px rgba(0,0,0,.65),0 1px 0 rgba(255,228,190,.05)}
+#craft .r::before{content:'';position:absolute;left:5px;top:10px;bottom:10px;width:3px;border-radius:2px;background:rgba(0,0,0,.5)}
+#craft .r>div{min-width:0}
+#craft .r b{display:block;font:700 20px/1.25 var(--serif);color:#fbf0da}
+#craft .r p{margin:1px 0 6px;font:16px/1.4 var(--serif);color:var(--luu2)}
+#craft .c{display:flex;flex-wrap:wrap;gap:5px 6px}
+#craft .c span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 3px 7px;border-radius:3px;font:600 16px/1.3 var(--serif);border:1px solid;white-space:nowrap}
+#craft .c span::before{font:700 13px/1 system-ui,sans-serif}
+#craft .c .ok{color:var(--luu);border-color:rgba(196,150,96,.38);background:rgba(0,0,0,.38)}
+#craft .c .ok::before{content:'✓';color:#a8dc8e}
+#craft .c .no{color:#ffbba8;border-color:rgba(214,86,58,.6);background:rgba(96,18,8,.45)}
+#craft .c .no::before{content:'✕';color:#ff8a70}
+/* voi valmistaa: hiillosjuova vasemmalla ja hehkuva rautanappi */
+#craft .r.voi{border-color:#3a2410}
+#craft .r.voi::before{background:linear-gradient(#ffc777,#e2661a 60%,#93300b);box-shadow:0 0 8px rgba(var(--hiillos),.7)}
+/* puuttuu tarvikkeita: nappi on sammunut, puuttuvat tarvikkeet punaisella */
+#craft .r.ei b{color:#e6dac2}
+#craft .r button:disabled,#craft .r button:disabled:hover,#craft .r button:disabled:active{opacity:1;color:#a89b82;border:1px solid #1a130d;text-shadow:0 1px 1px #000;
+  background:linear-gradient(rgba(10,8,6,.62),rgba(10,8,6,.62)),url(../assets/kuvat/ui/rauta.jpg) 50% 50%/240px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 1px 0 rgba(255,228,190,.06)}
+/* valmistettu: leima, rivi himmeämpi */
+#craft .r.tehty{background:linear-gradient(90deg,rgba(10,8,6,.86),rgba(10,8,6,.9)),url(../assets/kuvat/ui/pergamentti.jpg) 0 0/320px}
+#craft .r.tehty b{color:var(--luu2)}
+#craft .r.tehty .c{opacity:.55}
+#craft .r.tehty::before{background:#4d6b3c}
+#craft .done{display:inline-flex;align-items:center;gap:7px;padding:5px 13px 6px;border:2px solid rgba(150,200,120,.5);border-radius:3px;transform:rotate(-2deg);
+  font:700 17px/1.2 var(--kapiteeli);letter-spacing:.03em;color:#bfe3a6;background:rgba(30,46,20,.4);box-shadow:inset 0 0 8px rgba(0,0,0,.5)}
+#craft .done::before{content:'✓';font:700 15px/1 system-ui,sans-serif}
+
+/* Arkku: tavarapaikat nahkaan painettuina koloina */
+#store .sec{display:flex;align-items:center;gap:10px;font:700 20px/1.2 var(--kapiteeli);color:var(--pronssi);margin:8px 0 10px;text-shadow:0 1px 0 #000}
+#store .sec::before{content:'';flex:none;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f2d39e 0,#ad7f44 42%,#4a3014 75%,#1a1008);box-shadow:0 1px 1px #000}
+#store .sec::after{content:'';flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(0,0,0,.7),transparent);box-shadow:0 1px 0 rgba(255,226,186,.07)}
+.igrid{display:grid;gap:6px;margin:4px 0 14px;justify-content:start}.igrid.c6{grid-template-columns:repeat(6,64px)}.igrid.c8{grid-template-columns:repeat(8,64px)}
+.igrid.drop{outline:2px dashed #c98a45;outline-offset:4px;border-radius:4px}
+.slot2{position:relative;width:64px;height:64px;min-height:0;padding:0;cursor:pointer;border-radius:4px;border:1px solid #000;font:inherit;
+  background:radial-gradient(circle at 50% 42%,rgba(255,226,186,.07),transparent 68%),linear-gradient(rgba(8,6,5,.66),rgba(8,6,5,.76)),url(../assets/kuvat/ui/nahka.jpg) 0 0/220px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.95),inset 0 0 0 1px rgba(196,150,96,.14),0 1px 0 rgba(255,228,190,.07);transition:border-color .15s,box-shadow .15s}
+.slot2 img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.7))}
+.slot2 b{position:absolute;right:3px;bottom:2px;padding:0 4px;border-radius:3px;font:700 16px/1.2 var(--serif);color:#fff3dc;background:rgba(0,0,0,.55);text-shadow:0 1px 1px #000;pointer-events:none}
+.slot2.empty{cursor:default;background:linear-gradient(rgba(6,5,4,.74),rgba(6,5,4,.82)),url(../assets/kuvat/ui/nahka.jpg) 0 0/220px}
+.slot2:not(.empty):hover{border-color:#c98a45;box-shadow:inset 0 2px 8px rgba(0,0,0,.9),inset 0 -14px 18px -12px rgba(var(--hiillos),.55),0 0 12px -3px rgba(var(--hiillos),.6)}
+.slot2:focus-visible{outline:2px solid #ffd08a;outline-offset:2px}
+
+/* Sulatusuuni */
+.frow{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 10px 9px 16px;border:1px solid #000;border-radius:4px;
+  background:linear-gradient(90deg,rgba(14,11,8,.8),rgba(14,11,8,.88)),url(../assets/kuvat/ui/pergamentti.jpg) 0 0/320px;box-shadow:inset 0 1px 0 rgba(255,228,190,.08),inset 0 0 18px rgba(0,0,0,.65)}
+.frow span{flex:1;font:700 18px/1.3 var(--serif);color:#fbf0da}
+.frow b{min-width:64px;text-align:right;font:700 18px var(--serif);font-variant-numeric:tabular-nums;color:var(--luu)}
+#furn .frow button{min-height:44px;padding:8px 26px;font-size:17px}
+.fbarw{position:relative;height:18px;margin:16px 0 8px;border:3px solid transparent;border-radius:5px;overflow:hidden;
+  background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.55)) padding-box,linear-gradient(180deg,rgba(255,232,200,.24),rgba(0,0,0,.55)) border-box,url(../assets/kuvat/ui/rauta.jpg) 0 0/140px border-box;
+  box-shadow:0 0 0 1px #000,inset 0 2px 4px #000}
+#fbar{height:100%;width:0;background:linear-gradient(90deg,#3d1003,#93300b 30%,#e2661a 70%,#ffc777);box-shadow:0 0 12px rgba(var(--hiillos),.7);transition:width .25s}
+.fst{margin:0 0 14px;min-height:1.45em;font:italic 500 17px/1.45 var(--serif);color:#f4c58a}
+#furn .have{font-size:16px;margin:8px 0 0}
 
 
 /* ===== Päävalikko, latausruutu ja taukovalikko (src/valikko.js) =====
@@ -177,7 +304,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 hr.solmu{border:0;height:30px;margin:22px auto 16px;background:url(../assets/kuvat/ui/koriste-1.webp) center/contain no-repeat}
 
 /* --- Napit --- */
-#menu button,#over button{position:relative;font:700 18px/1.2 var(--serif);letter-spacing:.01em;text-transform:none;color:var(--luu);
+#menu button,#over button,#craft button,#furn button,#sclose{position:relative;font:700 18px/1.2 var(--serif);letter-spacing:.01em;text-transform:none;color:var(--luu);
   padding:11px 28px;min-height:48px;cursor:pointer;border-radius:4px;text-shadow:0 1px 2px #000;
   /* tavallinen nappi: tumma tammilankku, niitit päissä */
   background:var(--niitti) left 9px center/9px 9px no-repeat,var(--niitti) right 9px center/9px 9px no-repeat,
@@ -187,19 +314,19 @@ hr.solmu{border:0;height:30px;margin:22px auto 16px;background:url(../assets/kuv
   box-shadow:inset 0 1px 0 rgba(255,226,186,.12),inset 0 -2px 0 rgba(0,0,0,.45),0 2px 0 #000,0 4px 10px rgba(0,0,0,.45);
   transition:box-shadow .2s ease,border-color .2s ease,color .2s ease,transform .08s ease}
 /* pääpainike: taottu rautalaatta, pronssireunus ja hiilloksen hehku alhaalta */
-#menu button:not(.alt),#over button:not(.alt){color:#fff1d8;border:2px solid #9a6c38;
+#menu button:not(.alt),#over button:not(.alt),#craft button:not(.alt),#furn button:not(.alt){color:#fff1d8;border:2px solid #9a6c38;
   background:var(--niitti) left 9px center/9px 9px no-repeat,var(--niitti) right 9px center/9px 9px no-repeat,
     linear-gradient(180deg,rgba(255,236,210,.1),rgba(0,0,0,.1) 45%,rgba(0,0,0,.5)),
     linear-gradient(rgba(12,10,8,.42),rgba(12,10,8,.42)),url(../assets/kuvat/ui/rauta.jpg) 50% 50%/240px;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 1px 0 1px rgba(255,214,160,.14),inset 0 -18px 22px -12px rgba(var(--hiillos),.62),
     0 0 0 1px #000,0 2px 0 1px #000,0 6px 14px rgba(0,0,0,.55),0 0 22px -8px rgba(var(--hiillos),.4)}
-#menu button:hover,#over button:hover{color:#fff6e6;border-color:#6a3d18;
+#menu button:hover,#over button:hover,#craft button:hover,#furn button:hover,#sclose:hover{color:#fff6e6;border-color:#6a3d18;
   box-shadow:inset 0 1px 0 rgba(255,226,186,.14),inset 0 -2px 0 rgba(0,0,0,.45),inset 0 -16px 22px -12px rgba(var(--hiillos),.5),0 0 18px -4px rgba(var(--hiillos),.45),0 2px 0 #000,0 4px 10px rgba(0,0,0,.45)}
-#menu button:not(.alt):hover,#over button:not(.alt):hover{border-color:#c0874a;
+#menu button:not(.alt):hover,#over button:not(.alt):hover,#craft button:not(.alt):hover,#furn button:not(.alt):hover{border-color:#c0874a;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 1px 0 1px rgba(255,214,160,.18),inset 0 -20px 26px -14px rgba(var(--hiillos),.8),0 0 24px -4px rgba(var(--hiillos),.55),0 2px 0 #000,0 6px 14px rgba(0,0,0,.55)}
-#menu button:active,#over button:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.75),inset 0 -10px 18px -12px rgba(var(--hiillos),.55),0 0 0 #000}
-#menu button:focus-visible,#over button:focus-visible{outline:2px solid #ffd08a;outline-offset:3px}
-#menu button:disabled,#over button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:0 2px 0 #000}
+#menu button:active,#over button:active,#craft button:active,#furn button:active,#sclose:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.75),inset 0 -10px 18px -12px rgba(var(--hiillos),.55),0 0 0 #000}
+#menu button:focus-visible,#over button:focus-visible,#craft button:focus-visible,#furn button:focus-visible,#sclose:focus-visible{outline:2px solid #ffd08a;outline-offset:3px}
+#menu button:disabled,#over button:disabled,#craft button:disabled,#furn button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:0 2px 0 #000}
 #menu button.danger,#over button.danger{color:#ffc4b0}
 #menu button.danger:hover,#over button.danger:hover{border-color:#7a2414;box-shadow:inset 0 -16px 22px -12px rgba(220,60,30,.55),0 0 18px -4px rgba(220,60,30,.5),0 2px 0 #000}
 #card .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
@@ -318,4 +445,41 @@ hr.solmu{border:0;height:30px;margin:22px auto 16px;background:url(../assets/kuv
   #over>.paneeli{--hela:50px}#over .helat{inset:-11px}
 }
 @media (max-height:560px){#card{padding:16px 0}#card .sub{margin:8px 0 14px}#card h1{font-size:clamp(28px,4.6vw,48px)}}
-@media (prefers-reduced-motion:reduce){#juliste{animation:none}#menu button:active,#over button:active{transform:none}}
+@media (prefers-reduced-motion:reduce){#juliste{animation:none}#menu button:active,#over button:active,#craft button:active,#furn button:active,#sclose:active{transform:none}}
+
+/* --- Pelinäkymä kapeilla ja matalilla ruuduilla --- */
+@media (max-height:820px){#res{--rivit:9}}
+@media (max-height:640px){#res{--rivit:6}#raven p{font-size:16px}}
+@media (min-height:1000px){#res{--rivit:16}}
+@media (min-width:1400px){#res{--sarakkeet:2}}
+@media (max-width:1000px){#bars{bottom:100px;width:240px}}
+/* Riimukiven teksti ei saa peittää vasemman yläkulman tehtävää ja korpin vinkkiä */
+@media (min-width:701px) and (max-width:1399px){#lore{left:calc(32px + var(--vasen));transform:none;width:min(560px,calc(100vw - 48px - var(--vasen)))}}
+@media (max-width:900px){#res{display:none}#hud{--vasen:min(360px,46vw)}#keski{width:min(600px,calc(100vw - 32px));bottom:206px}}
+@media (max-width:700px){
+  #vasen{top:10px;left:10px;width:calc(100vw - 132px)}
+  #quest{padding:9px 13px 10px}#qt{font-size:17px}#tod{margin-top:6px;padding-top:5px}
+  #raven{padding:9px 12px 10px 9px;gap:9px}#raven svg{width:34px;height:34px}#raven p{font-size:16px}
+  #compass{top:10px;left:auto;right:10px;transform:none}
+  #mpinfo{top:56px;right:10px}
+  #toasts{top:auto;right:10px;bottom:98px;max-width:calc(50vw - 16px)}
+  #toasts div{font-size:16px;padding:6px 12px 6px 11px}
+  #bars{left:10px;bottom:98px;width:calc(50vw - 16px);padding:8px 12px 10px;gap:5px}
+  #bars i{height:14px}
+  #hotbar{bottom:10px;gap:5px}
+  #hud .slot{width:calc((100vw - 35px)/4);max-width:110px;padding:6px 3px 5px;font-size:14px}
+  #hud .slot svg{width:26px;height:26px}
+  #hud .slot small{width:17px;height:17px;font-size:13px;top:3px;left:3px}
+  #keski{bottom:200px;width:calc(100vw - 20px);gap:8px}
+  #prompt{font-size:16px;padding:7px 28px}
+  #buildbar div{padding:4px 8px 5px;font-size:15px}#buildbar small{font-size:14px}
+  #lore{top:28%;padding:16px 18px 18px}#lore p{font-size:17px}
+  .ikkuna{padding:12px 8px}
+  .ikkuna>.paneeli{max-height:calc(100vh - 24px);--hela:50px}.ikkuna .helat{inset:-11px}
+  #craft .r{grid-template-columns:1fr;padding:12px 12px 12px 18px}
+  #craft .r>button,#craft .done{justify-self:start}
+  .igrid.c6,.igrid.c8{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));justify-content:stretch}
+  .slot2{width:auto;height:auto;aspect-ratio:1}
+  .frow{flex-wrap:wrap;padding:9px 10px 10px 14px}.frow span{flex:1 1 60%}
+  #furn .frow button{flex:1 1 auto}
+}
