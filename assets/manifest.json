@@ -396,18 +396,18 @@
       "id": "varjojarl",
       "nimi": "Varjojarl (pomo)",
       "tyyppi": "vihollinen",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/varjojarl.glb",
       "budjetti": {
         "kolmiot": 16000,
         "kt": 2400,
         "tekstuuri": 2048
       },
       "luukartta": "humanoidi",
-      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig",
+      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig 2,2 m, 13 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
-      "pvm": "2026-12-18",
-      "muistiinpanot": "ET.boss2 (rig jarl, sc 2.3). Konseptit 18.12.; 19.12. Leo pyysi tekemään orkestroijan ehdotuksen mukaan: konsepti 4 (kaikki kolme näkymää kokonaan kuvassa), pilkottu edesta/sivulta/takaa.png → Meshy 7.5 2k monikuva + meshy-7 PBR, mixamo-rig 2,2 m, 13 klippiä (klipit.json)."
+      "pvm": "2026-12-19",
+      "muistiinpanot": "ET.boss2 (rig jarl, sc 2.3). Konseptit 18.12.; 19.12. Leo pyysi tekemään orkestroijan ehdotuksen mukaan: konsepti 4 (kaikki kolme näkymää kokonaan kuvassa), pilkottu edesta/sivulta/takaa.png → Meshy 7.5 2k monikuva + meshy-7 PBR, mixamo-rig 2,2 m, 13 klippiä (klipit.json).\n2026-12-19: Leo pyysi 19.12. tekemään Varjojarlin orkestroijan ehdotuksen mukaan (hyväksyntä peliin annettu)."
     },
     {
       "id": "ase-kirves-1",

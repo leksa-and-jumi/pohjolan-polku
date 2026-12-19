@@ -41,6 +41,11 @@ Liput:
   --lisaklipit a.glb,b.glb  Tuo näiden tiedostojen animaatiot samaan luurankoon.
   --klipit polku          klipit.json (oletus: tämän skriptin vieressä).
   --paikallaan            Poista vaakasuuntainen root motion lantioluusta.
+  --paikallaan-klipit a,b Kuten --paikallaan, mutta vain näille klipeille (pelin nimet) ja lantio litistetään
+                          lepoasentoon (vaakasijainti 0), ei ensimmäisen avaimen arvoon.
+  --alku-lepoon           Siirtää muiden klippien lantion vaakasijaintia niin, että klippi alkaa lepoasennon
+                          kohdalta (Meshyn klipeissä lantio on välillä alussa jopa 1,7 m sivussa tai takana).
+                          Klipin oma liike (esim. kaatuminen taaksepäin) säilyy.
   --tallenna-blend polku  Tallenna myös .blend (Leolle katsottavaksi). Vain assets/source/-kansioon!
 
 Testattu Blender 5.2.6 LTS:llä: tools/putki/testi/aja-testit.mjs ajaa tämän skriptin, jos Blender löytyy.
@@ -80,6 +85,7 @@ def lue_liput():
         "sisaan": None, "ulos": None, "id": None, "korkeus": None, "pituus": "0", "kolmiot": "0",
         "kaanna": "0", "lisaklipit": "", "klipit": os.path.join(SKRIPTIN_KANSIO, "klipit.json"),
         "paikallaan": False, "tallenna-blend": None, "leikkaa-pohja": None,
+        "paikallaan-klipit": "", "alku-lepoon": False,
     }
     i = 0
     while i < len(argv):
@@ -89,7 +95,7 @@ def lue_liput():
         avain = a[2:]
         if avain not in liput and avain != "help":
             raise SystemExit("Tuntematon lippu: " + a)
-        if avain in ("paikallaan", "help"):
+        if avain in ("paikallaan", "alku-lepoon", "help"):
             liput[avain] = True
             i += 1
             continue
@@ -799,6 +805,38 @@ def poista_root_motion(armature):
     viesti("Root motion poistettu (%d käyrää, luut: %s)." % (muutettu, ", ".join(b.name for b in luut) or "-"))
 
 
+def lantio_lepoon(armature, litistettavat, alku_lepoon):
+    """Klippikohtainen lantion vaakasijainti (Blenderin pose-sijainti, lepoasento = 0):
+    litistettavat-klipit litistetään nollaan, muut (alku_lepoon) siirretään alkamaan nollasta."""
+    luut = lantioluut(armature)
+    r_obj = armature.matrix_world.to_3x3().normalized()
+    muutokset = []
+    for b in luut:
+        r = r_obj @ b.matrix_local.to_3x3()
+        vaaka = [i for i in range(3) if abs(Vector((r[0][i], r[1][i], r[2][i])).normalized().z) < 0.5]
+        polku = 'pose.bones["%s"].location' % b.name
+        for a in bpy.data.actions:
+            litista = a.name in litistettavat
+            if not litista and not alku_lepoon:
+                continue
+            siirto = 0.0
+            for fc in action_fcurves(a):
+                if fc.data_path != polku or fc.array_index not in vaaka or not len(fc.keyframe_points):
+                    continue
+                v0 = fc.keyframe_points[0].co[1]
+                for kp in fc.keyframe_points:
+                    for k in ("co", "handle_left", "handle_right"):
+                        v = getattr(kp, k)
+                        v[1] = 0.0 if litista else v[1] - v0
+                fc.update()
+                siirto = max(siirto, abs(v0))
+            muutokset.append("%s %s (alku %.2f m)" % (a.name, "litistetty" if litista else "alku lepoon", siirto))
+    viesti("Lantion vaakasijainti: " + ("; ".join(muutokset) or "-"))
+    puuttuvat = set(litistettavat) - {a.name for a in bpy.data.actions}
+    if puuttuvat:
+        varoitus("--paikallaan-klipit: klippejä ei löytynyt: " + ", ".join(sorted(puuttuvat)))
+
+
 def kokoa_nla(armature):
     """Jokainen luuanimaatio omalle NLA-raidalleen, jotta glTF-vienti tekee niistä erilliset klipit."""
     ad = armature.animation_data_create()
@@ -915,6 +953,9 @@ def main():
         viesti("Klippi %s → %s" % (vanha, uusi))
     if liput["paikallaan"] and arm is not None:
         poista_root_motion(arm)
+    litistettavat = {k.strip() for k in str(liput["paikallaan-klipit"]).split(",") if k.strip()}
+    if (litistettavat or liput["alku-lepoon"]) and arm is not None:
+        lantio_lepoon(arm, litistettavat, liput["alku-lepoon"])
     klipit = kokoa_nla(arm) if arm is not None else []
 
     bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)

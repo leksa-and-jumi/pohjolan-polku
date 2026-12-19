@@ -27,11 +27,11 @@ function enemyHit(e,name,a){const d=Math.hypot(P.x-e.x,P.z-e.z),dmg=e.def.dmg[na
   else if(a.kind==='pounce'){if(d<2.4*(e.def.sc||1.2))hurtPlayer(dmg,e);aani('heilautus',{x:e.x,z:e.z,r:.8})||thud(.45,300)}
   else if(a.kind==='throw'){const wp=new T.Vector3();(e.rock||e.m.wrR).getWorldPosition(wp);if(e.rock){e.rock.parent.remove(e.rock);e.rock=null}
     const tx=P.x,ty=P.y+1,tz=P.z,dx=tx-wp.x,dy=ty-wp.y,dz=tz-wp.z,dh=Math.hypot(dx,dz),tt=clamp(dh/18,.5,1.4),g=14;addProj('rock',wp.x,wp.y,wp.z,dx/tt,(dy+.5*g*tt*tt)/tt,dz/tt,dmg,e);aani('heilautus',{x:e.x,z:e.z,r:.6})||snd(160,.3,'triangle',.08,.5)}
-  else if(a.kind==='bolts'){const wp=new T.Vector3();e.m.wrR.getWorldPosition(wp);const base=Math.atan2(P.x-wp.x,P.z-wp.z);for(let k=-2;k<=2;k++){const ang=base+k*.22;addProj(e.def.boltC==='ice'?'ice':e.def.boltC==='spit'?'spit':e.def.boltC==='fire'?'fire':e.def.boltC==='crys'?'crys':e.def.boltC==='void'?'void':'bolt',wp.x,wp.y,wp.z,Math.sin(ang)*13,0,Math.cos(ang)*13,dmg,e)}snd(700,.4,'sine',.1,.4)}
+  else if(a.kind==='bolts'){const wp=new T.Vector3();eKasi(e.m).getWorldPosition(wp);const base=Math.atan2(P.x-wp.x,P.z-wp.z);for(let k=-2;k<=2;k++){const ang=base+k*.22;addProj(e.def.boltC==='ice'?'ice':e.def.boltC==='spit'?'spit':e.def.boltC==='fire'?'fire':e.def.boltC==='crys'?'crys':e.def.boltC==='void'?'void':'bolt',wp.x,wp.y,wp.z,Math.sin(ang)*13,0,Math.cos(ang)*13,dmg,e)}snd(700,.4,'sine',.1,.4)}
   else if(a.kind==='spit'){const wp=new T.Vector3();e.m.head.getWorldPosition(wp);const dx=P.x-wp.x,dy=P.y+1-wp.y,dz=P.z-wp.z,dl=Math.hypot(dx,dy,dz)||1;addProj(e.def.spitC||'spit',wp.x,wp.y,wp.z,dx/dl*13,dy/dl*13,dz/dl*13,dmg,e);snd(400,.2,'sawtooth',.06,.5)}
   else if(a.kind==='summon'){for(let k=0;k<(e.def.summonN||2);k++){const p=landNear(e.x,e.z,3,7,e.def.zone);if(p){const s=spawnEnemy(e.def.summon||'dskel',p);if(s){s.summoned=true;s.prov=true;bits(p.x,H(p.x,p.z)+.5,p.z,'#b46cff',12,5)}}}}}
 const rr=(a,b)=>a+rnd()*(b-a);
-const eKasi=m=>m.kasi||m.wrR;   // heitettävä kivi: GLB-mallin käsiluu (glbhahmot.js) tai vanha ranne
+const eKasi=m=>m.kasi||m.wrR;   // heitettävä kivi ja varjosalamat: GLB-mallin käsiluu (glbhahmot.js) tai vanha ranne
 function startDeath(e,nx,nz){const def=e.def,m=e.m,sc=def.sc||(def.spider?1.25:def.dark?1.3:1);
   e.dieY=e.yOff||0;const ang=Math.atan2(nx,nz)+(rnd()-.5)*1.3;const L=def.spider||def.bat||def.slime?0:(def.quad?.9:1.75)*sc;let th=PI/2;
   for(let d=.4;d<=L;d+=.3){const sx=e.x+Math.sin(ang)*d,sz=e.z+Math.cos(ang)*d;let rise=H(sx,sz)-e.y;
