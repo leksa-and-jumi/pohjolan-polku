@@ -782,6 +782,40 @@
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-19",
       "muistiinpanot": "Pelaajan varuste (korvaa rigs.js:n koodigeometrian, joka jää varalle). Ladataan vasta kun tasoa tarvitaan (src/aseet.js). 3052 → 1454 kolmiota, 202 kt, mitat 0,17×0,66×0,28 m (L×K×S). Sopimus: origo = tarttumakohta, varsi +Y kärki ylös, lyöntipinta +Z. Kahvan säde 3,4 cm (ase.ote_sade), sormet kiertyvät kahvan ympärille. Siivous: tools/putki/aseet.py (PCA-suuntaus, decimate, tekstuurit 1024/512)."
+    },
+    {
+      "id": "yeti",
+      "nimi": "Yeti",
+      "tyyppi": "vihollinen",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/yeti.glb",
+      "budjetti": {
+        "kolmiot": 10000,
+        "kt": 1800,
+        "tekstuuri": 1024
+      },
+      "luukartta": "humanoidi",
+      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, 10 kirjastoklippiä",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-23",
+      "muistiinpanot": "ET.yeti (rig yeti, sc 1.45), Huurremaa. Leo valitsi konseptin 1 (yeti-a) 23.12."
+    },
+    {
+      "id": "jaagolemi",
+      "nimi": "Jäägolemi",
+      "tyyppi": "vihollinen",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/jaagolemi.glb",
+      "budjetti": {
+        "kolmiot": 10000,
+        "kt": 1800,
+        "tekstuuri": 1024
+      },
+      "luukartta": "humanoidi",
+      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, 10 kirjastoklippiä",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-23",
+      "muistiinpanot": "ET.golem (rig golem, sc 1.6), Huurremaa. Samaa rigiä käyttävät värjättyinä Kidevartija (warden) ja Kristallikolossi (boss6). Leo valitsi konseptin 1 (jaagolemi-a) 23.12."
     }
   ]
 }
