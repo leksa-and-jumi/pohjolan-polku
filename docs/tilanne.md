@@ -31,7 +31,7 @@ Päivitetty 2026-12-23. Tämä on lähtöpiste uudelle sessiolle tai agentille.
 
 **Mallistudio:** slug `41b9bf50-723d-41e4-a0bf-c82a94e860f4`. Blobikartta on tiedostossa `tools/mallistudio/blobit.json`. Blobit ovat artifaktikohtaisia, eli pelillä ja studiolla on eri blob-id:t.
 
-Viimeisimmät versiot: peli `1798030004-4419`, studio `1797669330-b183`.
+Viimeisimmät versiot: peli `1798031579-3197`, studio `1797669330-b183`.
 
 ## Putket
 
@@ -53,7 +53,7 @@ Viimeisimmät versiot: peli `1798030004-4419`, studio `1797669330-b183`.
 
 - Meshyllä tehdyt mallit:
   - viikinki v2: kasvot, kankaan fysiikkaluut ja irralliset asusteet
-  - viholliset: susi, peikot ja vuoripeikko
+  - viholliset: susi, peikot, vuoripeikko, jeti ja jäägolem (sama golem on violettina Kidevartija ja Kristallikolossi)
   - korppi Kraak
   - puut, kivet, kannot, luurangot ja marjapuskat
 - 22 asetta: kirveet, miekat, kilvet, jousi ja vasara, sormiotteella.
