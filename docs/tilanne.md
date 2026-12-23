@@ -31,7 +31,7 @@ Päivitetty 2026-12-23. Tämä on lähtöpiste uudelle sessiolle tai agentille.
 
 **Mallistudio:** slug `41b9bf50-723d-41e4-a0bf-c82a94e860f4`. Blobikartta on tiedostossa `tools/mallistudio/blobit.json`. Blobit ovat artifaktikohtaisia, eli pelillä ja studiolla on eri blob-id:t.
 
-Viimeisimmät versiot: peli `1797670525-fe46`, studio `1797669330-b183`.
+Viimeisimmät versiot: peli `1798029482-fa15`, studio `1797669330-b183`.
 
 ## Putket
 
@@ -77,7 +77,7 @@ Viimeisimmät versiot: peli `1797670525-fe46`, studio `1797669330-b183`.
   - varamallia (vanhaa jarlia) ei ole testattu
 - Arkun tavaroilla ei ole pysyviä nimilappuja.
 - Kehotteen "E"-näppäimellä ei ole omaa näppäinlaattaa.
-- Taistelu-uudistusta ei ole testattu moninpelissä eikä julkaistu. `viikinki-v2-taistelu.glb` pitää ladata blobiksi ja lisätä `tools/peli-blobit.json`:iin ennen julkaisua.
+- Taistelu-uudistusta ei ole testattu moninpelissä. Ajoitus ja vaikeustaso kaipaavat pelaajien palautetta.
 - Jousen jänne on ohut, ja viikingin animaatio on outo täydessä vedossa.
 - Ruotsin- ja thainkieliset käännökset kannattaisi tarkistuttaa äidinkielisellä.
 - Trailerin v2-miksausta ei ole vielä kuunnellut ihminen.
