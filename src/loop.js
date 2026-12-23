@@ -54,7 +54,7 @@ function update(dt){
     if(keys.ArrowLeft)cam.yaw+=dt*2.2;if(keys.ArrowRight)cam.yaw-=dt*2.2;
     const fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=-fz,rz=fx;let mx=fx*iz+rx*ix,mz=fz*iz+rz*ix;const ml=Math.hypot(mx,mz);
     const run=(keys.ShiftLeft||keys.ShiftRight)&&P.st>1&&ml>0&&!P.act&&!P.block,taakse=P.block&&iz<0;
-    if(ml>0){mx/=ml;mz/=ml;sp=run?8:4.4;if(P.act)sp=P.act.kind==='tap'?2.5:0;if(P.block||P.drawing)sp=2.2;if(H(P.x,P.z)<-.3)sp*=.6;if(W6(P.x)&&!boss7Dead)sp*=.62;
+    if(ml>0){mx/=ml;mz/=ml;P.liike=Math.atan2(mx,mz);sp=run?8:4.4;if(P.act)sp=P.act.kind==='tap'?2.5:0;if(P.block||P.drawing)sp=2.2;if(H(P.x,P.z)<-.3)sp*=.6;if(W6(P.x)&&!boss7Dead)sp*=.62;
       siirryP(mx*sp*dt,mz*sp*dt);   // törmäykset ja maailman rajat: src/taistelu.js
       if(!P.act&&!P.block)P.ry=lerpAng(P.ry,Math.atan2(mx,mz),1-Math.pow(.0004,dt));}
     if(P.block)P.ry=lerpAng(P.ry,cam.yaw,1-Math.pow(.001,dt));
@@ -80,7 +80,7 @@ function update(dt){
     V.cape.rotation.x=.1+sp*.05+Math.sin(t0*2.6)*.04;
   }
   V.g.position.set(P.x,P.y,P.z);V.g.rotation.y=P.ry;   // ennen vkAnimoita: jousiluut tarvitsevat tämän ruudun paikan
-  vkAnimoi(V,{sp,ground:P.ground,vy:P.vy,ak:P.act?P.act.kind:'',at:P.act?P.act.t:0,blk:P.block,drw:P.drawing,draw:P.draw,dead:P.dead,taisto:TA.paalla&&P.tool!=='hands',taakse:P.taakse,aim:P.drawing?vkTahtays():0},dt);
+  vkAnimoi(V,{sp,ground:P.ground,vy:P.vy,ak:P.act?P.act.kind:'',at:P.act?P.act.t:0,blk:P.block,drw:P.drawing,draw:P.draw,dead:P.dead,taisto:TA.paalla&&P.tool!=='hands',taakse:P.taakse,suunta:sp>0?P.liike-P.ry:undefined,aim:P.drawing?vkTahtays():0},dt);
   // trees
   for(const t of trees){
     if(t.shake>0&&!t.fall){t.shake=Math.max(0,t.shake-dt);const s=Math.sin(t.shake*60)*t.shake*.08;setTree(t,t.s,t.ry,s)}

@@ -4,6 +4,8 @@ function setI(mesh,i,x,y,z,s,ry,tilt=0){dummy.position.set(x,y,z);dummy.rotation
 function inst(geo,mat,n,cast=true,recv=true){const m=new T.InstancedMesh(geo,mat,Math.max(1,n));m.castShadow=cast;m.receiveShadow=recv;m.frustumCulled=false;scene.add(m);return m}
 
 /* trees */
+// Paikan hajautusluku 0..n-1 (puun väri ja GLB-muunnelma)
+const glbHash=(x,z,n)=>((Math.imul(Math.round(x*64),73856093)^Math.imul(Math.round(z*64),19349663))>>>0)%n;
 const trees=[];
 for(let tries=0;trees.length<1050&&tries<50000;tries++){
   const x=(rnd()*2-1)*R*.95,z=(rnd()*2-1)*R*.95,h=H(x,z);
@@ -17,21 +19,25 @@ for(let tries=0,n=0;n<700&&tries<20000;tries++){const x=OFF+(rnd()*2-1)*440,z=(r
 
 for(let tries=0,n=0;n<550&&tries<20000;tries++){const x=OFF3+(rnd()*2-1)*440,z=(rnd()*2-1)*440,h=H(x,z);if(h<.5||h>30||Math.hypot(x-W3SP.x,z-W3SP.z)<12||onPad(x,z))continue;trees.push({x,z,y:h-.15,type:rnd()<.55?1:0,s:.9+rnd()*.6,ry:rnd()*TAU,hp:5,alive:true,fall:0,i:0,gi:trees.length,landed:false,zn:true,w3:true});n++}
 const pines=trees.filter(t=>t.type===0),birches=trees.filter(t=>t.type===1);
+// Tuhkamaan, Kristallilaakson ja Tyhjyyden puut luodaan vasta kivien jälkeen (sama satunnaissarja kuin ennen, jotta maailmat pysyvät samoina).
+// Niille varataan tilaa instansseihin tässä, ja lisaaMyohaisetPuut() piirtää ne.
+const PUU_VARA={kuusi:230+170,koivu:330};
 maastoPuidenAlus(trees);   // metsänpohja puiden alle (src/maasto.js)
 pines.forEach((t,i)=>t.i=i);birches.forEach((t,i)=>t.i=i);
 const trunkG=new T.CylinderGeometry(.17,.32,3,8);trunkG.translate(0,1.5,0);
 const pineGs=[[1.9,2.6,2.4],[1.6,2.4,3.4],[1.3,2.2,4.4],[1,2,5.3],[.65,1.7,6.2],[.3,1.1,7]].map(([r,h,y],k)=>{const g=new T.ConeGeometry(r,h,9,1,true);g.rotateY(k*.7);g.translate(0,y,0);return g});
 const foliM=windify(M('#ffffff',{map:rep(needleTex,3,2),flatShading:true,side:T.DoubleSide,roughness:.9}),.012);
-const pineMs=[inst(trunkG,M('#ffffff',{map:barkTex}),pines.length),...pineGs.map(g=>inst(g,foliM,pines.length))];
+const pineN=pines.length+PUU_VARA.kuusi,birchN=birches.length+PUU_VARA.koivu;
+const pineMs=[inst(trunkG,M('#ffffff',{map:barkTex}),pineN),...pineGs.map(g=>inst(g,foliM,pineN))];
 const bTrunkG=new T.CylinderGeometry(.11,.18,4.8,8);bTrunkG.translate(0,2.4,0);
 const bCrownG=new T.IcosahedronGeometry(1.5,1);{const p=bCrownG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.8+fbm(x*1.3+5,z*1.3+y)*.5;p.setXYZ(i,x*k,y*k*1.35,z*k)}bCrownG.computeVertexNormals();bCrownG.translate(0,5,0)}
 const bCrown2=bCrownG.clone();bCrown2.scale(.7,.7,.7);bCrown2.translate(.6,1.4,.3);
 const leafM=windify(M('#ffffff',{map:rep(leafTex,2,2),flatShading:true,roughness:.85}),.014);
-const birchMs=[inst(bTrunkG,M('#ffffff',{map:birchTex,roughness:.7}),birches.length),inst(bCrownG,leafM,birches.length),inst(bCrown2,leafM,birches.length)];
+const birchMs=[inst(bTrunkG,M('#ffffff',{map:birchTex,roughness:.7}),birchN),inst(bCrownG,leafM,birchN),inst(bCrown2,leafM,birchN)];
 // lehva = latvusosa, joka piilotetaan Mustan metsän kuolleista koivuista (GLB-malleilla osien määrä vaihtelee)
 pineMs.forEach((m,k)=>m.lehva=k>0);birchMs.forEach((m,k)=>m.lehva=k>0);
 const pineCols=['#3e6a42','#486f44','#355f3c','#52783f'].map(col),birchCols=['#7f9a3c','#8fa440','#c49a34','#6f8d36'].map(col),darkCols=['#16241c','#1b2a24','#202a2a','#141d18'].map(col),snowCols=['#c4d2d6','#aebfbb','#d6e0e4','#9aaea6'].map(col);
-const stumpM=inst((()=>{const g=new T.CylinderGeometry(.27,.33,.5,9);g.translate(0,.2,0);return g})(),M('#ffffff',{map:barkTex}),trees.length);
+const stumpM=inst((()=>{const g=new T.CylinderGeometry(.27,.33,.5,9);g.translate(0,.2,0);return g})(),M('#ffffff',{map:barkTex}),trees.length+PUU_VARA.kuusi+PUU_VARA.koivu);
 trees.forEach(t=>setI(stumpM,t.gi,0,-80,0,0,0));
 // Kanto näkyviin kaatuneelle puulle: stumpM indeksillä t.gi, tai GLB-kannot (kanto-a kuuselle, kanto-b koivulle) ruudun ryhmässä t.kr.
 // GLB-kannoissa instanssi varataan vasta kaatuessa (t.ki), joten piilossa olevia kantoja ei piirretä lainkaan.
@@ -46,7 +52,13 @@ function setTree(t,s,ry,tilt){const ms=t.ms||(t.type===0?pineMs:birchMs),i=t.ms?
 function drawTree(t,tilt=0,hide=false){setTree(t,hide?0:t.s,t.fallDir!==undefined?t.fallDir:t.ry,tilt)}
 for(const t of trees){drawTree(t);const ms=t.type===0?pineMs:birchMs,cs=t.w2?snowCols:t.zn?darkCols:t.type===0?pineCols:birchCols,cc=cs[Math.floor(rnd()*cs.length)];
   for(let k=1;k<ms.length;k++)ms[k].setColorAt(t.i,cc);ms[0].setColorAt(t.i,new T.Color(1,1,1).multiplyScalar(t.zn?.35:.85+rnd()*.3));}
-[...pineMs,...birchMs].forEach(m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true});
+// Värit hajautusluvusta, ei rnd():stä, jotta maailman muu sisältö ei siirry
+function lisaaMyohaisetPuut(alku){for(const t of trees.slice(alku)){const lista=t.type===0?pines:birches,ms=t.type===0?pineMs:birchMs;t.i=lista.length;lista.push(t);setI(stumpM,t.gi,0,-80,0,0,0);drawTree(t);
+    const cs=t.zn?darkCols:t.type===0?pineCols:birchCols,cc=cs[glbHash(t.x,t.z,cs.length)];
+    for(let k=1;k<ms.length;k++)ms[k].setColorAt(t.i,cc);ms[0].setColorAt(t.i,new T.Color(1,1,1).multiplyScalar(t.zn?.35:.85+glbHash(t.z,t.x,31)/100))}
+  pineMs.forEach(m=>m.count=pines.length);birchMs.forEach(m=>m.count=birches.length);
+  [...pineMs,...birchMs].forEach(m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true})}
+const PUITA_ALUSSA=trees.length;
 
 /* rocks and star-iron ore */
 function rockGeo(so){const g=new T.SphereGeometry(1,24,16),p=g.attributes.position,cs=[];
@@ -81,6 +93,7 @@ for(let tries=0;fiN<48&&tries<8000;tries++){const x=OFF4+(rnd()*2-1)*440,z=(rnd(
 fireM.count=fiN;
 for(let tries=0,n=0;n<330&&tries<20000;tries++){const x=OFF5+(rnd()*2-1)*440,z=(rnd()*2-1)*440,h=H(x,z);if(h<1.5||h>30||Math.hypot(x-W5SP.x,z-W5SP.z)<12||onPad(x,z))continue;trees.push({x,z,y:h-.15,type:1,s:.9+rnd()*.6,ry:rnd()*TAU,hp:6,alive:true,fall:0,i:0,gi:trees.length,landed:false,zn:false,w5:true});n++}
 for(let tries=0,n=0;n<170&&tries<20000;tries++){const x=OFF6+(rnd()*2-1)*440,z=(rnd()*2-1)*440,h=H(x,z);if(h<1||h>20||Math.hypot(x-W6SP.x,z-W6SP.z)<12||onPad(x,z))continue;trees.push({x,z,y:h-.15,type:0,s:.8+rnd()*.6,ry:rnd()*TAU,hp:7,alive:true,fall:0,i:0,gi:trees.length,landed:false,zn:true,w6:true});n++}
+lisaaMyohaisetPuut(PUITA_ALUSSA);
 const kideM=inst(rGeos[0],M('#7a6a9a',{map:rep(rockTex,2,2),emissiveMap:rep(veinTex,2,2),emissive:col('#a06aff'),emissiveIntensity:1.6,roughness:.5,metalness:.3}),60);let kiN=0;
 for(let tries=0;kiN<48&&tries<8000;tries++){const x=OFF5+(rnd()*2-1)*440,z=(rnd()*2-1)*440,h=H(x,z);if(h<1.5||h>32||Math.hypot(x-W5SP.x,z-W5SP.z)<12||onPad(x,z))continue;const sx=.8+rnd()*.9;rocks.push({x,z,y:h-.2,s:[sx,.6+rnd()*.4,sx],ry:rnd()*TAU,r:sx*.85,hp:14,max:14,alive:true,ore:'crys',zn:false,mesh:kideM,i:kiN++})}
 kideM.count=kiN;
@@ -99,7 +112,6 @@ rocks.forEach(r=>{drawRock(r);r.mesh.setColorAt(r.i,new T.Color(1,1,1).multiplyS
  * Instanssit jaetaan ruutuihin ja etäisyystasoihin (ks. "Aluepaloittelu ja LOD" alempana).
  * Malmit (oreMs, frostM, bogM, fireM, kideM) pitävät vanhan rGeos-geometrian, koska hehkuva veinTex tarvitsee
  * pallomaiset UV:t; Meshyn UV-atlaksessa suonikuvio pirstoutuisi saarekkeiksi. */
-const glbHash=(x,z,n)=>((Math.imul(Math.round(x*64),73856093)^Math.imul(Math.round(z*64),19349663))>>>0)%n;
 const GLB_LEHVA=/lehv|lehti|havu|neula|latv|leaf|leaves|foliage|needle|crown|canopy/i,GLB_RUNKO=/runko|kaarna|trunk|bark|stem|wood/i;
 // Meshopt-pakattujen mallien attribuutit ovat kvantisoituja (normalisoidut kokonaisluvut, KHR_mesh_quantization).
 // r128:n applyMatrix4/scale eivät osaa niitä, joten muutetaan ne ensin tavallisiksi Float32-attribuuteiksi.

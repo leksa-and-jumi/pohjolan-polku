@@ -59,7 +59,7 @@ function updMP(dt){if(!mpRoom)return;for(const[k,g]of ghosts){if(g.gone){ghosts.
     const gk=[q.tool,q.arm,q.sh,q.ax,q.sw].join('|');if(gk!==rm.gk){rm.gk=gk;gearOn(rm.v,{tool:String(q.tool),arm:+q.arm||0,sh:+q.sh||0,ax:+q.ax||0,sw:+q.sw||0})}
     const m=q.msg;if(m&&typeof m.t==='string'&&+m.at!==rm.msgAt){rm.msgAt=+m.at;if(rm.bub)rm.v.g.remove(rm.bub);rm.bub=tagSprite(m.t.slice(0,80),true);rm.bub.position.y=2.85;rm.v.g.add(rm.bub);rm.bubT=7;toast(rm.name+': '+m.t.slice(0,80))}
     if(rm.bub){rm.bubT-=dt;if(rm.bubT<=0){rm.v.g.remove(rm.bub);rm.bub=null}}
-    rm.dead=!!q.dead;rm.peer=p.peer;const k=1-Math.pow(.002,dt);rm.x=lerp(rm.x,q.x,k);rm.y=lerp(rm.y,+q.y||0,k);rm.z=lerp(rm.z,q.z,k);rm.ry=lerpAng(rm.ry,+q.ry||0,k);
+    rm.dead=!!q.dead;rm.peer=p.peer;if(Math.hypot(q.x-rm.x,q.z-rm.z)>.03)rm.liike=Math.atan2(q.x-rm.x,q.z-rm.z);const k=1-Math.pow(.002,dt);rm.x=lerp(rm.x,q.x,k);rm.y=lerp(rm.y,+q.y||0,k);rm.z=lerp(rm.z,q.z,k);rm.ry=lerpAng(rm.ry,+q.ry||0,k);
     const sp=+q.sp||0;rm.ph+=sp*dt*2;walkPose(rm.tg,REST,rm.ph,sp>0?(sp>6?1:.75):0,sp>6,t0,!!q.g);
     if(q.blk)Object.assign(rm.tg,BLOCKP);if(q.drw)Object.assign(rm.tg,BOWP);
     const ks=ACTK[q.ak];if(ks){const ap=sampleKeys(ks,clamp(+q.at||0),{});for(const kk of PK)if(!(sp>0&&(kk[0]==='t'||kk[0]==='k'||kk==='drop'||kk==='hipY')))rm.tg[kk]=ap[kk];mixP(rm.cur,rm.tg,1,rm.cur)}else mixP(rm.cur,rm.tg,1-Math.pow(.0005,dt),rm.cur);
@@ -67,7 +67,7 @@ function updMP(dt){if(!mpRoom)return;for(const[k,g]of ghosts){if(g.gone){ghosts.
     // GLB-viikinki: animaatio verkosta tulevan tilan mukaan (vain visuaalinen). Pystynopeus arvioidaan korkeuden muutoksesta.
     const vy=(rm.y-(rm.py??rm.y))/Math.max(dt,1e-3);rm.py=rm.y;rm.drw=q.drw?Math.min(1,(rm.drw||0)+dt/.8):0;
     rm.v.g.position.set(rm.x,rm.y,rm.z);rm.v.g.rotation.set(q.dead&&!vkKuolemaKlippi(rm.v)?-1.4:0,rm.ry,0);   // ennen vkAnimoita (jousiluut)
-    vkAnimoi(rm.v,{sp,ground:!!q.g,vy,ak:ks?q.ak:'',at:+q.at||0,blk:!!q.blk,drw:!!q.drw,draw:rm.drw,dead:!!q.dead},dt)}
+    vkAnimoi(rm.v,{sp,ground:!!q.g,vy,ak:ks?q.ak:'',at:+q.at||0,blk:!!q.blk,drw:!!q.drw,draw:rm.drw,dead:!!q.dead,suunta:sp>0&&rm.liike!==undefined?rm.liike-rm.ry:undefined},dt)}
   mpStatus()}
 const mpGo=code=>{if(started)return;const w={id:'w'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name:(window.PPI?PPI.t('Moninpelimaailma'):'Moninpelimaailma')+' '+code,diff:'normal',t:Date.now()};try{localStorage.removeItem('pp-w-'+w.id)}catch(e){}worlds.push(w);saveW();play(w);startMP(code)};
 $('mpnew').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];mpGo(c)};
