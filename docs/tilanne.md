@@ -68,6 +68,7 @@ Viimeisimmät versiot: peli `1798031579-3197`, studio `1797669330-b183`.
   - vastaisku: hiiren oikea nappi keltaisen merkin aikana; punaisen iskun voi vain väistää
   - lopetusliike E horjuvaan viholliseen; pomo horjuu kolmesta vastaiskusta
   - puut muuttuvat harvaksi rasteriksi, kun ne jäävät taistelussa kameran eteen (`puuPeiteU`, `src/world.js`)
+- Ruoanlaitto (`src/ruoka.js`): nuotion vieressä E, kuusi ateriaa. Ateria parantaa ja antaa 4–6 minuutin hyödyn, yksi kerrallaan. Nälkää ei ole. Q syö parhaan aterian, tai raakaa ruokaa, jos ateria vaikuttaa jo.
 - Kielet: fi, en, sv, th.
 
 ## Keskeneräistä ja ideoita

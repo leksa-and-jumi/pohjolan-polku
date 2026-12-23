@@ -26,7 +26,6 @@ const TIPS={
   'craft_Kivikirves':'Kirveellä kaadat puita. Kaatuneesta puusta jää maahan tukkeja – kävele niiden yli. Harmaista, sammaleisista lohkareista saat kiveä, kun lyöt niitä kirveellä.',
   'craft_Vasara':'Vasaralla rakennat. Rulla vaihtaa rakennusosaa ja R kääntää. Aloita lattiasta, sitten neljä seinää ja katto. Oikea nappi purkaa osan ja palauttaa puut.',
   'q_Rakenna talo':'Kraak, hieno talo! Rakenna seuraavaksi nuotio ja sänky. Nuotio parantaa, ja sängyssä voit nukkua yön yli. Kuoltuasi heräät aina viimeisestä sängystä.',
-  'build_fire':'Tuli lämmittää ja parantaa haavat. Peikot ja sudet eivät pidä valosta… mutta ne tulevat silti, joten pidä kirves lähellä.',
   'build_bed':'Sänky! Paina sen vieressä E. Illalla ja yöllä nukut aamuun asti, ja kuoltuasi heräät tästä sängystä.',
   taistelu:'Kraak! Taistelu! Väistä painamalla suuntaa ja välilyöntiä. Kun vihollisen päällä välähtää keltainen merkki, paina hiiren oikeaa nappia, niin teet vastaiskun. Punaista iskua voi vain väistää. Horjuvan vihollisen kaadat E-näppäimellä.',
   night:'Kraak! Yö on tullut. Yöllä peikot ja sudet liikkuvat enemmän. Nuku sängyssä tai pysy tulen lähellä.',
@@ -105,9 +104,10 @@ const SAVE='pohjolan-polku-v3',WK='pp-worlds';let curW=null,DIFF='normal',worlds
 function mpEv(a){if(!mpRoom)return;evSeq++;evRing.push([evSeq,...a]);if(evRing.length>8)evRing.shift()}
 const capD=c=>DIFF==='easy'?Math.max(1,c-1):DIFF==='hard'?c+1:c;
 function saveW(){try{localStorage.setItem(WK,JSON.stringify(worlds))}catch(e){}}
-function save(){if(!curW)return;try{curW.t=Date.now();saveW();localStorage.setItem('pp-w-'+curW.id,JSON.stringify({inv,stats,tiers,qi,hasHammer,bossDead,boss2Dead,boss3Dead,bossAwake,boss2Awake,visitedW2,visitedW3,boss4Dead,hasClapper,visitedW4,boss5Dead,visitedW5,visitedW6,boss6Dead,boss7Dead,hasLight,gameWon,guards:GUARDS.map(g=>g.broken?1:0),chests:CHESTS.filter(c=>c.opened).map(c=>c.id),store:storeData,furn:FURN,respawnBed,obs:OBS.map(o=>o.active),tips:[...seenTips],gateOpen,tod,dayN,runes:runes.map(r=>r.read),built:built.map(b=>[b.id,b.x,b.z,b.base,b.L,b.rot]),p:[P.x,P.z],tool:P.tool}))}catch(e){}}
+function save(){if(!curW)return;try{curW.t=Date.now();saveW();localStorage.setItem('pp-w-'+curW.id,JSON.stringify({inv,stats,tiers,qi,hasHammer,bossDead,boss2Dead,boss3Dead,bossAwake,boss2Awake,visitedW2,visitedW3,boss4Dead,hasClapper,visitedW4,boss5Dead,visitedW5,visitedW6,boss6Dead,boss7Dead,hasLight,gameWon,guards:GUARDS.map(g=>g.broken?1:0),chests:CHESTS.filter(c=>c.opened).map(c=>c.id),store:storeData,furn:FURN,ruoka:ruokaTalteen(),respawnBed,obs:OBS.map(o=>o.active),tips:[...seenTips],gateOpen,tod,dayN,runes:runes.map(r=>r.read),built:built.map(b=>[b.id,b.x,b.z,b.base,b.L,b.rot]),p:[P.x,P.z],tool:P.tool}))}catch(e){}}
 function loadWorld(id){try{const s=JSON.parse(localStorage.getItem('pp-w-'+id)||'null');return s&&s.inv?s:null}catch(e){return null}}
 function applySave(s){
+  ruokaLataa(s.ruoka);
   for(const k in inv)inv[k]=+(s.inv[k])||0;Object.assign(stats,s.stats||{});for(const k in tiers)tiers[k]=(s.tiers&&s.tiers[k])|0;
   qi=Math.min(s.qi|0,Q.length-1);hasHammer=!!s.hasHammer;bossDead=!!s.bossDead;boss2Dead=!!s.boss2Dead;gateOpen=!!s.gateOpen;if(gateOpen)gateAnim=1;tod=+s.tod||.07;dayN=s.dayN|0||1;
   (s.runes||[]).forEach((r,i)=>{if(r&&runes[i])readRune(runes[i],false)});
@@ -139,7 +139,7 @@ addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
   keys[e.code]=true;if(!running||e.repeat)return;
   const c=e.code;
-  if(craftOpen){if(furnOpen){if(c==='KeyE'||c==='Escape'||c==='Tab')closeFurn()}else if(storeOpen){if(c==='KeyE'||c==='Escape'||c==='Tab')closeStore()}else if(c==='Tab'||c==='KeyC'||c==='Escape')closeCraft();return}
+  if(craftOpen){if(furnOpen){if(c==='KeyE'||c==='Escape'||c==='Tab')closeFurn()}else if(storeOpen){if(c==='KeyE'||c==='Escape'||c==='Tab')closeStore()}else if(c==='Tab'||c==='KeyC'||c==='Escape'||(c==='KeyE'&&keittoB))closeCraft();return}
   if(c==='KeyP'||(c==='Escape'&&!locked)){if(!P.dead&&(!overOpen||paused))setPause(!paused);return}
   if(paused||overOpen||P.dead)return;
   if(c==='Tab'||c==='KeyC'){openCraft();return}

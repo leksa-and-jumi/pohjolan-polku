@@ -161,8 +161,8 @@ function renderCraft(){
     const done=!r.ok(),can=!done&&has(r.c);
     html+=`<div class="r ${done?'tehty':can?'voi':'ei'}"><div><b>${r.n}</b><p>${r.d}</p><div class="c">${Object.keys(r.c).map(k=>`<span class="${(inv[k]||0)>=r.c[k]?'ok':'no'}">${r.c[k]} ${NAMES[k]} (${inv[k]||0})</span>`).join('')}</div></div>${done?'<span class="done">Valmistettu</span>':`<button data-r="${i}" ${can?'':'disabled'}>Valmista</button>`}</div>`});
   $('clist').innerHTML=html}
-function openCraft(){if(P.dead||overOpen)return;craftOpen=true;renderCraft();$('craft').hidden=false;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
-function closeCraft(){craftOpen=false;$('craft').hidden=true;lock()}
+function openCraft(){if(P.dead||overOpen)return;craftOpen=true;$('ctitle').textContent='Valmistus';renderCraft();$('craft').hidden=false;if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
+function closeCraft(){craftOpen=false;keittoB=null;$('craft').hidden=true;lock()}
 $('clist').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=RECIPES[+b.dataset.r];if(!r||!r.ok()||!has(r.c))return;pay(r.c);r.f();updateGear();toast(r.n+' valmistettu!');tip('craft_'+r.n);aani('ui_valmistus')||(snd(660,.2,'triangle',.1),setTimeout(()=>snd(990,.3,'triangle',.1),150));dirty=true;renderCraft()});
 $('cclose').onclick=closeCraft;
 
@@ -183,7 +183,7 @@ function primary(){if(P.dead||taPrimary()||P.act)return;
   else if(P.tool==='sword')startAct(SLASH,.62,.55,'slash',tg);
   else if(tg&&tg.kind==='rock')startAct(MINE,1.0,.58,'rock',tg);else startAct(CHOP,.95,.58,'chop',tg);
 }
-function weaponDmg(){return P.tool==='axe'?AXED[tiers.axe]:P.tool==='sword'?SWORDD[tiers.sword]:1}
+function weaponDmg(){return Math.round((P.tool==='axe'?AXED[tiers.axe]:P.tool==='sword'?SWORDD[tiers.sword]:1)*ruokaTeho('isku')*10)/10}
 function doHit(a){
   const dmg=weaponDmg(),fx=Math.sin(P.ry),fz=Math.cos(P.ry),reach=P.tool==='sword'?2.9:P.tool==='axe'?2.6:1.8;let hit=0;
   for(const e of enemies){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;if(d<reach+(a.ympari?.4:0)+e.def.rad&&(a.ympari||(dx*fx+dz*fz)/d>(P.tool==='sword'?-.1:.2))&&Math.abs(e.y+(e.def.fly?e.yOff:0)-P.y)<2.5*(e.def.sc||1)){
@@ -223,10 +223,10 @@ function hurtEnemy(e,dmg,nx,nz){if(e.ghost){if(e.dead)return;e.flash=.15;const g
     if(e.killer&&(loot.length||e.def.zone==='bog'))mpEv(['l',e.killer,loot,+e.x.toFixed(1),+e.z.toFixed(1),e.def.zone,e.type])
     dirty=true}}
 function hurtPlayer(d,src){if(HIT_TO){if(!HIT_TO.dead)mpEv(['d',HIT_TO.peer,+(+d).toFixed(1),src?+src.x.toFixed(1):+HIT_TO.x.toFixed(1),src?+src.z.toFixed(1):+HIT_TO.z.toFixed(1)]);return}if(P.dead||taTorju(d,src))return;
-  let dmg=d*(1-ARMOR[tiers.armor])*(DIFF==='easy'?.6:DIFF==='hard'?1.4:1);
+  let dmg=d*(1-ARMOR[tiers.armor])*(DIFF==='easy'?.6:DIFF==='hard'?1.4:1)*ruokaTeho('suoja');
   if(P.block&&src){const dx=src.x-P.x,dz=src.z-P.z,dl=Math.hypot(dx,dz)||1;if((dx*Math.sin(P.ry)+dz*Math.cos(P.ry))/dl>.2){dmg*=1-BLOCK[tiers.shield];P.st-=d*.7;aani('kilpi_torjunta')||(snd(1200,.12,'square',.07,.6),thud(.2,2000));bits(P.x+Math.sin(P.ry)*.5,P.y+1.3,P.z+Math.cos(P.ry)*.5,'#ffd27a',6,4);if(P.st<=0){P.st=0;P.guardBreak=1.5;toast('Torjunta murtui!')}}}
   if(!P.block)TA.osumat=0;P.hp-=dmg;vkOsuma(V);cam.shake=Math.max(cam.shake,.25);$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,220);aani('pelaaja_kipu')||snd(90,.3,'sawtooth',.12,.6);
-  if(P.hp<=0){P.hp=0;P.dead=true;P.deadT=0;P.act=null;aani('pelaaja_kuolee');overlay('Kaaduit taistelussa','Heräät hetken päästä '+(respawnBed?'sängystäsi.':fires.length?'nuotiosi luota.':'paikasta, josta aloitit.')+' Tavarasi säilyvät.','Herää nyt',revive)}}
+  if(P.hp<=0){P.hp=0;P.dead=true;P.deadT=0;P.act=null;P.ateria=null;aani('pelaaja_kuolee');overlay('Kaaduit taistelussa','Heräät hetken päästä '+(respawnBed?'sängystäsi.':fires.length?'nuotiosi luota.':'paikasta, josta aloitit.')+' Tavarasi säilyvät.','Herää nyt',revive)}}
 function revive(){closeOver();P.dead=false;P.hp=70;P.st=100;const wd=x=>x>27000?6:x>21000?5:x>15000?4:x>9000?3:x>3000?2:1,w=wd(P.x),rf=fires.filter(f=>wd(f.x)===w).pop(),rp=respawnBed||(rf?{x:rf.x,z:rf.z}:w===6?W6SP:w===5?W5SP:w===4?W4SP:w===3?W3SP:w===2?W2SP:SP);P.x=rp.x+1.5;P.z=rp.z+1.5;P.y=groundAt(P.x,P.z,99);P.vy=0;V.g.rotation.x=0;
   for(const e of enemies)if(!e.def.boss&&!e.guard&&Math.hypot(e.x-P.x,e.z-P.z)<40){scene.remove(e.m.g);e.gone=true}enemies=enemies.filter(e=>!e.gone);if(running)lock()}
 function interact(){
@@ -242,6 +242,7 @@ function interact(){
   if(Math.hypot(BELL.x-P.x,BELL.z-P.z)<4){if(boss4&&!boss4.dead){toast('Suon Vanhus on jo hereillä!');return}if(boss4Dead){toast('Kello on vaiennut. Suon Vanhus on kukistettu.');return}if(!hasClapper){toast('Kellosta puuttuu kieli. Valmista kellon kieli (Tab).');return}if(tod<.45){toast('Kello kaikuu suolla vain illalla ja yöllä.');return}
     bellSwing=3;[0,900,1800].forEach(d=>setTimeout(()=>{snd(98,2.2,'sine',.2,.98);snd(196,1.6,'triangle',.08,.99)},d));toast('Kumea kello kaikuu suon yli…');setTimeout(spawnBoss4,4500);return}
   for(const b of built)if(b.id==='bed'&&Math.hypot(b.x-P.x,b.z-P.z)<2.2){sleep(b);return}
+  if(keittoE())return;
   for(const o of OBS)if(Math.hypot(o.x-P.x,o.z-P.z)<4.5){if(o.active){toast('Tämä huurrekivi on jo herätetty');return}if(inv.jaakristalli>=2){inv.jaakristalli-=2;o.active=true;o.beam.material.opacity=.55;o.L.intensity=4;snd(523,.5,'sine',.12);setTimeout(()=>snd(784,.7,'sine',.1),200);const n=OBS.filter(q=>q.active).length;toast(`Huurrekivi herätetty (${n}/3)`);if(n===3){towerOpen=true;toast('Jäätornin muuri sortuu! Jäälohikäärme odottaa tornissa.');roar(true)}dirty=true;refreshTools()}else toast(`Huurrekivi vaatii 2 jääkristallia (sinulla ${inv.jaakristalli})`);return}
   if(Math.hypot(ALT1.x-P.x,ALT1.z-P.z)<5){if(boss&&!boss.dead){toast('Vuoripeikko on jo hereillä!');return}if(inv.susipaa>=2){inv.susipaa-=2;bits(ALT1.x,H(ALT1.x,ALT1.z)+1.2,ALT1.z,'#ff5a3a',16,4);toast('Uhrasit kaksi suden päätä…');setTimeout(spawnBoss1,2500);refreshTools()}else toast(`Uhrialttari vaatii 2 suden päätä (sinulla ${inv.susipaa})`);return}
   if(Math.hypot(ALT.x-P.x,ALT.z-P.z)<5){if(boss2&&!boss2.dead){toast('Varjojarl on jo hereillä!');return}if(boss2Dead){toast('Alttari on hiljaa. Varjojarl on kukistettu.');return}if(inv.zombinpaa>=3&&inv.kultamiekka>=1){inv.zombinpaa-=3;inv.kultamiekka-=1;bits(ALT.x,H(ALT.x,ALT.z)+2,ALT.z,'#f0c040',16,4);toast('Uhrasit kolme zombin päätä ja kultaisen miekan…');setTimeout(spawnBoss2,2500);refreshTools()}else toast(`Alttari vaatii 3 zombin päätä (${inv.zombinpaa}) ja kultaisen miekan (${inv.kultamiekka})`);return}
@@ -250,7 +251,6 @@ function interact(){
   for(let i=0;i<bushes.length;i++){const b=bushes[i];if(b.has&&Math.hypot(b.x-P.x,b.z-P.z)<2.3){b.has=false;b.t=150;inv.marja+=3;showBerries(i,false);toast('+3 marjaa');aani('keraa')||snd(700,.08,'sine',.1);dirty=true;refreshTools();return}}
 }
 function readRune(r,fx){r.read=true;runesRead++;r.light.intensity=0;r.glow.material.opacity=.25;if(fx){showLore(r.k);snd(392,.4,'sine',.15);setTimeout(()=>snd(587,.6,'sine',.12),180);dirty=true}}
-function eat(){if(P.hp>=100){toast('Terveytesi on jo täynnä');return}if(inv.liha){inv.liha--;P.hp=Math.min(100,P.hp+30);toast('Söit lihaa (+30)')}else if(inv.marja){inv.marja--;P.hp=Math.min(100,P.hp+15);toast('Söit marjan (+15)')}else{toast('Sinulla ei ole ruokaa');return}aani('syo')||snd(500,.1,'sine',.1,1.4);refreshTools()}
 function buildNow(){
   if(!place)return;const pc=PIECES[sel];
   if(!has(pc.c)){toast(`${pc.n} vaatii ${costTxt(pc.c)}`);return}

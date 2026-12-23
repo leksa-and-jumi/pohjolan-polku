@@ -106,7 +106,7 @@ function addPiece(id,x,z,base,L,rot){
   if(id==='floor'&&L===0){floorCells.add(Math.round(x/G)+','+Math.round(z/G));gcx=1e9}
   return b;
 }
-function removePiece(b){if(b.id==='bed'&&respawnBed&&Math.hypot(respawnBed.x-b.x,respawnBed.z-b.z)<.1)respawnBed=null;builtRoot.remove(b.g);built.splice(built.indexOf(b),1);if(b.id==='fire'){fires.splice(fires.indexOf(b),1);respawn=fires.length?{x:fires[fires.length-1].x,z:fires[fires.length-1].z}:{x:SP.x,z:SP.z}}
+function removePiece(b){if(b.id==='fire')keittoPura(b);if(b.id==='bed'&&respawnBed&&Math.hypot(respawnBed.x-b.x,respawnBed.z-b.z)<.1)respawnBed=null;builtRoot.remove(b.g);built.splice(built.indexOf(b),1);if(b.id==='fire'){fires.splice(fires.indexOf(b),1);respawn=fires.length?{x:fires[fires.length-1].x,z:fires[fires.length-1].z}:{x:SP.x,z:SP.z}}
   if(b.id==='floor'&&b.L===0){floorCells.delete(Math.round(b.x/G)+','+Math.round(b.z/G));gcx=1e9}}
 function groundAt(x,z,y){
   let h=Math.max(H(x,z),W2(x)?.02:-1.1);

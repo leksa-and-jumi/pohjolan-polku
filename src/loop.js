@@ -42,7 +42,7 @@ const arrows=[],arrowG=new T.CylinderGeometry(.015,.015,.85,5),arrowM=M('#8a6a48
 function startDraw(){if(P.dead||P.act||P.drawing)return;if(!(inv.nuoli+inv.huurrenuoli+inv.myrkkynuoli+inv.tulinuoli+inv.kidenuoli)){toast('Sinulla ei ole nuolia — valmista niitä (Tab)');return}P.drawing=true;P.draw=0;aani('jousi_veto')||snd(180,.4,'triangle',.03,1.6)}
 function releaseDraw(){P.drawing=false;const ch=P.draw;P.draw=0;if(ch<.15)return;const ki=inv.kidenuoli>0,tu=!ki&&inv.tulinuoli>0,my=!ki&&!tu&&inv.myrkkynuoli>0,fr=!ki&&!tu&&!my&&inv.huurrenuoli>0;if(ki)inv.kidenuoli--;else if(tu)inv.tulinuoli--;else if(my)inv.myrkkynuoli--;else if(fr)inv.huurrenuoli--;else if(inv.nuoli>0)inv.nuoli--;else return;
   camera.getWorldDirection(av);const aim=camera.position.clone().addScaledVector(av,80),sp=new T.Vector3(P.x,P.y+1.5,P.z),dir=aim.sub(sp).normalize(),spd=22+38*ch;
-  const m=new T.Mesh(arrowG,ki?arrowKM:tu?arrowTM:my?arrowMM:fr?arrowHM:arrowM);m.castShadow=true;scene.add(m);arrows.push({m,p:sp,v:dir.multiplyScalar(spd),dmg:(ki?32:tu?24:my?18:fr?13:7)*(.35+.65*ch),l:10,stuck:false});aani('jousi_laukaus')||snd(520,.15,'triangle',.08,.4);refreshTools()}
+  const m=new T.Mesh(arrowG,ki?arrowKM:tu?arrowTM:my?arrowMM:fr?arrowHM:arrowM);m.castShadow=true;scene.add(m);arrows.push({m,p:sp,v:dir.multiplyScalar(spd),dmg:(ki?32:tu?24:my?18:fr?13:7)*(.35+.65*ch)*ruokaTeho('isku'),l:10,stuck:false});aani('jousi_laukaus')||snd(520,.15,'triangle',.08,.4);refreshTools()}
 function update(dt){
   gameT+=dt;t0+=dt;updTorch(dt);timeU.value=t0;updSky(dt);
   let sp=0;taPaivita(dt);
@@ -63,9 +63,9 @@ function update(dt){
     for(const r of rocks){if(!r.alive)continue;const k=.55+.45*r.hp/r.max,dx=P.x-r.x,dz=P.z-r.z,d=Math.hypot(dx,dz),mr=.4+r.r*k;if(d<mr&&d>0&&P.y<r.y+r.s[1]*.8*k){P.x=r.x+dx/d*mr;P.z=r.z+dz/d*mr}}
     pushWalls(P,.35,P.y,1.8);
     if(!towerOpen&&W2(P.x)){const dx=P.x-TOWER.x,dz=P.z-TOWER.z,d=Math.hypot(dx,dz);if(d<31){P.x=TOWER.x+dx/d*31;P.z=TOWER.z+dz/d*31}}
-    P.st=clamp(P.st+(run?-20:P.act?0:P.block?4:20)*dt,0,100);
-    let regen=1;for(const f of fires)if(Math.hypot(f.x-P.x,f.z-P.z)<6)regen=10;const shl=sheltered();if(shl)regen+=3;
-    $('status').textContent=[shl?'Suojassa katon alla':'',P.block?'Torjut':'',tiers.armor?'Panssari '+Math.round(ARMOR[tiers.armor]*100)+' %':''].filter(Boolean).join(' · ');P.hp=Math.min(100,P.hp+regen*dt);
+    P.st=clamp(P.st+(run?-20:P.act?0:(P.block?4:20)*ruokaTeho('st'))*dt,0,100);
+    let regen=1;for(const f of fires)if(Math.hypot(f.x-P.x,f.z-P.z)<6)regen=10;const shl=sheltered();if(shl)regen+=3;regen+=ruokaTeho('regen');if(P.ateria&&(P.ateria.t-=dt)<=0){P.ateria=null;toast('Aterian vaikutus loppui')}
+    $('status').textContent=[shl?'Suojassa katon alla':'',P.block?'Torjut':'',tiers.armor?'Panssari '+Math.round(ARMOR[tiers.armor]*100)+' %':'',ruokaTila()].filter(Boolean).join(' · ');P.hp=Math.min(100,P.hp+regen*dt);
     P.vy-=22*dt;P.y+=P.vy*dt;const gh=groundAt(P.x,P.z,P.y-P.vy*dt);if(P.y<=gh){P.y=gh;P.vy=0;P.ground=true}else if(P.y>gh+.2)P.ground=false;else if(P.vy<=0){P.y=gh;P.ground=true}
     P.taakse=taakse&&sp>0;P.ph+=sp*dt*(run?1.75:2.05);P.lastSp=sp;
     walkPose(tgtP,REST,P.ph,sp>0?(run?1:.75):0,run,t0,P.ground);
@@ -198,6 +198,7 @@ function hud(){
     if(!pr){for(const c of CHESTS)if(Math.hypot(c.x-P.x,c.z-P.z)<2.2){pr='E — Avaa arkku';break}}
     if(!pr&&Math.hypot(BELL.x-P.x,BELL.z-P.z)<4&&!boss4Dead)pr=boss4&&!boss4.dead?'Suon Vanhus on hereillä!':hasClapper?(tod>=.45?'E — Soita kelloa':'Kello herättää vain illalla ja yöllä'):'Kellosta puuttuu kieli';
     if(!pr)for(const b of built)if(b.id==='bed'&&Math.hypot(b.x-P.x,b.z-P.z)<2.2){pr=tod>=.4?'E — Nuku yön yli':'E — Aseta herätyspaikka (nukkua voi illalla)';break}
+    if(!pr)pr=keittoKehote();
     if(!pr)for(const o of OBS)if(Math.hypot(o.x-P.x,o.z-P.z)<4.5){pr=o.active?'Huurrekivi on herätetty':inv.jaakristalli>=2?'E — Herätä huurrekivi (2 jääkristallia)':`Huurrekivi · jääkristallit ${inv.jaakristalli}/2`;break}
     if(!pr)for(const r of runes)if(!r.read&&Math.hypot(r.x-P.x,r.z-P.z)<3.2)pr='E — Lue riimukivi';
     if(!pr)for(const b of bushes)if(b.has&&Math.hypot(b.x-P.x,b.z-P.z)<2.3){pr='E — Poimi marjoja';break}
@@ -211,6 +212,6 @@ let valikkoRuutu=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
   // Valikko peittää koko ruudun (juliste/video): 3D-kuva piirretään vain joka 12. ruutu, jotta varjostimet pysyvät valmiina
   if(!running&&!$('menu').hidden&&++valikkoRuutu%12){t0+=dt;return}
-  if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(taAika(dt));if(running&&!paused)furnTick(dt);if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP);vkAnimoi(V,{sp:0,ground:true},dt)}
+  if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(taAika(dt));if(running&&!paused){furnTick(dt);keittoTick(dt)}if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP);vkAnimoi(V,{sp:0,ground:true},dt)}
   updCam(dt);if(running){hud();aaniPaivita(dt)}gfxFrame();renderer.render(scene,camera)}
 applyPoseTo(V,curP);updateGear();updSky(0);rebuildGrass();setGhost(PIECES[0].id);ghost.visible=false;loop();
