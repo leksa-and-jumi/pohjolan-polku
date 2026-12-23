@@ -787,8 +787,8 @@
       "id": "yeti",
       "nimi": "Yeti",
       "tyyppi": "vihollinen",
-      "tila": "staging",
-      "tiedosto": "assets/staging/yeti/yeti.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/yeti.glb",
       "budjetti": {
         "kolmiot": 10000,
         "kt": 1800,
@@ -804,8 +804,8 @@
       "id": "jaagolemi",
       "nimi": "Jäägolemi",
       "tyyppi": "vihollinen",
-      "tila": "staging",
-      "tiedosto": "assets/staging/jaagolemi/jaagolemi.glb",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/jaagolemi.glb",
       "budjetti": {
         "kolmiot": 10000,
         "kt": 1800,
