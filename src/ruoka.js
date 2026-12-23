@@ -61,7 +61,7 @@ function keittoTick(dt){for(const b of fires){const k=bKey(b),d=KEITTO[k];if(!d)
     const m=keittoMalli(b,d.r);m.ruoka.color.copy(m.raaka).lerp(m.kypsa,smooth(0,1,d.t));if(!m.pata&&d.t<1)m.v.rotation.x+=dt*1.1;
     if(m.pata)for(const f of b.flames){const s=f.scale.y=.3+f.scale.y%.3*.5;f.position.y=.25+f.geometry.parameters.height*s/2}}   // matala liekki padan alla
   if(keittoB){const d=KEITTO[bKey(keittoB)],p=$('kpalkki');if(d&&p)p.style.width=Math.round(d.t*100)+'%'}}
-function otaRuoka(b){const k=bKey(b),d=KEITTO[k];if(!d||d.t<1)return false;inv[d.r]++;toast('+1 '+RUOAT[d.r].nn);aani('keraa')||snd(660,.2,'sine',.08);delete KEITTO[k];dirty=true;refreshTools();return true}
+function otaRuoka(b){const k=bKey(b),d=KEITTO[k];if(!d||d.t<1)return false;inv[d.r]++;toast('+1 '+RUOAT[d.r].nn);aani('keraa')||snd(660,.2,'sine',.08);delete KEITTO[k];sivuTapahtui('ruoka');dirty=true;refreshTools();return true}
 /* E nuotion vieressä (player.js interact): valmis ruoka reppuun, muuten ruoanlaittoikkuna. */
 function keittoE(){const b=keittoNuotio();if(!b)return false;if(!otaRuoka(b))avaaKeitto(b);return true}
 function keittoKehote(){const b=keittoNuotio();if(!b)return '';const d=KEITTO[bKey(b)];return !d?'E — Laita ruokaa':d.t<1?'Ruoka kypsyy…':'E — Ota ruoka'}

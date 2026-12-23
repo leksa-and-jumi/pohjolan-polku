@@ -193,7 +193,7 @@ function doHit(a){
   const tg=a.target;if(!tg){aani('heilautus')||snd(220,.1,'triangle',.04,.5);return}
   if(P.tool!=='axe')return;
   if(tg.kind==='tree'){const t=tg.o;if(!t.alive||t.fall)return;t.hp-=Math.max(1,tiers.axe);const hx=P.x+(t.x-P.x)*.75,hz=P.z+(t.z-P.z)*.75;bits(hx,P.y+1.15,hz,t.type?'#ece6d6':'#c79a62',7);aani('kirves_puu',{x:t.x,z:t.z})||(thud(.3),snd(190,.1,'triangle',.12,.6));cam.shake=.07;
-    t.shake=.35;if(t.hp<=0){t.fall=.001;t.fallDir=Math.atan2(t.x-P.x,t.z-P.z);t.fallMax=fallMaxOf(t);stats.felled++;if(mpRoom){wtRing.push(t.gi.toString(36)+':'+Math.round(t.fallDir*100));if(wtRing.length>45)wtRing.shift()}aani('puu_kaatuu',{x:t.x,z:t.z})||snd(70,.9,'sawtooth',.06,.6);setStump(t)}return}
+    t.shake=.35;if(t.hp<=0){t.fall=.001;t.fallDir=Math.atan2(t.x-P.x,t.z-P.z);t.fallMax=fallMaxOf(t);stats.felled++;sivuTapahtui('puu');if(mpRoom){wtRing.push(t.gi.toString(36)+':'+Math.round(t.fallDir*100));if(wtRing.length>45)wtRing.shift()}aani('puu_kaatuu',{x:t.x,z:t.z})||snd(70,.9,'sawtooth',.06,.6);setStump(t)}return}
   if(tg.kind==='rock'){const r=tg.o;if(!r.alive)return;
     const need=r.ore==='crys'?6:r.ore==='fire'?5:r.ore==='bog'?4:r.ore==='frost'?3:r.ore==='star'?2:1;if(r.ore&&tiers.axe<need){toast(r.ore==='crys'?'Kiderauta on liian kovaa. Tarvitset tulikirveen.':r.ore==='fire'?'Tulirauta on liian kuumaa. Tarvitset suokirveen.':r.ore==='bog'?'Suorauta on liian sitkeää. Tarvitset huurrekirveen.':r.ore==='frost'?'Huurrerauta on liian kovaa. Tarvitset tähtikirveen.':'Tähtirauta on liian kovaa. Tarvitset rautakirveen.');snd(900,.06,'square',.05,.5);bits(r.x,r.y+.5,r.z,'#58d8ff',4);return}
     const n=tiers.axe>=2?3:2;r.hp-=n===3?2:1;const dx=P.x-r.x,dz=P.z-r.z,d=Math.hypot(dx,dz)||1;
@@ -207,7 +207,7 @@ function hurtEnemy(e,dmg,nx,nz){if(e.ghost){if(e.dead)return;e.flash=.15;const g
   e.killer=NETK;e.hp-=dmg;e.prov=true;e.flash=.15;const kb=e.def.boss?.6:e.type==='btroll'?2:7;e.kx=nx*kb;e.kz=nz*kb;const bc=BLEED[e.type];bits(e.x,e.y+(e.def.fly?e.yOff:1.1*(e.def.sc||1)),e.z,bc||(['golem','boss3'].includes(e.type)?'#bfe6ff':'#e8e0c8'),bc?10:8);if(bc&&rnd()<.5)addDecal(e.x+(rnd()-.5)*.8,e.z+(rnd()-.5)*.8,.35+rnd()*.35,bc,false);aani(AANI_LAJI[e.type]==='luu'?'luut_kalina':'miekka_osuma',{x:e.x,z:e.z})||(snd(140,.2,'sawtooth',.1,.5),thud(.25));cam.shake=.1;
   if(!e.def.boss&&e.act&&e.act.t<.45&&e.type!=='btroll')e.act=null;
   if(e.def.boss&&!e.enraged&&e.hp<e.max*.5){e.enraged=true;toast(e.def.n+' raivostuu!');roar(true);startEAct(e,'roar',1.1)}
-  if(e.hp<=0){e.dead=true;e.horju=0;e.m.g.rotation.z=0;e.deadT=0;e.act=null;e.dnx=nx;e.dnz=nz;stats.kills++;startDeath(e,nx,nz);tip('kill_'+(e.type==='dskel'?'skel':e.type));
+  if(e.hp<=0){e.dead=true;e.horju=0;e.m.g.rotation.z=0;e.deadT=0;e.act=null;e.dnx=nx;e.dnz=nz;stats.kills++;sivuTapahtui('tappo',e.type);startDeath(e,nx,nz);tip('kill_'+(e.type==='dskel'?'skel':e.type));
     if(e.type==='boss1'){bossDead=true;roar(true);toast('Vuoripeikko kaatui! Se pudotti rautaa ja avaimen.')}
     if(e.type==='boss3'){boss3Dead=true;roar(true);setTimeout(()=>overlay('Jäälohikäärme kukistettu!','Jäätornin lähelle aukesi vihreä portaali. Sen takana odottaa Usvasuo – vielä vaarallisempi maailma.','Jatka',()=>{closeOver();lock()}),2500)}
     if(e.type==='boss7'){boss7Dead=true;gameWon=true;roar(true);[0,400,800,1200].forEach((d,i)=>setTimeout(()=>snd(392*[1,1.25,1.5,2][i],.8,'sine',.12),2200+d));setTimeout(()=>overlay('Pohjolan polku on läpäisty!','Kuilun Silmä sulkeutui ikuisesti, ja valo palaa Pohjolaan. Kuljit koko polun saarelta pimeyden ytimeen. Kiitos, että pelasit!','Jatka seikkailua',()=>{closeOver();lock()}),3000)}
@@ -220,7 +220,7 @@ function hurtEnemy(e,dmg,nx,nz){if(e.ghost){if(e.dead)return;e.flash=.15;const g
     if(e.type==='slime')for(let k=0;k<2;k++)spawnEnemy('slimes',{x:e.x+(k?1:-1)*.9,z:e.z+(rnd()-.5)});
     if(e.type==='boss2'){boss2Dead=true;roar(true);setTimeout(()=>overlay('Varjojarl kukistettu!','Alttarin viereen aukesi hehkuva teleportaali. Sen takana odottaa kokonaan uusi maailma: Huurremaa.','Jatka',()=>{closeOver();lock()}),2500)}
     const loot=[];for(const[t,a,b,p]of e.def.drops)if(rnd()<p&&!(t==='avain'&&(gateOpen||inv.avain))){const n=a+Math.floor(rnd()*(b-a+1));loot.push([t,n]);if(!e.killer||e.def.boss)for(let k=0;k<n;k++)dropItem(t,e.x+(rnd()-.5),e.y+1,e.z+(rnd()-.5),rnd()*6,(rnd()-.5)*4,4+rnd()*3,(rnd()-.5)*4)}
-    if(e.killer&&(loot.length||e.def.zone==='bog'))mpEv(['l',e.killer,loot,+e.x.toFixed(1),+e.z.toFixed(1),e.def.zone,e.type])
+    if(e.killer)mpEv(['l',e.killer,loot,+e.x.toFixed(1),+e.z.toFixed(1),e.def.zone,e.type])
     dirty=true}}
 function hurtPlayer(d,src){if(HIT_TO){if(!HIT_TO.dead)mpEv(['d',HIT_TO.peer,+(+d).toFixed(1),src?+src.x.toFixed(1):+HIT_TO.x.toFixed(1),src?+src.z.toFixed(1):+HIT_TO.z.toFixed(1)]);return}if(P.dead||taTorju(d,src))return;
   let dmg=d*(1-ARMOR[tiers.armor])*(DIFF==='easy'?.6:DIFF==='hard'?1.4:1)*ruokaTeho('suoja');
@@ -248,7 +248,7 @@ function interact(){
   if(Math.hypot(ALT.x-P.x,ALT.z-P.z)<5){if(boss2&&!boss2.dead){toast('Varjojarl on jo hereillä!');return}if(boss2Dead){toast('Alttari on hiljaa. Varjojarl on kukistettu.');return}if(inv.zombinpaa>=3&&inv.kultamiekka>=1){inv.zombinpaa-=3;inv.kultamiekka-=1;bits(ALT.x,H(ALT.x,ALT.z)+2,ALT.z,'#f0c040',16,4);toast('Uhrasit kolme zombin päätä ja kultaisen miekan…');setTimeout(spawnBoss2,2500);refreshTools()}else toast(`Alttari vaatii 3 zombin päätä (${inv.zombinpaa}) ja kultaisen miekan (${inv.kultamiekka})`);return}
   if(Math.hypot(GATE.x-P.x,GATE.z-P.z)<5&&!gateOpen){if(inv.avain){gateOpen=true;inv.avain=0;toast('Portti aukeaa… Musta metsä odottaa.');roar(false);thud(.5,300);dirty=true;updateGear()}else toast('Portti on lukittu. Tarvitset Mustan metsän avaimen.');return}
   for(const r of runes){if(!r.read&&Math.hypot(r.x-P.x,r.z-P.z)<3.2){readRune(r,true);return}}
-  for(let i=0;i<bushes.length;i++){const b=bushes[i];if(b.has&&Math.hypot(b.x-P.x,b.z-P.z)<2.3){b.has=false;b.t=150;inv.marja+=3;showBerries(i,false);toast('+3 marjaa');aani('keraa')||snd(700,.08,'sine',.1);dirty=true;refreshTools();return}}
+  for(let i=0;i<bushes.length;i++){const b=bushes[i];if(b.has&&Math.hypot(b.x-P.x,b.z-P.z)<2.3){b.has=false;b.t=150;inv.marja+=3;sivuTapahtui('marja',3);showBerries(i,false);toast('+3 marjaa');aani('keraa')||snd(700,.08,'sine',.1);dirty=true;refreshTools();return}}
 }
 function readRune(r,fx){r.read=true;runesRead++;r.light.intensity=0;r.glow.material.opacity=.25;if(fx){showLore(r.k);snd(392,.4,'sine',.15);setTimeout(()=>snd(587,.6,'sine',.12),180);dirty=true}}
 function buildNow(){
