@@ -31,7 +31,7 @@ Päivitetty 2026-12-23. Tämä on lähtöpiste uudelle sessiolle tai agentille.
 
 **Mallistudio:** slug `41b9bf50-723d-41e4-a0bf-c82a94e860f4`. Blobikartta on tiedostossa `tools/mallistudio/blobit.json`. Blobit ovat artifaktikohtaisia, eli pelillä ja studiolla on eri blob-id:t.
 
-Viimeisimmät versiot: peli `1798029482-fa15`, studio `1797669330-b183`.
+Viimeisimmät versiot: peli `1798030004-4419`, studio `1797669330-b183`.
 
 ## Putket
 
