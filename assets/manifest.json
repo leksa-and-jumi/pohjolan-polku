@@ -787,35 +787,35 @@
       "id": "yeti",
       "nimi": "Yeti",
       "tyyppi": "vihollinen",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "staging",
+      "tiedosto": "assets/staging/yeti/yeti.glb",
       "budjetti": {
         "kolmiot": 10000,
         "kt": 1800,
         "tekstuuri": 1024
       },
       "luukartta": "humanoidi",
-      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig",
+      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, 10 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-23",
-      "muistiinpanot": "ET.yeti (rig yeti, sc 1.45), Huurremaa. Konseptit 23.12. (2 ideaa × 2 versiota), Leo valitsee."
+      "muistiinpanot": "ET.yeti (rig yeti, sc 1.45), Huurremaa. Leo valitsi konseptin 1 (yeti-a) 23.12."
     },
     {
       "id": "jaagolemi",
       "nimi": "Jäägolemi",
       "tyyppi": "vihollinen",
-      "tila": "suunnitteilla",
-      "tiedosto": null,
+      "tila": "staging",
+      "tiedosto": "assets/staging/jaagolemi/jaagolemi.glb",
       "budjetti": {
         "kolmiot": 10000,
         "kt": 1800,
         "tekstuuri": 1024
       },
       "luukartta": "humanoidi",
-      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig",
+      "lahde": "Meshy: Nano Banana Pro -monikuva → Meshy 7.5 2k + Meshy 7 PBR, mixamo-rig, 10 kirjastoklippiä",
       "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
       "pvm": "2026-12-23",
-      "muistiinpanot": "ET.golem (rig golem, sc 1.6), Huurremaa. Samaa rigiä käyttävät värjättyinä Kidevartija (warden) ja Kristallikolossi (boss6). Konseptit 23.12. (2 ideaa × 2 versiota), Leo valitsee."
+      "muistiinpanot": "ET.golem (rig golem, sc 1.6), Huurremaa. Samaa rigiä käyttävät värjättyinä Kidevartija (warden) ja Kristallikolossi (boss6). Leo valitsi konseptin 1 (jaagolemi-a) 23.12."
     }
   ]
 }

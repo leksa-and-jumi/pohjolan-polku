@@ -446,6 +446,14 @@ node putki/hyvaksy.mjs --id ase-kirves-3 --kylla
 - Moninpeli: `net.js` lähettää myös kirveen ja miekan tason (`ax`, `sw`). Vanhat asiakkaat jättävät kentät huomiotta, ja puuttuva taso tarkoittaa koodiasetta.
 - Mallistudiossa aseet ovat omana ryhmänään. Ase-paneelin ruksi "Viikingin kädessä" näyttää aseen viikinki v2:n kädessä samalla otteella kuin pelissä, ja klippipainikkeilla voi vaihtaa animaatiota (jousi pysähtyy täyteen vetoon).
 
+### Resepti: Yeti ja jäägolemi (Huurremaa)
+
+- Generointi: `node putki/meshy.mjs --id yeti --kuvat …/konsepti-etu.png,…/konsepti-sivu.png,…/konsepti-taka.png --malli3d meshy-7.5 --geometria 2k --tekstuurimalli meshy-7 --pbr --remesh --kolmiot 10000 --ilman-animaatioita` (40 krediittiä). Katso malli ja rigin kävely ennen animaatioita, ja jatka sitten `--rig-task <id> --era 1` (30 krediittiä).
+- Siivous: `--korkeus 2.8` (yeti) ja `--korkeus 3.0` (jaagolemi), `--kolmiot 10000 --kaanna auto --paikallaan-klipit hurt --alku-lepoon` (hurt ajautui 1,4 m sivulle).
+- Optimointi: `--kuvamuoto jpeg --karsi-kanavat`, **ei** `--pakkaus meshopt`. Meshopt kvantisoi verkon, jolloin luiden sidosmatriisit ovat eri mittakaavassa ja `ghKiinnita` vie hehkuvat silmät väärään paikkaan.
+- Aja `optimoi.mjs` malleille peräkkäin: rinnakkaiset ajot kirjoittavat `manifest.json`in toistensa yli.
+- Pelissä sama jaagolemi.glb on myös Kidevartija (`warden`) ja Kristallikolossi (`boss6`) sävyllä `GH_SAVYT.kide`.
+
 ### Resepti: Varjojarl (pomo boss2, kaksi Meshyn animaatiopakettia)
 
 - Siivous: `--sisaan …/meshy-animaatiot-erakaikki-1.glb --lisaklipit …/meshy-animaatiot-erakaikki-2.glb --id varjojarl --korkeus 2.2 --kolmiot 16000 --kaanna auto --paikallaan-klipit combo,hurt --alku-lepoon`.
