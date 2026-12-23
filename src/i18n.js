@@ -34,7 +34,7 @@ Kamera · vasen nappi lyö · oikea nappi torjuu kilvellä|Camera · left button
 Valmistusvalikko: aseet, työkalut, kilvet ja panssarit|Crafting menu: weapons, tools, shields and armor|Tillverkningsmeny: vapen, verktyg, sköldar och rustningar|เมนูสร้างของ: อาวุธ เครื่องมือ โล่ และเกราะ
 Kirves · miekka · vasara · jousi (sama numero uudelleen: nyrkit)|Axe · sword · hammer · bow (same number again: fists)|Yxa · svärd · hammare · båge (samma siffra igen: nävar)|ขวาน · ดาบ · ค้อน · ธนู (กดเลขเดิมอีกครั้ง: มือเปล่า)
 Vasaralla: valitse osa · käännä · kerros ylös/alas · pura|With the hammer: choose piece · rotate · floor up/down · demolish|Med hammaren: välj del · vrid · våning upp/ner · riv|ใช้ค้อน: เลือกชิ้นส่วน · หมุน · ชั้นขึ้น/ลง · รื้อ
-Poimi, nuku sängyssä, uhraa, avaa portti · syö|Pick up, sleep in bed, sacrifice, open gate · eat|Plocka, sov i sängen, offra, öppna porten · ät|เก็บของ นอนบนเตียง บูชายัญ เปิดประตู · กิน
+Poimi, laita ruokaa nuotiolla, nuku sängyssä, uhraa, avaa portti · syö|Pick up, cook at a campfire, sleep in bed, sacrifice, open gate · eat|Plocka, laga mat vid lägerelden, sov i sängen, offra, öppna porten · ät|เก็บของ ทำอาหารที่กองไฟ นอนบนเตียง บูชายัญ เปิดประตู · กิน
 Pelaa kavereiden kanssa|Play with friends|Spela med vänner|เล่นกับเพื่อน
 Nimesi|Your name|Ditt namn|ชื่อของคุณ
 Luo peli|Create game|Skapa spel|สร้างเกม
@@ -357,7 +357,6 @@ Kraak! Minä olen Kraak, ja neuvon sinua matkallasi. Kerää ensin oksia ja pien
 Kirveellä kaadat puita. Kaatuneesta puusta jää maahan tukkeja – kävele niiden yli. Harmaista, sammaleisista lohkareista saat kiveä, kun lyöt niitä kirveellä.|With the axe you fell trees. A fallen tree leaves logs on the ground – walk over them. Grey, mossy boulders give stone when you hit them with the axe.|Med yxan fäller du träd. Ett fällt träd lämnar stockar på marken – gå över dem. Grå, mossiga stenblock ger sten när du slår på dem med yxan.|ใช้ขวานโค่นต้นไม้ ต้นไม้ที่ล้มจะทิ้งท่อนซุงไว้บนพื้น – เดินผ่านเพื่อเก็บ ก้อนหินสีเทามีมอสจะให้หินเมื่อฟันด้วยขวาน
 Vasaralla rakennat. Rulla vaihtaa rakennusosaa ja R kääntää. Aloita lattiasta, sitten neljä seinää ja katto. Oikea nappi purkaa osan ja palauttaa puut.|With the hammer you build. The wheel changes the piece and R rotates it. Start with a floor, then four walls and a roof. The right button demolishes a piece and returns the wood.|Med hammaren bygger du. Hjulet byter byggdel och R vrider. Börja med ett golv, sedan fyra väggar och ett tak. Höger knapp river en del och ger tillbaka träet.|ใช้ค้อนเพื่อสร้าง ล้อเมาส์เปลี่ยนชิ้นส่วน และ R หมุน เริ่มจากพื้น แล้วกำแพงสี่ด้านและหลังคา ปุ่มขวารื้อชิ้นส่วนและคืนไม้ให้
 Kraak, hieno talo! Rakenna seuraavaksi nuotio ja sänky. Nuotio parantaa, ja sängyssä voit nukkua yön yli. Kuoltuasi heräät aina viimeisestä sängystä.|Kraak, nice house! Next build a campfire and a bed. The fire heals, and in the bed you can sleep through the night. After dying you always wake up in your last bed.|Kraak, fint hus! Bygg sedan en lägereld och en säng. Elden läker, och i sängen kan du sova hela natten. När du dör vaknar du alltid i din senaste säng.|กราก บ้านสวยมาก! ต่อไปสร้างกองไฟและเตียง กองไฟช่วยรักษา และบนเตียงเจ้านอนข้ามคืนได้ เมื่อตายเจ้าจะตื่นที่เตียงล่าสุดเสมอ
-Tuli lämmittää ja parantaa haavat. Peikot ja sudet eivät pidä valosta… mutta ne tulevat silti, joten pidä kirves lähellä.|Fire warms you and heals wounds. Trolls and wolves don't like the light… but they still come, so keep your axe close.|Elden värmer och läker sår. Troll och vargar gillar inte ljuset… men de kommer ändå, så håll yxan nära.|ไฟให้ความอบอุ่นและรักษาแผล โทรลล์และหมาป่าไม่ชอบแสง… แต่พวกมันก็ยังมา ดังนั้นถือขวานไว้ใกล้ตัว
 Sänky! Paina sen vieressä E. Illalla ja yöllä nukut aamuun asti, ja kuoltuasi heräät tästä sängystä.|A bed! Press E next to it. In the evening and at night you sleep until morning, and after dying you wake up in this bed.|En säng! Tryck E bredvid den. På kvällen och natten sover du till morgonen, och när du dör vaknar du i den här sängen.|เตียง! กด E ข้างๆ มัน ตอนเย็นและกลางคืนเจ้าจะนอนจนถึงเช้า และเมื่อตายเจ้าจะตื่นที่เตียงนี้
 Kraak! Yö on tullut. Yöllä peikot ja sudet liikkuvat enemmän. Nuku sängyssä tai pysy tulen lähellä.|Kraak! Night has come. At night trolls and wolves roam more. Sleep in a bed or stay near a fire.|Kraak! Natten har kommit. På natten rör sig troll och vargar mer. Sov i en säng eller håll dig nära elden.|กราก! กลางคืนมาถึงแล้ว ตอนกลางคืนโทรลล์และหมาป่าออกมามากขึ้น นอนบนเตียงหรืออยู่ใกล้กองไฟ
 Olet haavoittunut! Syö marjoja tai lihaa Q-näppäimellä. Punaisia marjoja löytyy pensaista – paina pensaan vieressä E.|You are wounded! Eat berries or meat with the Q key. Red berries grow on bushes – press E next to a bush.|Du är skadad! Ät bär eller kött med Q-tangenten. Röda bär finns på buskar – tryck E bredvid en buske.|เจ้าบาดเจ็บ! กินเบอร์รี่หรือเนื้อด้วยปุ่ม Q เบอร์รี่สีแดงอยู่ในพุ่มไม้ – กด E ข้างพุ่มไม้
@@ -687,6 +686,44 @@ Kraak kraak kraak! Tulilintu on kukistettu! Olet suurempi sankari kuin yksikää
 Arkku! Raunioista löytyy aarteita. Voit rakentaa myös oman arkun vasaralla ja säilöä siihen tavaroitasi.|A chest! Ruins hold treasures. You can also build your own chest with the hammer and store your things in it.|En kista! I ruinerna finns skatter. Du kan också bygga en egen kista med hammaren och förvara dina saker i den.|หีบ! ในซากปรักหักพังมีสมบัติ เจ้ายังสร้างหีบของตัวเองด้วยค้อนเพื่อเก็บของได้ด้วย
 Oma arkku! Paina sen vieressä E, niin voit siirtää tavaroita reppusi ja arkun välillä.|Your own chest! Press E next to it to move things between your backpack and the chest.|Din egen kista! Tryck E bredvid den för att flytta saker mellan ryggsäcken och kistan.|หีบของเจ้าเอง! กด E ข้างหีบเพื่อย้ายของระหว่างกระเป๋ากับหีบ
 Kraak kraak kraak! Suon Vanhus on kaatunut! Kellotornin lähelle aukesi punainen portaali – sen takana on Tuhkamaa.|Kraak kraak kraak! The Elder of the Marsh has fallen! A red portal opened near the bell tower – beyond it lies Ashland.|Kraak kraak kraak! Kärrets Gamle har fallit! En röd portal öppnades nära klocktornet – bakom den ligger Asklandet.|กราก กราก กราก! ผู้เฒ่าแห่งบึงล้มแล้ว! ประตูมิติสีแดงเปิดขึ้นใกล้หอระฆัง – เบื้องหลังคือดินแดนเถ้าถ่าน
+Ruoanlaitto|Cooking|Matlagning|ทำอาหาร
+Paistettu liha|Roast meat|Stekt kött|เนื้อย่าง
+paistettua lihaa|roast meat|stekt kött|เนื้อย่าง
+Marjakeitto|Berry soup|Bärsoppa|ซุปเบอร์รี่
+marjakeittoa|berry soup|bärsoppa|ซุปเบอร์รี่
+Lihapata|Meat stew|Köttgryta|สตูว์เนื้อ
+lihapataa|meat stew|köttgryta|สตูว์เนื้อ
+Pihkapaisti|Resin roast|Kådstek|เนื้ออบยางไม้
+pihkapaistia|resin roast|kådstek|เนื้ออบยางไม้
+Luuliemi|Bone broth|Benbuljong|ซุปกระดูก
+luulientä|bone broth|benbuljong|ซุปกระดูก
+Suokeitto|Marsh soup|Kärrsoppa|ซุปบึง
+suokeittoa|marsh soup|kärrsoppa|ซุปบึง
+Parantaa 50 · terveys palautuu nopeammin 4 minuuttia|Heals 50 · health returns faster for 4 minutes|Läker 50 · hälsan återhämtas snabbare i 4 minuter|รักษา 50 · พลังชีวิตฟื้นเร็วขึ้น 4 นาที
+Parantaa 35 · kestävyys palautuu nopeammin 4 minuuttia|Heals 35 · stamina returns faster for 4 minutes|Läker 35 · uthålligheten återhämtas snabbare i 4 minuter|รักษา 35 · ความอึดฟื้นเร็วขึ้น 4 นาที
+Parantaa 80 · terveys ja kestävyys palautuvat nopeammin 5 minuuttia|Heals 80 · health and stamina return faster for 5 minutes|Läker 80 · hälsa och uthållighet återhämtas snabbare i 5 minuter|รักษา 80 · พลังชีวิตและความอึดฟื้นเร็วขึ้น 5 นาที
+Parantaa 60 · iskusi ovat 15 % vahvempia 5 minuuttia|Heals 60 · your attacks are 15% stronger for 5 minutes|Läker 60 · dina slag är 15 % starkare i 5 minuter|รักษา 60 · การโจมตีแรงขึ้น 15% นาน 5 นาที
+Parantaa 80 · saat 15 % vähemmän vahinkoa 5 minuuttia|Heals 80 · you take 15% less damage for 5 minutes|Läker 80 · du tar 15 % mindre skada i 5 minuter|รักษา 80 · รับความเสียหายน้อยลง 15% นาน 5 นาที
+Parantaa 100 · iskut 15 % vahvempia ja vahinko 15 % pienempi 6 minuuttia|Heals 100 · attacks 15% stronger and damage taken 15% lower for 6 minutes|Läker 100 · slagen 15 % starkare och skadan 15 % mindre i 6 minuter|รักษา 100 · โจมตีแรงขึ้น 15% และรับความเสียหายน้อยลง 15% นาน 6 นาที
+E — Laita ruokaa|E — Cook food|E — Laga mat|E — ทำอาหาร
+E — Ota ruoka|E — Take the food|E — Ta maten|E — หยิบอาหาร
+Ruoka kypsyy…|The food is cooking…|Maten tillagas…|กำลังปรุงอาหาร…
+Ruoka on kypsä.|The food is ready.|Maten är klar.|อาหารพร้อมแล้ว
+Ruoka on kypsä: {0}|The food is ready: {0}|Maten är klar: {0}|อาหารพร้อมแล้ว: {0}
+Ota ruoka|Take the food|Ta maten|หยิบอาหาร
+Nuotio on vapaa. Valitse, mitä laitat tulelle.|The campfire is free. Choose what to cook.|Lägerelden är ledig. Välj vad du vill laga.|กองไฟว่างอยู่ เลือกสิ่งที่จะปรุง
+Valmiit ateriat|Ready meals|Färdiga måltider|อาหารที่พร้อมกิน
+Reseptit|Recipes|Recept|สูตรอาหาร
+Laita tulelle|Cook|Laga|ปรุง
+Syö|Eat|Ät|กิน
+Söit: {0}|You ate: {0}|Du åt: {0}|คุณกิน: {0}
+Olet kylläinen ja terve|You are full and healthy|Du är mätt och frisk|คุณอิ่มและแข็งแรงดี
+Aterian vaikutus loppui|The meal's effect wore off|Måltidens effekt tog slut|ผลของอาหารหมดลงแล้ว
+Ateria: {0} ({1})|Meal: {0} ({1})|Måltid: {0} ({1})|อาหาร: {0} ({1})
+Sinulla ei ole aineksia. Sudet pudottavat lihaa, ja pensaista saat marjoja.|You have no ingredients. Wolves drop meat, and bushes give berries.|Du har inga ingredienser. Vargar tappar kött, och buskar ger bär.|คุณไม่มีวัตถุดิบ หมาป่าดรอปเนื้อ และพุ่มไม้ให้เบอร์รี่
+Tuli lämmittää ja parantaa haavat. Paina nuotion vieressä E, niin voit laittaa ruokaa. Kypsä ateria antaa voimia moneksi minuutiksi.|Fire warms you and heals wounds. Press E next to the campfire to cook. A cooked meal gives you strength for many minutes.|Elden värmer och läker sår. Tryck E vid lägerelden för att laga mat. En lagad måltid ger dig kraft i flera minuter.|ไฟให้ความอบอุ่นและรักษาบาดแผล กด E ข้างกองไฟเพื่อทำอาหาร อาหารปรุงสุกให้พลังแก่เจ้าหลายนาที
+Lihaa! Voit syödä sen raakana Q-näppäimellä, mutta nuotiolla paistettuna se parantaa enemmän ja antaa voimia.|Meat! You can eat it raw with the Q key, but roasted at a campfire it heals more and gives you strength.|Kött! Du kan äta det rått med Q-tangenten, men stekt vid lägerelden läker det mer och ger dig kraft.|เนื้อ! เจ้ากินดิบได้ด้วยปุ่ม Q แต่ถ้าย่างที่กองไฟจะรักษาได้มากกว่าและให้พลัง
+Hyvä ateria! Sen vaikutus ja jäljellä oleva aika näkyvät terveyspalkin alla. Vain yksi ateria vaikuttaa kerrallaan.|A good meal! Its effect and the time left are shown under the health bar. Only one meal works at a time.|En god måltid! Effekten och den återstående tiden visas under hälsomätaren. Bara en måltid verkar åt gången.|อาหารดีมาก! ผลและเวลาที่เหลือแสดงใต้แถบพลังชีวิต อาหารมีผลได้ทีละอย่างเท่านั้น
 `;
 const IDX={en:0,sv:1,th:2};let lang='en';try{const l=localStorage.getItem('pp-lang');if(l&&(l==='fi'||IDX[l]!==undefined))lang=l}catch(e){}
 const EX=new Map(),PAT=[],SEG=[];

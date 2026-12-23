@@ -204,8 +204,9 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .fbarw{position:relative;height:18px;margin:16px 0 8px;border:3px solid transparent;border-radius:5px;overflow:hidden;
   background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.55)) padding-box,linear-gradient(180deg,rgba(255,232,200,.24),rgba(0,0,0,.55)) border-box,url(../assets/kuvat/ui/rauta.jpg) 0 0/140px border-box;
   box-shadow:0 0 0 1px #000,inset 0 2px 4px #000}
-#fbar{height:100%;width:0;background:linear-gradient(90deg,#3d1003,#93300b 30%,#e2661a 70%,#ffc777);box-shadow:0 0 12px rgba(var(--hiillos),.7);transition:width .25s}
+#fbar,#kpalkki{height:100%;width:0;background:linear-gradient(90deg,#3d1003,#93300b 30%,#e2661a 70%,#ffc777);box-shadow:0 0 12px rgba(var(--hiillos),.7);transition:width .25s}
 .fst{margin:0 0 14px;min-height:1.45em;font:italic 500 17px/1.45 var(--serif);color:#f4c58a}
+#craft .kpal{margin:4px 0 2px}
 #furn .have{font-size:16px;margin:8px 0 0}
 
 

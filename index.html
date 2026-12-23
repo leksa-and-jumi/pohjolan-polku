@@ -81,7 +81,7 @@
 <li><kbd>Tab</kbd></li><li>Valmistusvalikko: aseet, työkalut, kilvet ja panssarit</li>
 <li><kbd>1 2 3 4</kbd></li><li>Kirves · miekka · vasara · jousi (sama numero uudelleen: nyrkit)</li>
 <li><kbd>Rulla</kbd> <kbd>R</kbd> <kbd>T G</kbd> <kbd>X</kbd></li><li>Vasaralla: valitse osa · käännä · kerros ylös/alas · pura</li>
-<li><kbd>E</kbd> <kbd>Q</kbd></li><li>Poimi, nuku sängyssä, uhraa, avaa portti · syö</li>
+<li><kbd>E</kbd> <kbd>Q</kbd></li><li>Poimi, laita ruokaa nuotiolla, nuku sängyssä, uhraa, avaa portti · syö</li>
 </ul>
 <div class="row"><button id="setback">Takaisin</button></div>
 </div>
@@ -111,7 +111,7 @@
 <div id="lore" class="pn" hidden><h2 id="lt"></h2><p id="lx"></p></div>
 <div id="hurt"></div>
 </div>
-<div id="craft" class="ikkuna" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="top"><h2>Valmistus</h2><button id="cclose" class="alt">Sulje (Tab)</button></div><div class="vieritys"><p class="have" id="chave"></p><div id="clist"></div></div></div></div>
+<div id="craft" class="ikkuna" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="top"><h2 id="ctitle">Valmistus</h2><button id="cclose" class="alt">Sulje (Tab)</button></div><div class="vieritys"><p class="have" id="chave"></p><div id="clist"></div></div></div></div>
 <div id="store" class="ikkuna" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="top"><h2 id="stitle">Arkku</h2><button id="sclose" class="alt">Sulje (E)</button></div><div class="vieritys"><div id="schest" class="igrid c6"></div><h3 class="sec">Reppu</h3><div id="sinv" class="igrid c8"></div><p class="have">Klikkaa siirtääksesi koko pinon. Oikea klikkaus siirtää yhden. Voit myös raahata tavaran ruudusta toiseen.</p></div></div></div>
 <div id="furn" class="ikkuna" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="top"><h2>Sulatusuuni</h2><button id="fclose" class="alt">Sulje (E)</button></div><div class="vieritys">
 <div class="frow"><span>Tähtimalmi</span><b id="fore">0 / 10</b><button id="fa1" class="alt">Lisää 1</button><button id="faA" class="alt">Lisää kaikki</button></div>
@@ -145,6 +145,7 @@
 <script src="src/enemies.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/taistelu.js"></script>
+<script src="src/ruoka.js"></script>
 <script src="src/loop.js"></script>
 <script src="src/net.js"></script>
 <script src="src/main.js"></script>
