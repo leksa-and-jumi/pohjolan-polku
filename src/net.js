@@ -1,6 +1,6 @@
 /* multiplayer: friends in the same named room see each other */
 let mpRoom=null,mpCode='',mpSendT=0,chatOpen=false,myMsg=null;const remotes=new Map();
-const ACTK={chop:CHOP,rock:MINE,slash:SLASH,punch:PUNCH,tap:TAP};
+const ACTK={chop:CHOP,rock:MINE,slash:SLASH,punch:PUNCH,tap:TAP,isku2:SLASH,isku3:SLASH,pyorahdys:SLASH,lopetus:SLASH,lopetus2:SLASH,potku:PUNCH,vaisto:TA_LEPO,vastaisku:TA_LEPO};
 try{$('mpname').value=localStorage.getItem('pp-name')||''}catch(e){}
 function nearRemote(e){let best=null,bd=P.dead?1e9:Math.hypot(P.x-e.x,P.z-e.z);for(const rm of remotes.values()){if(rm.dead||!rm.peer)continue;const d=Math.hypot(rm.x-e.x,rm.z-e.z);if(d<bd){bd=d;best=rm}}return best}
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;

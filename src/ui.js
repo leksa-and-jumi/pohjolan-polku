@@ -28,6 +28,7 @@ const TIPS={
   'q_Rakenna talo':'Kraak, hieno talo! Rakenna seuraavaksi nuotio ja sänky. Nuotio parantaa, ja sängyssä voit nukkua yön yli. Kuoltuasi heräät aina viimeisestä sängystä.',
   'build_fire':'Tuli lämmittää ja parantaa haavat. Peikot ja sudet eivät pidä valosta… mutta ne tulevat silti, joten pidä kirves lähellä.',
   'build_bed':'Sänky! Paina sen vieressä E. Illalla ja yöllä nukut aamuun asti, ja kuoltuasi heräät tästä sängystä.',
+  taistelu:'Kraak! Taistelu! Väistä painamalla suuntaa ja välilyöntiä. Kun vihollisen päällä välähtää keltainen merkki, paina hiiren oikeaa nappia, niin teet vastaiskun. Punaista iskua voi vain väistää. Horjuvan vihollisen kaadat E-näppäimellä.',
   night:'Kraak! Yö on tullut. Yöllä peikot ja sudet liikkuvat enemmän. Nuku sängyssä tai pysy tulen lähellä.',
   lowhp:'Olet haavoittunut! Syö marjoja tai lihaa Q-näppäimellä. Punaisia marjoja löytyy pensaista – paina pensaan vieressä E.',
   kill_troll:'Peikoista saa nahkaa. Kuudesta nahasta saat nahkapanssarin, ja nahasta ja puusta puukilven. Kilvellä torjut iskuja oikealla hiiren napilla.',
@@ -122,9 +123,9 @@ let locked=false,lockOK=null,drag=null,wheelAcc=0,rmb=false;
 function lock(){if(lockOK===false)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockOK=false})}catch(e){lockOK=false}setTimeout(()=>{if(!locked&&lockOK===null)lockOK=false},700)}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked)lockOK=true;else if(running&&!overOpen&&!craftOpen&&!chatOpen&&!P.dead)setPause(true)});
 function setPause(on){paused=on;if(on){save();overlay('Tauko','Tallennettu. Saari odottaa.','Jatka',()=>{closeOver();paused=false;lock()});$('pausex').hidden=false;$('devx').hidden=!DEV;diffBtns($('pdiff'),DIFF,k=>{DIFF=k;if(curW){curW.diff=k;saveW()}})}else closeOver()}
-function look(dx,dy){cam.yaw-=dx*.0032;cam.pitch=clamp(cam.pitch+dy*.0028,-.15,1.25)}
+function look(dx,dy){TA.hiiriT=0;cam.yaw-=dx*.0032;cam.pitch=clamp(cam.pitch+dy*.0028,-.15,1.25)}
 cv.addEventListener('mousedown',e=>{if(!running||paused||overOpen||craftOpen)return;
-  if(e.button===2){if(P.tool==='hammer')demolish();else rmb=true;return}
+  if(e.button===2){if(P.tool==='hammer')demolish();else{rmb=true;taOikea()}return}
   if(e.button===0&&P.tool==='bow'&&(locked||lockOK===false)){startDraw();if(!locked)drag={x:e.clientX,y:e.clientY,m:99};return}
   if(locked){if(e.button===0)primary();return}
   if(lockOK!==false&&e.button===0){lock();return}if(e.button===0)drag={x:e.clientX,y:e.clientY,m:0}});
@@ -143,6 +144,8 @@ addEventListener('keydown',e=>{
   if(paused||overOpen||P.dead)return;
   if(c==='Tab'||c==='KeyC'){openCraft();return}
   if(c==='KeyH'&&rv.mode==='stay'){rv.t=rv.dur;return}
+  if(c==='KeyV'){taVaista(taSuunta());return}
+  if(c==='Space'&&taVali())return;
   if(c==='Space'&&P.ground&&P.st>5&&!P.act){P.vy=7.5;P.ground=false;P.st-=5}
   else if(c==='Digit1')equip('axe');else if(c==='Digit2')equip('sword');else if(c==='Digit3')equip('hammer');
   else if(c==='Digit4')equip('bow');
@@ -150,7 +153,7 @@ addEventListener('keydown',e=>{
   else if(c==='KeyR'&&P.tool==='hammer'){rotFlip=(rotFlip+1)%4;snd(500,.04,'triangle',.04)}
   else if((c==='KeyT'||c==='KeyG')&&P.tool==='hammer'){levelOff=clamp(levelOff+(c==='KeyT'?1:-1),-5,5);snd(c==='KeyT'?600:400,.05,'triangle',.05)}
   else if(c==='KeyX')demolish();
-  else if(c==='KeyE')interact();else if(c==='KeyQ')eat();else if(c==='KeyF')primary();
+  else if(c==='KeyE'){if(!taLopeta())interact()}else if(c==='KeyQ')eat();else if(c==='KeyF')primary();
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;rmb=false});

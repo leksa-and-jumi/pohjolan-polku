@@ -117,6 +117,8 @@ function glbLaatikko(geos){const b=new T.Box3();geos.forEach(g=>{g.computeBoundi
 const glbOmaVari=m=>!!(m&&(m.map||(m.color&&Math.min(m.color.r,m.color.g,m.color.b)<.85)));
 // kevyt = MeshLambertMaterial (puut): valaistus kärkipisteissä, mikä puolittaa puiden pikselikustannuksen. Meshyn puut ovat
 // avoimia kaksipuolisia pintoja, joita on päällekkäin paljon. Karkeilla (roughness >= .7) puilla ero Standardiin ei juuri näy.
+// Taistelukamera (src/taistelu.js) asettaa etäisyyden, jota lähempänä puut piirretään harvana rasterina (0 = pois)
+const puuPeiteU={value:0};
 function glbMat(src,tuuli,lumi,kevyt){let m;
   if(kevyt){m=new T.MeshLambertMaterial();for(const k of ['name','color','map','side','alphaTest','transparent','opacity','vertexColors','emissive','emissiveMap','aoMap'])if(src[k]!==undefined&&m[k]!==undefined)m[k]=src[k]&&src[k].isColor?src[k].clone():src[k]}
   else{m=src.clone();m.metalness=0;m.metalnessMap=null;if(m.roughness!==undefined)m.roughness=Math.max(m.roughness,.7)}
@@ -130,7 +132,10 @@ vLumi=aLumi*smoothstep(.15,.6,normalize(mat3(modelMatrix)*mat3(instanceMatrix)*o
 #else
 vLumi=0.;
 #endif`);s.fragmentShader='varying float vLumi;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.84,.9),vLumi*.8);')};
-  m.customProgramCacheKey=()=>'glb'+tuuli+(lumi?'L':'')+(kevyt?'K':'');return m}
+  if(kevyt==='puu'){const e2=m.onBeforeCompile;m.onBeforeCompile=s=>{e2(s);s.uniforms.uPeite=puuPeiteU;s.fragmentShader='uniform float uPeite;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',
+`#include <clipping_planes_fragment>
+if(uPeite>0.){vec2 pr=mod(floor(gl_FragCoord.xy),4.);float ra=fract(dot(pr,vec2(.25,.5625))+.03);if(ra>mix(.12,1.,smoothstep(uPeite-.8,uPeite+.4,1./gl_FragCoord.w)))discard;}`)}}
+  m.customProgramCacheKey=()=>'glb'+tuuli+(lumi?'L':'')+(kevyt?'K':'')+(kevyt==='puu'?'P':'');return m}
 function glbInst(geo,mat,n){const m=new T.InstancedMesh(geo,mat,Math.max(1,n));m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(!n)m.count=0;return m}
 // Värisävy, jonka maksimikanava on L (vanhan instanssivärin sävy ilman sen tummuutta)
 function glbSavy(c,L){const mx=Math.max(c.r,c.g,c.b,1e-4);return new T.Color(c.r/mx*L,c.g/mx*L,c.b/mx*L)}
@@ -193,7 +198,7 @@ function vaihdaPuut(ms,lista,mallit,lodit,tuuli){
   const muun=[];mallit.forEach((g,v)=>{const lahi=puuOsat(g,kork);if(!lahi.length)return;const kauko=lodit[v]?puuOsat(lodit[v],kork,lahi.k):[];muun.push({lahi,kauko:kauko.length?kauko:null})});
   const n=muun.length;if(!n)return 0;
   const ryhmat=lodJako(lista,n).map(r=>{const pu=r.lista,N=pu.length,lumia=pu.some(t=>t.w2);
-    return lodRyhma(r,muun[r.v],osat=>{const runkoja=osat.some(o=>!o.lehva);return osat.map(o=>{const lumi=lumia&&o.lehva,geo=glbGeo(o.geo),m=glbInst(geo,glbOsaMat(o,lumi?1:0,()=>glbMat(o.mat,o.lehva?tuuli:0,lumi,true)),N);
+    return lodRyhma(r,muun[r.v],osat=>{const runkoja=osat.some(o=>!o.lehva);return osat.map(o=>{const lumi=lumia&&o.lehva,geo=glbGeo(o.geo),m=glbInst(geo,glbOsaMat(o,lumi?1:0,()=>glbMat(o.mat,o.lehva?tuuli:0,lumi,'puu')),N);
       // Jos mallissa ei ole erillistä runkoa, koko puu näkyy aina (Mustan metsän kuolleet koivut eivät katoa kokonaan)
       m.lehva=o.lehva&&runkoja;const lahde=m.lehva?vL:vR,vari=o.lehva?vL:vR,oma=glbOmaVari(o.mat),ca=vari.instanceColor&&vari.instanceColor.array,c=new T.Color(),a=lumi?new Float32Array(N):null;
       pu.forEach((t,j)=>{m.instanceMatrix.array.set(lahde.instanceMatrix.array.subarray(t.i*16,t.i*16+16),j*16);if(ca)c.fromArray(ca,t.i*3);else c.setRGB(1,1,1);m.setColorAt(j,puuSavy(c,t,o.lehva,oma));if(a)a[j]=t.w2?1:0});

@@ -45,7 +45,7 @@ function releaseDraw(){P.drawing=false;const ch=P.draw;P.draw=0;if(ch<.15)return
   const m=new T.Mesh(arrowG,ki?arrowKM:tu?arrowTM:my?arrowMM:fr?arrowHM:arrowM);m.castShadow=true;scene.add(m);arrows.push({m,p:sp,v:dir.multiplyScalar(spd),dmg:(ki?32:tu?24:my?18:fr?13:7)*(.35+.65*ch),l:10,stuck:false});aani('jousi_laukaus')||snd(520,.15,'triangle',.08,.4);refreshTools()}
 function update(dt){
   gameT+=dt;t0+=dt;updTorch(dt);timeU.value=t0;updSky(dt);
-  let sp=0;
+  let sp=0;taPaivita(dt);
   if(P.dead){if(!vkKuolemaKlippi(V))V.g.rotation.x=Math.min(V.g.rotation.x+dt*3,1.4)}
   else{
     P.guardBreak=Math.max(0,P.guardBreak-dt);
@@ -53,10 +53,9 @@ function update(dt){
     let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz++;if(keys.KeyS||keys.ArrowDown)iz--;if(keys.KeyA)ix--;if(keys.KeyD)ix++;
     if(keys.ArrowLeft)cam.yaw+=dt*2.2;if(keys.ArrowRight)cam.yaw-=dt*2.2;
     const fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=-fz,rz=fx;let mx=fx*iz+rx*ix,mz=fz*iz+rz*ix;const ml=Math.hypot(mx,mz);
-    const run=(keys.ShiftLeft||keys.ShiftRight)&&P.st>1&&ml>0&&!P.act&&!P.block;
+    const run=(keys.ShiftLeft||keys.ShiftRight)&&P.st>1&&ml>0&&!P.act&&!P.block,taakse=P.block&&iz<0;
     if(ml>0){mx/=ml;mz/=ml;sp=run?8:4.4;if(P.act)sp=P.act.kind==='tap'?2.5:0;if(P.block||P.drawing)sp=2.2;if(H(P.x,P.z)<-.3)sp*=.6;if(W6(P.x)&&!boss7Dead)sp*=.62;
-      const px=P.x,pz=P.z,o={x:P.x+mx*sp*dt,z:P.z+mz*sp*dt};ringBlock(o,px,pz,.35);ruinBlock(o,.35,P.y);
-      if((W2(o.x)||H(o.x,o.z)>-1.5)&&(o.x>27000?Math.abs(o.x-OFF6)<W2H&&Math.abs(o.z)<W2H:o.x>21000?Math.abs(o.x-OFF5)<W2H&&Math.abs(o.z)<W2H:o.x>15000?Math.abs(o.x-OFF4)<W2H&&Math.abs(o.z)<W2H:o.x>9000?Math.abs(o.x-OFF3)<W2H&&Math.abs(o.z)<W2H:o.x>3000?Math.abs(o.x-OFF)<W2H&&Math.abs(o.z)<W2H:Math.hypot(o.x,o.z)<R*.97)&&groundAt(o.x,o.z,P.y)<=P.y+.8){P.x=o.x;P.z=o.z}
+      siirryP(mx*sp*dt,mz*sp*dt);   // törmäykset ja maailman rajat: src/taistelu.js
       if(!P.act&&!P.block)P.ry=lerpAng(P.ry,Math.atan2(mx,mz),1-Math.pow(.0004,dt));}
     if(P.block)P.ry=lerpAng(P.ry,cam.yaw,1-Math.pow(.001,dt));
     if(P.act&&P.face!==null)P.ry=lerpAng(P.ry,P.face,1-Math.pow(.00001,dt));
@@ -68,20 +67,20 @@ function update(dt){
     let regen=1;for(const f of fires)if(Math.hypot(f.x-P.x,f.z-P.z)<6)regen=10;const shl=sheltered();if(shl)regen+=3;
     $('status').textContent=[shl?'Suojassa katon alla':'',P.block?'Torjut':'',tiers.armor?'Panssari '+Math.round(ARMOR[tiers.armor]*100)+' %':''].filter(Boolean).join(' · ');P.hp=Math.min(100,P.hp+regen*dt);
     P.vy-=22*dt;P.y+=P.vy*dt;const gh=groundAt(P.x,P.z,P.y-P.vy*dt);if(P.y<=gh){P.y=gh;P.vy=0;P.ground=true}else if(P.y>gh+.2)P.ground=false;else if(P.vy<=0){P.y=gh;P.ground=true}
-    P.ph+=sp*dt*(run?1.75:2.05);P.lastSp=sp;
+    P.taakse=taakse&&sp>0;P.ph+=sp*dt*(run?1.75:2.05);P.lastSp=sp;
     walkPose(tgtP,REST,P.ph,sp>0?(run?1:.75):0,run,t0,P.ground);
     if(P.block)Object.assign(tgtP,BLOCKP);
     if(P.drawing){P.draw=Math.min(1,P.draw+dt/.8);P.ry=lerpAng(P.ry,cam.yaw,1-Math.pow(.0001,dt));Object.assign(tgtP,BOWP);tgtP.elR=lerp(-1.2,-2.2,P.draw);tgtP.shRz=lerp(.3,.7,P.draw)}
     if(P.act){const a=P.act,prev=a.t;a.t+=dt/a.dur;sampleKeys(a.keys,Math.min(a.t,1),actP);
       for(const k of PK)if(!(sp>0&&(k[0]==='t'||k[0]==='k'||k==='drop'||k==='hipY')))tgtP[k]=actP[k];
-      if(prev<a.hitT&&a.t>=a.hitT&&!a.hit){a.hit=true;if(a.kind!=='tap')doHit(a)}
+      if(prev<a.hitT&&a.t>=a.hitT&&!a.hit){a.hit=true;if(taLopetusK(a.kind))taLopetusOsuma(a);else if(a.kind!=='tap')doHit(a)}
       if(a.t>=1)P.act=null;mixP(curP,tgtP,1,curP)}
     else mixP(curP,tgtP,1-Math.pow(.0005,dt),curP);
     applyPoseTo(V,curP);
     V.cape.rotation.x=.1+sp*.05+Math.sin(t0*2.6)*.04;
   }
   V.g.position.set(P.x,P.y,P.z);V.g.rotation.y=P.ry;   // ennen vkAnimoita: jousiluut tarvitsevat tämän ruudun paikan
-  vkAnimoi(V,{sp,ground:P.ground,vy:P.vy,ak:P.act?P.act.kind:'',at:P.act?P.act.t:0,blk:P.block,drw:P.drawing,draw:P.draw,dead:P.dead,aim:P.drawing?vkTahtays():0},dt);
+  vkAnimoi(V,{sp,ground:P.ground,vy:P.vy,ak:P.act?P.act.kind:'',at:P.act?P.act.t:0,blk:P.block,drw:P.drawing,draw:P.draw,dead:P.dead,taisto:TA.paalla&&P.tool!=='hands',taakse:P.taakse,aim:P.drawing?vkTahtays():0},dt);
   // trees
   for(const t of trees){
     if(t.shake>0&&!t.fall){t.shake=Math.max(0,t.shake-dt);const s=Math.sin(t.shake*60)*t.shake*.08;setTree(t,t.s,t.ry,s)}
@@ -169,12 +168,13 @@ function update(dt){
 }
 
 /* camera & hud */
-function updCam(){
-  const tx=P.x,ty=P.y+1.65,tz=P.z,cp=Math.cos(cam.pitch);
-  camera.position.set(tx-Math.sin(cam.yaw)*cp*cam.dist,ty+Math.sin(cam.pitch)*cam.dist,tz-Math.cos(cam.yaw)*cp*cam.dist);
+function updCam(dt){
+  // taistelukamera (src/taistelu.js): painopiste, etäisyys, olkasiirto ja lopetusliikkeen kuvakulma
+  const K=taKamera(dt),yaw=cam.yaw+K.yaw,pitch=cam.pitch+K.pitch,tx=K.px-Math.cos(yaw)*K.olka,ty=K.py+K.kork,tz=K.pz+Math.sin(yaw)*K.olka,cp=Math.cos(pitch);
+  camera.position.set(tx-Math.sin(yaw)*cp*K.dist,ty+Math.sin(pitch)*K.dist,tz-Math.cos(yaw)*cp*K.dist);
   const g=Math.max(H(camera.position.x,camera.position.z),0)+.5;if(camera.position.y<g)camera.position.y=g;
   if(cam.shake>0){camera.position.x+=(rnd()-.5)*cam.shake;camera.position.y+=(rnd()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-.02)}
-  camera.lookAt(tx+Math.sin(cam.yaw)*.6,ty,tz+Math.cos(cam.yaw)*.6);sky.position.copy(camera.position);stars.position.copy(camera.position);
+  camera.lookAt(tx+Math.sin(yaw)*.6,ty,tz+Math.cos(yaw)*.6);sky.position.copy(camera.position);stars.position.copy(camera.position);
   clouds.position.set(camera.position.x,230,camera.position.z);cloudU.off.value.set(camera.position.x/1700*3+t0*.0025,-camera.position.z/1700*3+t0*.001);
 }
 let lastHud='';
@@ -184,7 +184,8 @@ function hud(){
   const tg=Q[qi].target&&Q[qi].target();
   if(tg){const dx=tg.x-P.x,dz=tg.z-P.z,rel=Math.atan2(dx,dz)-cam.yaw;$('arrow').style.transform=`rotate(${-rel}rad)`;$('cdist').textContent=Math.round(Math.hypot(dx,dz))+' m';$('compass').hidden=false}else $('compass').hidden=true;
   let bb=null;for(const e of enemies)if(e.def.boss&&!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<90)bb=e;
-  $('bossbar').hidden=!bb;if(bb){$('bossbar').classList.toggle('raivo',!!bb.enraged);$('bossname').textContent=bb.def.n+(bb.enraged?' · raivoissaan':'');$('bossfill').style.width=(bb.hp/bb.max*100)+'%'}
+  $('bossbar').hidden=!bb;if(bb){$('bossbar').classList.toggle('raivo',!!bb.enraged);$('bossname').textContent=bb.def.n+(bb.enraged?' · raivoissaan':'');$('bossfill').style.width=$('bossjalki').style.width=(bb.hp/bb.max*100)+'%'}
+  taHud();
   let pr='';
   if(!P.dead){if(Math.hypot(GATE.x-P.x,GATE.z-P.z)<5&&!gateOpen)pr=inv.avain?'E — Avaa portti avaimella':'Portti on lukittu';
     if(!pr&&Math.hypot(ALT1.x-P.x,ALT1.z-P.z)<5)pr=boss&&!boss.dead?'Vuoripeikko on hereillä!':inv.susipaa>=2?'E — Uhraa 2 suden päätä':`Uhrialttari · suden päät ${inv.susipaa}/2`;
@@ -203,12 +204,13 @@ function hud(){
     if(!pr&&P.tool==='hammer'&&place){const pc=PIECES[sel];pr=`${pc.n} · ${costTxt(pc.c)}${place.edge||['floor','roof','stairs'].includes(place.id)?` · kerros ${place.L+1} (T ylös, G alas)`:''}${place.ok?'':' · '+(has(pc.c)?'ei mahdu tähän':'tarvikkeita ei ole tarpeeksi')}`}
     if(!pr&&P.tool==='hands'&&qi<=1)pr='Kävele oksien ja kivien yli kerätäksesi ne';
     if(!pr)for(const f of fires)if(Math.hypot(f.x-P.x,f.z-P.z)<6){pr='Nuotio lämmittää ja parantaa';break}}
+  if(taLopetettava())pr='E — Lopetusliike';
   $('prompt').textContent=pr;$('prompt').hidden=!pr;
 }
 let valikkoRuutu=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
   // Valikko peittää koko ruudun (juliste/video): 3D-kuva piirretään vain joka 12. ruutu, jotta varjostimet pysyvät valmiina
   if(!running&&!$('menu').hidden&&++valikkoRuutu%12){t0+=dt;return}
-  if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(dt);if(running&&!paused)furnTick(dt);if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP);vkAnimoi(V,{sp:0,ground:true},dt)}
-  updCam();if(running){hud();aaniPaivita(dt)}gfxFrame();renderer.render(scene,camera)}
+  if(running&&!paused&&!craftOpen&&!sleeping&&(!overOpen||P.dead))update(taAika(dt));if(running&&!paused)furnTick(dt);if(!running){t0+=dt;timeU.value=t0;cam.yaw+=dt*.05;applyPoseTo(V,curP);vkAnimoi(V,{sp:0,ground:true},dt)}
+  updCam(dt);if(running){hud();aaniPaivita(dt)}gfxFrame();renderer.render(scene,camera)}
 applyPoseTo(V,curP);updateGear();updSky(0);rebuildGrass();setGhost(PIECES[0].id);ghost.visible=false;loop();

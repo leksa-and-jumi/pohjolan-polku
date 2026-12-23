@@ -28,8 +28,15 @@ const VK_YLA=['spine','head','shL','elL','wrL','shR','elR','wrR'];   // TAP/PUNC
 const VK_AJAT={chop:[[0,3.4],[.42,4.05],[.58,4.5],[1,5.1]],mine:[[0,.75],[.42,1.16],[.58,1.6],[1,1.83]],
   slash:[[0,.15],[.4,.42],[.55,.55],[1,1.1]],
   // v2:n punch (2,0 s): oikea nyrkki nopeimmillaan 0,5 s ja suorana 0,6 s; pelin PUNCH-iskun hitT on 0,58
-  punch:[[0,.15],[.58,.55],[1,1.1]],tap:null};
-const VK_ACT={chop:'chop',rock:'mine',slash:'slash',punch:'punch',tap:'tap'};  // P.act.kind -> klipin nimi
+  punch:[[0,.15],[.58,.55],[1,1.1]],tap:null,
+  // viikinki-v2-taistelu.glb (mitattu: tools/putki/klippipaketti.mjs --mittaa); osumahetket src/taistelu.js TA_ISKUT
+  isku2:[[0,.42],[.35,.64],[.52,.78],[1,1.08]],isku3:[[0,.1],[.4,.4],[.55,.58],[1,1.0]],pyorahdys:[[0,.3],[.46,.87],[.6,1.02],[1,1.6]],
+  potku:[[0,.1],[.45,.6],[.6,.74],[1,1.2]],vaisto:[[0,.08],[1,1.22]],vastaisku:[[0,.05],[.4,.4],[1,.52]],
+  lopetus:[[0,1.7],[.45,2.36],[.55,2.54],[.72,2.8],[1,3.4]],lopetus2:[[0,.5],[.4,.93],[.5,1.1],[1,1.95]]};
+const VK_ACT={chop:'chop',rock:'mine',slash:'slash',punch:'punch',tap:'tap',
+  isku2:'isku2',isku3:'isku3',pyorahdys:'pyorahdys',potku:'potku',vaisto:'vaisto',vastaisku:'vastaisku',lopetus:'lopetus',lopetus2:'lopetus2'};
+const VK_VARA={isku2:'slash',isku3:'slash',pyorahdys:'slash',lopetus:'slash',lopetus2:'slash',potku:'punch'};   // jos taistelupaketti puuttuu
+const VK_SILMUKAT=new Set(['idle','walk','run','taisto_idle','taka']);  // P.act.kind -> klipin nimi
 const vkNimi=n=>String(n||'').replace(/^mixamorig[:_]?/i,'').toLowerCase();
 function vkEtsi(root,nimet){let l=null;for(const n of nimet){const k=n.toLowerCase();root.traverse(o=>{if(!l&&o.isBone&&vkNimi(o.name)===k)l=o});if(l)break}return l}
 // Kopio, jonka SkinnedMesh käyttää kopion omia luita (kuten SkeletonUtils.clone).
@@ -114,7 +121,7 @@ function vkValmistele(g){
   VK.S=VK_KORKEUS/kork;VK.gltf=g;VK.id=g.malliId||'';VK.luu=luu;VK.N=N;VK.klipit=klipit;
   // kävelyn ja juoksun luonnollinen nopeus (pelin yksiköissä) -> timeScale
   const testi=vkKloonaa(scene),jalka=vkEtsi(testi,['LeftFoot','L_Foot']);
-  VK.vWalk=(vkNopeus(testi,klipit.walk&&klipit.walk.k,jalka)||1.2)*VK.S;VK.vRun=(vkNopeus(testi,klipit.run&&klipit.run.k,jalka)||4.5)*VK.S;
+  VK.vWalk=(vkNopeus(testi,klipit.walk&&klipit.walk.k,jalka)||1.2)*VK.S;VK.vRun=(vkNopeus(testi,klipit.run&&klipit.run.k,jalka)||4.5)*VK.S;VK.vTaka=(vkNopeus(testi,klipit.taka&&klipit.taka.k,jalka)||1.2)*VK.S;
   VK.valmis=true;return true}
 
 // Pistorasia luuhun: akselit kuten vanhan rungon pivotilla neutraalissa asennossa, koko pelin yksiköissä.
@@ -142,7 +149,7 @@ function vkPuku(v){if(v.glb||!VK.valmis)return !!v.glb;
       o.material=Array.isArray(o.material)?o.material.map(kopio):kopio(o.material)}});
     const mixer=new T.AnimationMixer(malli),toim={};
     for(const n in VK.klipit){const c=VK.klipit[n],t={};for(const h of ['y','a']){const a=mixer.clipAction(c[h]);a.enabled=false;a.setEffectiveWeight(0);a.play();
-        if(n!=='idle'&&n!=='walk'&&n!=='run'){a.paused=true;a.setLoop(T.LoopOnce);a.clampWhenFinished=true}t[h]=a}toim[n]=t}
+        if(!VK_SILMUKAT.has(n)){a.paused=true;a.setLoop(T.LoopOnce);a.clampWhenFinished=true}t[h]=a}toim[n]=t}
     // työkalut vanhoista ranteista käsiluihin (kaikki Groupit: kirves, miekka, vasara, kilpi, jousi, soihtu)
     const kal=VK_RASIAT[VK.id]||{};
     const rR=vkRasia(luu.wrR,VK.N.wrR,.075,[-1,0,0],kal.wrR),rL=vkRasia(luu.wrL,VK.N.wrL,.075,0,kal.wrL);
@@ -226,25 +233,32 @@ function vkAnimoi(v,s,dt){
   const G=v.glb,K=VK.klipit,on=n=>!!K[n],P_=G.paino;
   // 1) perustila: idle / walk / run / jump, ylävartalolle lisäksi block ja bow
   let kanta='idle';if(s.dead)kanta=on('death')?'death':on('hurt')?'hurt':'idle';else if(!s.ground&&on('jump'))kanta='jump';else if(s.sp>.1)kanta=s.sp<3.2&&on('walk')?'walk':on('run')?'run':'walk';
+  if(s.taakse&&kanta==='walk'&&on('taka'))kanta='taka';
+  if(kanta==='idle'&&s.taisto&&on('taisto_idle'))kanta='taisto_idle';
   if(!on(kanta))kanta='idle';
   let yla=kanta;if(!s.dead){if(s.drw&&on('bow'))yla='bow';else if(s.blk&&on('block'))yla='block'}
   const ala=(yla==='bow'||yla==='block')&&s.sp<=.1&&s.ground?yla:kanta;      // paikallaan koko vartalo
   const k=1-Math.exp(-dt*(s.dead?4:11));
   for(const n in P_){const p=P_[n];p.y+=((n===yla?1:0)-p.y)*k;p.a+=((n===ala?1:0)-p.a)*k}
   // 2) kertaluontoiset: isku klippinä tai proseduraalisesti (varjoluurangosta)
-  const actN=s.ak?VK_ACT[s.ak]:null,actK=actN&&on(actN)?actN:null,actT=clamp(+s.at||0);
+  let actN=s.ak?VK_ACT[s.ak]:null;if(actN&&!on(actN)&&VK_VARA[actN])actN=VK_VARA[actN];const actK=actN&&on(actN)?actN:null,actT=clamp(+s.at||0);
   const wAct=actN&&!s.dead?vkKirjekuori(actT,actK?.08:.12,actK?.18:.2):0;
+  // iskusta suoraan seuraavaan: edellinen klippi jää viimeiseen asentoonsa ja häipyy 0,13 s:ssa
+  if(actK!==G.edN){if(G.edN&&G.edW>.05){G.haN=G.edN;G.haW=G.edW}G.edN=actK}G.edW=actK?wAct:0;
+  if(G.haW>0){G.haW=Math.max(0,G.haW-dt/.13);if(G.haN===actK)G.haW=0}const wHa=Math.min(G.haW||0,1-(actK?wAct:0));
   if(G.osumaT>0)G.osumaT-=dt;const wHurt=!s.dead&&on('hurt')&&G.osumaT>0&&!actN?.75*vkKirjekuori(1-G.osumaT/.55,.15,.4):0;
   // 3) painot: perustila * (1 - päällä olevat), summa aina 1 per puolisko
   const T_=G.toim;
   for(const n in T_){const p=P_[n];let wy=p.y*(1-wHurt),wa=p.a;
     if(n==='hurt'){wy+=wHurt}
+    if(wHa>0){wy=wy*(1-wHa)+(n===G.haN?wHa:0);wa=wa*(1-wHa)+(n===G.haN?wHa:0)}
     if(actK){wy=wy*(1-wAct)+(n===actK?wAct:0);wa=wa*(1-wAct)+(n===actK?wAct:0)}
     for(const[h,w]of [['y',wy],['a',wa]]){const a=T_[n][h];a.enabled=w>.002;a.setEffectiveWeight(a.enabled?w:0)}}
   // 4) ajat: silmukat juoksevat mixerissä, muut asetetaan suoraan
   const vs=s.sp>.1?s.sp:0;
   if(T_.walk){const ts=clamp(vs/VK.vWalk,.7,2.2);T_.walk.y.timeScale=T_.walk.a.timeScale=ts}
   if(T_.run){const ts=clamp(vs/VK.vRun,.7,1.6);T_.run.y.timeScale=T_.run.a.timeScale=ts}
+  if(T_.taka)T_.taka.y.timeScale=T_.taka.a.timeScale=clamp(vs/VK.vTaka,.6,2);
   const aseta=(n,t)=>{if(T_[n]){const d=K[n].k.duration;T_[n].y.time=T_[n].a.time=clamp(t,0,d-1e-3)}};
   // hyppy: ilmassa klipin ilmaosa (noin 27 %..55 % kestosta) pystynopeuden mukaan
   if(T_.jump){const u=clamp((7.5-(s.vy||0))/15);aseta('jump',K.jump.k.duration*lerp(.27,.55,u))}
@@ -286,6 +300,7 @@ const VK_DIR=new T.Vector3();
 const vkTahtays=()=>Math.asin(clamp(camera.getWorldDirection(VK_DIR).y,-1,1));
 // Mallit järjestyksessä (VK_MALLIT): ensimmäinen, joka latautuu ja kelpaa, otetaan käyttöön.
 if(typeof ladattuMalli==='function')(async()=>{
-  for(const id of VK_MALLIT){const g=await ladattuMalli(id);if(!g)continue;
+  for(const id of VK_MALLIT){const[g,lisa]=await Promise.all([ladattuMalli(id),id==='viikinki-v2'?ladattuMalli('viikinki-v2-taistelu'):null]);if(!g)continue;
+    if(lisa)for(const c of lisa.animations)if(!g.animations.some(x=>x.name===c.name))g.animations.push(c);   // taisteluklipit: sama luuranko
     try{if(vkValmistele(g)){console.info('GLB-malli käytössä: '+id+' ('+Object.keys(VK.klipit).join(', ')+')');return}}catch(e){console.info('GLB-viikinkiä '+id+' ei voitu käyttää: '+e.message)}}
   if(typeof malliPuuttuu==='function')malliPuuttuu('viikinki')})();

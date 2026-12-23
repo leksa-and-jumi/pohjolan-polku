@@ -61,6 +61,13 @@ Viimeisimmät versiot: peli `1797670525-fe46`, studio `1797669330-b183`.
 - Maasto ja vesi on uusittu, ja peli tähtää 60 FPS:ään: valojen karsinta, dynaaminen resoluutio ja grafiikka-asetus.
 - Elokuvamainen päävalikko, jossa on trailerivideo, nahka- ja rautapaneelit sekä Alegreya-fontit.
 - HUD ja pelin sisäiset ikkunat (valmistus, arkku ja uuni) ovat samassa tyylissä kuin valikko.
+- Taistelu (`src/taistelu.js`):
+  - olkakamera, jonka saa pois asetuksista
+  - neljän iskun sarja ja syöksy kohteeseen
+  - väistö: suunta + välilyönti tai V
+  - vastaisku: hiiren oikea nappi keltaisen merkin aikana; punaisen iskun voi vain väistää
+  - lopetusliike E horjuvaan viholliseen; pomo horjuu kolmesta vastaiskusta
+  - puut muuttuvat harvaksi rasteriksi, kun ne jäävät taistelussa kameran eteen (`puuPeiteU`, `src/world.js`)
 - Kielet: fi, en, sv, th.
 
 ## Keskeneräistä ja ideoita
@@ -70,7 +77,7 @@ Viimeisimmät versiot: peli `1797670525-fe46`, studio `1797669330-b183`.
   - varamallia (vanhaa jarlia) ei ole testattu
 - Arkun tavaroilla ei ole pysyviä nimilappuja.
 - Kehotteen "E"-näppäimellä ei ole omaa näppäinlaattaa.
-- Pomopalkista puuttuu vahingon jälkivana.
+- Taistelu-uudistusta ei ole testattu moninpelissä eikä julkaistu. `viikinki-v2-taistelu.glb` pitää ladata blobiksi ja lisätä `tools/peli-blobit.json`:iin ennen julkaisua.
 - Jousen jänne on ohut, ja viikingin animaatio on outo täydessä vedossa.
 - Ruotsin- ja thainkieliset käännökset kannattaisi tarkistuttaa äidinkielisellä.
 - Trailerin v2-miksausta ei ole vielä kuunnellut ihminen.
