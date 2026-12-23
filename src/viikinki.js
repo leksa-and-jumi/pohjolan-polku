@@ -120,8 +120,10 @@ function vkValmistele(g){
   try{VK.yhdistetty=vkYhdistaAsusteet(scene,mesh)}catch(e){VK.yhdistetty=0;console.info('Asusteita ei yhdistetty: '+e.message)}
   VK.S=VK_KORKEUS/kork;VK.gltf=g;VK.id=g.malliId||'';VK.luu=luu;VK.N=N;VK.klipit=klipit;
   // kävelyn ja juoksun luonnollinen nopeus (pelin yksiköissä) -> timeScale
-  const testi=vkKloonaa(scene),jalka=vkEtsi(testi,['LeftFoot','L_Foot']);
-  VK.vWalk=(vkNopeus(testi,klipit.walk&&klipit.walk.k,jalka)||1.2)*VK.S;VK.vRun=(vkNopeus(testi,klipit.run&&klipit.run.k,jalka)||4.5)*VK.S;VK.vTaka=(vkNopeus(testi,klipit.taka&&klipit.taka.k,jalka)||1.2)*VK.S;
+  const testi=vkKloonaa(scene),jalat=[['LeftFoot','L_Foot'],['RightFoot','R_Foot']].map(n=>vkEtsi(testi,n));
+  // keskiarvo molemmista jaloista: juoksuklipin oikea jalka on maassa hitaampi kuin vasen
+  const nop=(k,oletus)=>{const v=jalat.map(l=>vkNopeus(testi,k&&k.k,l)).filter(x=>x>0);return(v.length?v.reduce((a,b)=>a+b)/v.length:oletus)*VK.S};
+  VK.vWalk=nop(klipit.walk,1.2);VK.vRun=nop(klipit.run,4.5);VK.vTaka=nop(klipit.taka,1.2);
   VK.valmis=true;return true}
 
 // Pistorasia luuhun: akselit kuten vanhan rungon pivotilla neutraalissa asennossa, koko pelin yksiköissä.
@@ -158,7 +160,7 @@ function vkPuku(v){if(v.glb||!VK.valmis)return !!v.glb;
     const rP=vkRasia(luu.head,VK.N.head,kal.headY??.02,0,kal.head);rP.scale.multiplyScalar(1.12);
     for(const o of [v.helmet,v.AR&&v.AR.h3,v.AR&&v.AR.h4])if(o){rP.add(o);o.position.set(0,0,0)}
     v.hips.visible=false;v.g.add(juuri);
-    v.glb={juuri,malli,luu,mixer,toim,mats,paino:{},osumaT:0,draw:0,sp2:vkEtsi(malli,['Spine2','Spine02','Spine1']),qa:new T.Quaternion(),qb:new T.Quaternion(),qc:new T.Quaternion()};
+    v.glb={juuri,malli,luu,mixer,toim,mats,paino:{},osumaT:0,draw:0,sp2:vkEtsi(malli,['Spine2','Spine02','Spine1']),selka:['Spine','Spine1','Spine2'].map(n=>vkEtsi(malli,[n])).filter(Boolean),qa:new T.Quaternion(),qb:new T.Quaternion(),qc:new T.Quaternion()};
     v.glb.v=v;vkHahmo(v.glb,v===V);
     for(const n in toim)v.glb.paino[n]={y:0,a:0};v.glb.paino.idle={y:1,a:1};
     vkPanssari(v,v.vkArm||0);return true}
@@ -222,7 +224,7 @@ function vkKasvot(G,s,dt,wHurt,wAct,actN){const j=G.jousi,K=G.katse,k=1-Math.exp
 
 // Kertaluontoisen klipin aika pelin act.t:n mukaan
 function vkAika(nimi,t,dur){const k=VK_AJAT[nimi];if(!k)return clamp(t)*dur;for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i];return Math.min(dur,lerp(a[1],b[1],(t-a[0])/(b[0]-a[0])))}return Math.min(dur,k[k.length-1][1])}
-const VK_Z=new T.Vector3(0,0,1);
+const VK_Y=new T.Vector3(0,1,0),VK_AX=new T.Vector3(),vkKulma=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function vkOsuma(v){if(v.glb)v.glb.osumaT=.55}
 const vkKirjekuori=(t,sis,ulos)=>clamp(t/sis)*clamp((1-t)/ulos);
 
@@ -233,7 +235,13 @@ function vkAnimoi(v,s,dt){
   const G=v.glb,K=VK.klipit,on=n=>!!K[n],P_=G.paino;
   // 1) perustila: idle / walk / run / jump, ylävartalolle lisäksi block ja bow
   let kanta='idle';if(s.dead)kanta=on('death')?'death':on('hurt')?'hurt':'idle';else if(!s.ground&&on('jump'))kanta='jump';else if(s.sp>.1)kanta=s.sp<3.2&&on('walk')?'walk':on('run')?'run':'walk';
-  if(s.taakse&&kanta==='walk'&&on('taka'))kanta='taka';
+  // askelsuunta: torjuessa ja jousella ylävartalo osoittaa eteen (jousella sivuttain), mutta jalat astuvat kulkusuuntaan s.suunta.
+  // Jos kulkusuunta on selän puolella, jalat osoittavat vastakkaiseen suuntaan ja klippi on takaperin kävely.
+  const wB0=P_.bow?P_.bow.y:0,ylaK=-PI/2*wB0;let jalkaK=ylaK;
+  if((s.blk||s.drw)&&kanta==='walk'&&s.suunta!==undefined){const dE=Math.abs(vkKulma(s.suunta-ylaK)),dT=Math.abs(vkKulma(s.suunta+PI-ylaK));
+    G.taka=on('taka')&&(G.taka?dT<dE+.3:dT+.3<dE);jalkaK=ylaK+vkKulma(s.suunta+(G.taka?PI:0)-ylaK);if(G.taka)kanta='taka'}
+  else{G.taka=false;if(s.taakse&&kanta==='walk'&&on('taka'))kanta='taka'}
+  G.kierto=(G.kierto||0)+(vkKulma(jalkaK-ylaK)-(G.kierto||0))*(1-Math.exp(-dt*12));   // jalkojen kulma ylävartaloon nähden
   if(kanta==='idle'&&s.taisto&&on('taisto_idle'))kanta='taisto_idle';
   if(!on(kanta))kanta='idle';
   let yla=kanta;if(!s.dead){if(s.drw&&on('bow'))yla='bow';else if(s.blk&&on('block'))yla='block'}
@@ -257,8 +265,8 @@ function vkAnimoi(v,s,dt){
   // 4) ajat: silmukat juoksevat mixerissä, muut asetetaan suoraan
   const vs=s.sp>.1?s.sp:0;
   if(T_.walk){const ts=clamp(vs/VK.vWalk,.7,2.2);T_.walk.y.timeScale=T_.walk.a.timeScale=ts}
-  if(T_.run){const ts=clamp(vs/VK.vRun,.7,1.6);T_.run.y.timeScale=T_.run.a.timeScale=ts}
-  if(T_.taka)T_.taka.y.timeScale=T_.taka.a.timeScale=clamp(vs/VK.vTaka,.6,2);
+  if(T_.run){const ts=clamp(vs/VK.vRun,.5,1.6);T_.run.y.timeScale=T_.run.a.timeScale=ts}
+  if(T_.taka)T_.taka.y.timeScale=T_.taka.a.timeScale=clamp(vs/VK.vTaka,.6,3);
   const aseta=(n,t)=>{if(T_[n]){const d=K[n].k.duration;T_[n].y.time=T_[n].a.time=clamp(t,0,d-1e-3)}};
   // hyppy: ilmassa klipin ilmaosa (noin 27 %..55 % kestosta) pystynopeuden mukaan
   if(T_.jump){const u=clamp((7.5-(s.vy||0))/15);aseta('jump',K.jump.k.duration*lerp(.27,.55,u))}
@@ -267,11 +275,16 @@ function vkAnimoi(v,s,dt){
   if(T_.hurt){aseta('hurt',s.dead?.6:(1-Math.max(0,G.osumaT||0)/.55)*1.0)}
   if(T_.death&&s.dead){G.deadT=(G.deadT||0)+dt;aseta('death',G.deadT)}else G.deadT=0;
   if(actK)aseta(actK,vkAika(actK,actT,K[actK].k.duration));
+  // Mixer kirjoittaa luun vain, kun animaation arvo muuttuu. Siksi edellisen ruudun lisäkierrot (tähtäys, ranne, selkä) perutaan ensin:
+  // muuten ne kertautuvat joka ruudussa, kun asento pysyy samana (esim. jousi täydessä vedossa).
+  if(!G.muut)G.muut=[...new Set([...Object.values(G.luu),...G.selka,G.sp2])].filter(Boolean).map(b=>({b,q:b.quaternion.clone()}));else for(const m of G.muut)m.b.quaternion.copy(m.q);
   G.mixer.update(dt);
+  for(const m of G.muut)m.q.copy(m.b.quaternion);
   // 5) jousi: klipin ampuja tähtää vasemmalle (+X), joten hahmo käännetään sivuttain
-  const wBow=P_.bow?P_.bow.y:0;G.juuri.rotation.y=-PI/2*wBow;
+  const wBow=P_.bow?P_.bow.y:0;G.juuri.rotation.y=-PI/2*wBow+G.kierto;
+  if(Math.abs(G.kierto)>.01)for(const b of G.selka)vkKierra(G,b,VK_Y,-G.kierto/G.selka.length);
   // tähtäys ylös/alas: sivuttaisasennossa juuren +X osoittaa eteen, joten ylävartaloa kierretään Z-akselin ympäri
-  if(wBow>.01&&s.aim&&G.sp2)vkKierra(G,G.sp2,VK_Z,clamp(s.aim,-.8,.8)*wBow)
+  if(wBow>.01&&s.aim&&G.sp2)vkKierra(G,G.sp2,VK_AX.set(Math.sin(-G.kierto),0,Math.cos(G.kierto)),clamp(s.aim,-.8,.8)*wBow)
   // 6) TAP/PUNCH ilman klippiä: ylävartalo varjoluurangosta
   if(actN&&!actK&&wAct>0)vkKohdista(v,wAct);
   // 6b) ote: sormet kahvan ympärille (src/aseet.js), mixerin jälkeen ja ennen jousiluita

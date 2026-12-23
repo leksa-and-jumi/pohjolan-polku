@@ -78,12 +78,11 @@ Viimeisimmät versiot: peli `1798029482-fa15`, studio `1797669330-b183`.
 - Arkun tavaroilla ei ole pysyviä nimilappuja.
 - Kehotteen "E"-näppäimellä ei ole omaa näppäinlaattaa.
 - Taistelu-uudistusta ei ole testattu moninpelissä. Ajoitus ja vaikeustaso kaipaavat pelaajien palautetta.
-- Jousen jänne on ohut, ja viikingin animaatio on outo täydessä vedossa.
+- Jousen jänne on ohut.
 - Ruotsin- ja thainkieliset käännökset kannattaisi tarkistuttaa äidinkielisellä.
 - Trailerin v2-miksausta ei ole vielä kuunnellut ihminen.
 - Vanhat havainnot:
   - kukkuloiden ruoho on vaaleaa
   - tuhkamaailma on yksitoikkoinen
-  - puubugi maailmoissa w4–w6
-  - jalat liukuvat kävellessä
+  - juostessa oikea jalka liukuu hieman, koska Meshyn juoksuklipissä se on maassa vasenta hitaampi
   - oikeaa moninpeliä ei ole testattu
