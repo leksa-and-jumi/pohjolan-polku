@@ -105,6 +105,8 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 #bossbar::before{left:4px}#bossbar::after{right:4px}
 #bossfill{display:block;height:100%;width:100%;transition:width .25s;
   background:linear-gradient(180deg,#dc4a31 0,#a4210f 32%,#690d06 76%,#3c0503);box-shadow:inset 0 1px 0 rgba(255,180,150,.45),inset -2px 0 0 rgba(255,150,120,.4)}
+/* vahingon jälkivana: vaalea palkki laskee täytön perässä */
+#bossbar i{position:relative}#bossjalki{position:absolute;left:0;top:0;height:100%;width:100%;background:linear-gradient(180deg,#ffe9c4,#d9a25e);transition:width .7s ease-in .35s}#bossfill{position:relative}
 #bossbar.raivo #bossfill{background:linear-gradient(180deg,#ffcf86 0,#f0782a 30%,#b8340e 70%,#5e1205);box-shadow:inset 0 1px 0 rgba(255,240,200,.6),0 0 12px rgba(var(--hiillos),.6)}
 #bossbar.raivo #bossname{color:#ffc79a}
 
@@ -483,3 +485,18 @@ hr.solmu{border:0;height:30px;margin:22px auto 16px;background:url(../assets/kuv
   .frow{flex-wrap:wrap;padding:9px 10px 10px 14px}.frow span{flex:1 1 60%}
   #furn .frow button{flex:1 1 auto}
 }
+
+/* Taistelu (src/taistelu.js): uhkamerkit ja osumasarja */
+#uhat{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.uhka{position:absolute;left:0;top:0;width:0;height:0}
+.uhka::before{content:'';position:absolute;left:-11px;top:-11px;width:18px;height:18px;transform:rotate(45deg);border:2px solid #120c06;background:#cdbd9c;box-shadow:0 0 6px rgba(0,0,0,.8);opacity:.75}
+.uhka.nyt::before{background:#ffd23c;opacity:1;transform:rotate(45deg) scale(1.45);box-shadow:0 0 16px 4px rgba(255,205,60,.75)}
+.uhka.puna::before{background:#e2341c;opacity:1;transform:rotate(45deg) scale(1.25);box-shadow:0 0 14px 3px rgba(240,60,30,.7)}
+.uhka.horju::before{background:transparent;border:3px solid #ffe9a8;opacity:.9;border-radius:50%;animation:horju .7s linear infinite;border-right-color:transparent}
+@keyframes horju{to{transform:rotate(405deg)}}
+#sarja{position:absolute;right:max(24px,7vw);top:42%;text-align:center;font-family:var(--serif);color:#f3e3c4;text-shadow:0 2px 4px #000,0 0 14px #000}
+#sarja b{display:block;font:700 50px/1 var(--otsikko)}#sarja small{font-size:17px}
+#sarja.valmis b{color:#ffc44d;text-shadow:0 2px 4px #000,0 0 18px rgba(var(--hiillos),.9)}
+#sarja.isku b{animation:sarjaisku .22s ease-out}
+@keyframes sarjaisku{from{transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){.uhka::before,#sarja.isku b{animation:none!important}}

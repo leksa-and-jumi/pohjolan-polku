@@ -645,6 +645,76 @@
           "era": 1,
           "kuvaus": "Varalla. Peli käyttää kuolemaan ragdollia (mkRag).",
           "tarkistettava": true
+        },
+        {
+          "peli": "taisto_idle",
+          "meshy_id": 89,
+          "meshy_avain": "Combat_Stance",
+          "era": 2,
+          "kuvaus": "Taisteluasento kilpi edessä, kun vihollinen on lähellä."
+        },
+        {
+          "peli": "taka",
+          "meshy_id": 688,
+          "meshy_avain": "Walk_Fight_Back_inplace",
+          "era": 2,
+          "kuvaus": "Kävely taaksepäin taisteluasennossa (kohde lukittu)."
+        },
+        {
+          "peli": "vaisto",
+          "meshy_id": 159,
+          "meshy_avain": "Roll_Dodge_1",
+          "era": 2,
+          "kuvaus": "Väistökierähdys eteenpäin (peli kääntää hahmon väistön suuntaan)."
+        },
+        {
+          "peli": "isku2",
+          "meshy_id": 97,
+          "meshy_avain": "Left_Slash",
+          "era": 2,
+          "kuvaus": "Iskusarjan toinen isku vasemmalta."
+        },
+        {
+          "peli": "isku3",
+          "meshy_id": 242,
+          "meshy_avain": "Charged_Slash",
+          "era": 2,
+          "kuvaus": "Iskusarjan kolmas, raskas vaakaisku."
+        },
+        {
+          "peli": "pyorahdys",
+          "meshy_id": 238,
+          "meshy_avain": "Axe_Spin_Attack",
+          "era": 2,
+          "kuvaus": "Pyörähdysisku: osuu kaikkiin ympärillä."
+        },
+        {
+          "peli": "vastaisku",
+          "meshy_id": 152,
+          "meshy_avain": "Sword_Parry_Backward_2",
+          "era": 2,
+          "kuvaus": "Täydellinen torjunta."
+        },
+        {
+          "peli": "potku",
+          "meshy_id": 206,
+          "meshy_avain": "Spartan_Kick",
+          "era": 2,
+          "kuvaus": "Potku vastaiskun jälkeen, horjuttaa vihollisen."
+        },
+        {
+          "peli": "lopetus",
+          "meshy_id": 202,
+          "meshy_avain": "Weapon_Combo_1",
+          "era": 2,
+          "kuvaus": "Lopetusliike: hyppy ja isku alas."
+        },
+        {
+          "peli": "lopetus2",
+          "meshy_id": 221,
+          "meshy_avain": "Charged_Upward_Slash",
+          "era": 2,
+          "kuvaus": "Lopetusliike: nousuisku."
         }
       ]
     },

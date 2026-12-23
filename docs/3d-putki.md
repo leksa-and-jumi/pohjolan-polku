@@ -402,6 +402,13 @@ Koko kokoaminen on skriptissä `tools/putki/rakenna-viikinki-v2.py` (käyttö sk
 - Pelissä (`src/viikinki.js`): jousiluuasetukset luetaan GLB:n scenen extrasista (`jousiluut`), joten julkaisu ei tarvitse `tools/`-kansion JSONia. Lataus yrittää ensin `viikinki-v2`:ta ja sitten vanhaa `viikinki`:ä. Asusteet yhdistetään latauksessa vartaloverkkoon (yksi piirtokutsu); `asuste_puukko` jää erilliseksi ja pysyy tupessa. Työkalu- ja kypärärasioiden kierrot on kalibroitu vanhan viikingin asentoihin (`VK_RASIAT`). Jos rigiä muutetaan, kalibrointi pitää mitata uudelleen.
 
 
+### Resepti: lisää klippejä valmiille hahmolle (animaatiopaketti)
+
+Hyväksyttyä mallia ei rakenneta uudelleen, kun siihen lisätään liikkeitä. Uudet klipit tulevat omaan GLB:hen, jossa on vain luut ja animaatiot.
+1. Lisää klipit tiedostoon `tools/putki/klipit.json` (`"era": 2`) ja aja ne Meshyssä samalle rigille.
+2. `cd tools && node putki/klippipaketti.mjs --id viikinki-v2 --era 2 --ulos ../assets/models/viikinki-v2-taistelu.glb --mittaa`. Lippu `--mittaa` tulostaa iskuhetket `VK_AJAT`-taulukkoon (`src/viikinki.js`).
+3. `src/viikinki.js` lataa paketin hahmon rinnalla ja yhdistää klipit. Jos paketti puuttuu, `VK_VARA` korvaa liikkeet vanhoilla klipeillä.
+
 ### Resepti: aseet ja kilvet (22 mallia, `ase-*`)
 
 Aseet ovat manifestissa tyypillä `esine` ja luukartalla `ei`. Budjetti: aseet 1 500 kolmiota, kilvet 1 200, 350 kt, tekstuuri 1 024.

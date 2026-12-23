@@ -158,6 +158,7 @@ function updEnemies(dt){
       else if(!['bolts','throw','summon','roar'].includes(A.kind)||a.t<.4)e.ry=lerpAng(e.ry,Math.atan2(dx,dz),1-Math.pow(.02,dt));
       while(a.hitI<A.hits.length&&a.t>=A.hits[a.hitI]){enemyHit(e,a.name,A);a.hitI++}
       if(a.t>=1){if(e.rock){e.rock.parent.remove(e.rock);e.rock=null}e.act=null;e.spin=0;if(!def.fly)e.yOff=0;e.cd=(def.boss?1.4+rnd()*1.2:1.3+rnd()*.9)*(e.enraged?.8:1)*(def.cdMul||1)}}
+    else if(e.horju>0){e.horju-=dt;e.horjui=true;if(def.fly)e.yOff=lerp(e.yOff,.8,1-Math.pow(.05,dt));if(m.glb)m.glb.osumaT=Math.max(m.glb.osumaT,.24+dt)}
     else if(engaged){e.ry=lerpAng(e.ry,Math.atan2(dx,dz),1-Math.pow(.004,dt));
       if(def.fly){mv=def.sp*.7;if(d>7){tx=dx/d;tz=dz/d}else{tx=-dz/d*.9+dx/d*(d-5)*.15;tz=dx/d*.9+dz/d*(d-5)*.15}}
       else if(d>def.reach*.85){mv=def.sp*(e.enraged?1.25:1);tx=dx/d;tz=dz/d;run=true}
@@ -190,7 +191,7 @@ function updEnemies(dt){
     if(e.act&&e.act.t<(e.act.a.hits[0]||.5))m.eye.emissiveIntensity=def.boss?6:4;else m.eye.emissiveIntensity=2.5;
     if(m.glb)ghAnimoi(e,dt,mv,run,gh?run||!!e.act:eng);
     e.flash=Math.max(0,e.flash-dt);{const E0=m.skin.userData.e0||(m.skin.userData.e0=m.skin.emissive.clone());m.skin.emissive.setRGB(E0.r+e.flash*3,E0.g,E0.b)}
-    m.g.position.set(e.x,e.y+(e.yOff||0),e.z);m.g.rotation.y=e.ry+(e.spin||0);
+    m.g.position.set(e.x,e.y+(e.yOff||0),e.z);m.g.rotation.y=e.ry+(e.spin||0);if(e.horjui){m.g.rotation.z=e.horju>0?Math.sin(t0*6)*.09:0;e.horjui=e.horju>0}
     if(!gh&&!sw&&!def.boss&&!e.guard&&d>(def.zone==='dark'?120:150)){scene.remove(m.g);e.gone=true}
     if(sw){P.x=sw.x;P.y=sw.y;P.z=sw.z;P.dead=sw.dead;P.block=sw.block;HIT_TO=null}
   }

@@ -174,7 +174,7 @@ function findTarget(){
   for(const e of enemies)if(!e.dead)consider('enemy',e,e.x,e.z,2.4+e.def.rad);
   if(P.tool==='axe'){for(const t of trees)if(t.alive&&!t.fall)consider('tree',t,t.x,t.z,2.6);for(const r of rocks)if(r.alive)consider('rock',r,r.x,r.z,1.9+r.r*(.55+.45*r.hp/r.max))}
   return best}
-function primary(){if(P.dead||P.act)return;
+function primary(){if(P.dead||taPrimary()||P.act)return;
   if(P.tool==='hammer'){buildNow();return}
   if(P.tool==='bow')return;
   const cost=P.tool==='axe'?8:P.tool==='sword'?7:5;if(P.st<cost){toast('Olet liian väsynyt');return}
@@ -186,10 +186,10 @@ function primary(){if(P.dead||P.act)return;
 function weaponDmg(){return P.tool==='axe'?AXED[tiers.axe]:P.tool==='sword'?SWORDD[tiers.sword]:1}
 function doHit(a){
   const dmg=weaponDmg(),fx=Math.sin(P.ry),fz=Math.cos(P.ry),reach=P.tool==='sword'?2.9:P.tool==='axe'?2.6:1.8;let hit=0;
-  for(const e of enemies){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;if(d<reach+e.def.rad&&(dx*fx+dz*fz)/d>(P.tool==='sword'?-.1:.2)&&Math.abs(e.y+(e.def.fly?e.yOff:0)-P.y)<2.5*(e.def.sc||1)){
-    let k=dmg;if(e.type==='boss2'&&!(tiers.sword>=3||tiers.axe>=3)){k=Math.max(1,Math.round(dmg*.35));if(!e.warned){e.warned=1;toast('Terä kimpoaa Varjojarlin luista. Tarvitset tähtiraudasta taotun aseen!')}}
-    hurtEnemy(e,k,dx/d,dz/d);hit++;if(P.tool!=='sword')break}}
-  if(hit)return;
+  for(const e of enemies){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;if(d<reach+(a.ympari?.4:0)+e.def.rad&&(a.ympari||(dx*fx+dz*fz)/d>(P.tool==='sword'?-.1:.2))&&Math.abs(e.y+(e.def.fly?e.yOff:0)-P.y)<2.5*(e.def.sc||1)){
+    let k=a.kerroin?Math.max(1,Math.round(dmg*a.kerroin*10)/10):dmg;if(e.type==='boss2'&&!(tiers.sword>=3||tiers.axe>=3)){k=Math.max(1,Math.round(k*.35));if(!e.warned){e.warned=1;toast('Terä kimpoaa Varjojarlin luista. Tarvitset tähtiraudasta taotun aseen!')}}
+    a.osui=e;hurtEnemy(e,k,dx/d,dz/d);hit++;if(P.tool!=='sword'&&!a.ympari)break}}
+  if(hit){taOsuma(hit,a);return}
   const tg=a.target;if(!tg){aani('heilautus')||snd(220,.1,'triangle',.04,.5);return}
   if(P.tool!=='axe')return;
   if(tg.kind==='tree'){const t=tg.o;if(!t.alive||t.fall)return;t.hp-=Math.max(1,tiers.axe);const hx=P.x+(t.x-P.x)*.75,hz=P.z+(t.z-P.z)*.75;bits(hx,P.y+1.15,hz,t.type?'#ece6d6':'#c79a62',7);aani('kirves_puu',{x:t.x,z:t.z})||(thud(.3),snd(190,.1,'triangle',.12,.6));cam.shake=.07;
@@ -203,11 +203,11 @@ function doHit(a){
 }
 function fallMaxOf(t){const fx=Math.sin(t.fallDir),fz=Math.cos(t.fallDir),len=6.5*t.s;let th=2.1;for(let d=2.5;d<=len;d+=.75){let rise=H(t.x+fx*d,t.z+fz*d)-t.y+.1;for(const q of rocks){if(!q.alive||Math.abs(q.x-t.x-fx*d)>3||Math.abs(q.z-t.z-fz*d)>3)continue;const kk=.55+.45*q.hp/q.max;if(Math.hypot(q.x-t.x-fx*d,q.z-t.z-fz*d)<q.r*kk)rise=Math.max(rise,q.y+q.s[1]*.7*kk-t.y)}th=Math.min(th,Math.atan2(d,rise))}return Math.max(.5,th)}
 function remoteFell(t,dir){if(!t||!t.alive||t.fall)return;t.remote=true;t.fall=.001;t.fallDir=dir;t.fallMax=fallMaxOf(t);setStump(t)}
-function hurtEnemy(e,dmg,nx,nz){if(e.ghost){if(e.dead)return;e.flash=.25;const gb=BLEED[e.type];bits(e.x,e.y+(e.def.fly?e.yOff:1.1*(e.def.sc||1)),e.z,gb||'#e8e0c8',8);aani(AANI_LAJI[e.type]==='luu'?'luut_kalina':'miekka_osuma',{x:e.x,z:e.z})||(snd(140,.2,'sawtooth',.1,.5),thud(.25));cam.shake=.1;mpEv(['h',e.ghost.o,e.ghost.id,+(+dmg).toFixed(1),+(+nx||0).toFixed(2),+(+nz||0).toFixed(2)]);return}
-  e.killer=NETK;e.hp-=dmg;e.prov=true;e.flash=.25;const kb=e.def.boss?.6:e.type==='btroll'?2:7;e.kx=nx*kb;e.kz=nz*kb;const bc=BLEED[e.type];bits(e.x,e.y+(e.def.fly?e.yOff:1.1*(e.def.sc||1)),e.z,bc||(['golem','boss3'].includes(e.type)?'#bfe6ff':'#e8e0c8'),bc?10:8);if(bc&&rnd()<.5)addDecal(e.x+(rnd()-.5)*.8,e.z+(rnd()-.5)*.8,.35+rnd()*.35,bc,false);aani(AANI_LAJI[e.type]==='luu'?'luut_kalina':'miekka_osuma',{x:e.x,z:e.z})||(snd(140,.2,'sawtooth',.1,.5),thud(.25));cam.shake=.1;
+function hurtEnemy(e,dmg,nx,nz){if(e.ghost){if(e.dead)return;e.flash=.15;const gb=BLEED[e.type];bits(e.x,e.y+(e.def.fly?e.yOff:1.1*(e.def.sc||1)),e.z,gb||'#e8e0c8',8);aani(AANI_LAJI[e.type]==='luu'?'luut_kalina':'miekka_osuma',{x:e.x,z:e.z})||(snd(140,.2,'sawtooth',.1,.5),thud(.25));cam.shake=.1;mpEv(['h',e.ghost.o,e.ghost.id,+(+dmg).toFixed(1),+(+nx||0).toFixed(2),+(+nz||0).toFixed(2)]);return}
+  e.killer=NETK;e.hp-=dmg;e.prov=true;e.flash=.15;const kb=e.def.boss?.6:e.type==='btroll'?2:7;e.kx=nx*kb;e.kz=nz*kb;const bc=BLEED[e.type];bits(e.x,e.y+(e.def.fly?e.yOff:1.1*(e.def.sc||1)),e.z,bc||(['golem','boss3'].includes(e.type)?'#bfe6ff':'#e8e0c8'),bc?10:8);if(bc&&rnd()<.5)addDecal(e.x+(rnd()-.5)*.8,e.z+(rnd()-.5)*.8,.35+rnd()*.35,bc,false);aani(AANI_LAJI[e.type]==='luu'?'luut_kalina':'miekka_osuma',{x:e.x,z:e.z})||(snd(140,.2,'sawtooth',.1,.5),thud(.25));cam.shake=.1;
   if(!e.def.boss&&e.act&&e.act.t<.45&&e.type!=='btroll')e.act=null;
   if(e.def.boss&&!e.enraged&&e.hp<e.max*.5){e.enraged=true;toast(e.def.n+' raivostuu!');roar(true);startEAct(e,'roar',1.1)}
-  if(e.hp<=0){e.dead=true;e.deadT=0;e.act=null;e.dnx=nx;e.dnz=nz;stats.kills++;startDeath(e,nx,nz);tip('kill_'+(e.type==='dskel'?'skel':e.type));
+  if(e.hp<=0){e.dead=true;e.horju=0;e.m.g.rotation.z=0;e.deadT=0;e.act=null;e.dnx=nx;e.dnz=nz;stats.kills++;startDeath(e,nx,nz);tip('kill_'+(e.type==='dskel'?'skel':e.type));
     if(e.type==='boss1'){bossDead=true;roar(true);toast('Vuoripeikko kaatui! Se pudotti rautaa ja avaimen.')}
     if(e.type==='boss3'){boss3Dead=true;roar(true);setTimeout(()=>overlay('Jäälohikäärme kukistettu!','Jäätornin lähelle aukesi vihreä portaali. Sen takana odottaa Usvasuo – vielä vaarallisempi maailma.','Jatka',()=>{closeOver();lock()}),2500)}
     if(e.type==='boss7'){boss7Dead=true;gameWon=true;roar(true);[0,400,800,1200].forEach((d,i)=>setTimeout(()=>snd(392*[1,1.25,1.5,2][i],.8,'sine',.12),2200+d));setTimeout(()=>overlay('Pohjolan polku on läpäisty!','Kuilun Silmä sulkeutui ikuisesti, ja valo palaa Pohjolaan. Kuljit koko polun saarelta pimeyden ytimeen. Kiitos, että pelasit!','Jatka seikkailua',()=>{closeOver();lock()}),3000)}
@@ -222,10 +222,10 @@ function hurtEnemy(e,dmg,nx,nz){if(e.ghost){if(e.dead)return;e.flash=.25;const g
     const loot=[];for(const[t,a,b,p]of e.def.drops)if(rnd()<p&&!(t==='avain'&&(gateOpen||inv.avain))){const n=a+Math.floor(rnd()*(b-a+1));loot.push([t,n]);if(!e.killer||e.def.boss)for(let k=0;k<n;k++)dropItem(t,e.x+(rnd()-.5),e.y+1,e.z+(rnd()-.5),rnd()*6,(rnd()-.5)*4,4+rnd()*3,(rnd()-.5)*4)}
     if(e.killer&&(loot.length||e.def.zone==='bog'))mpEv(['l',e.killer,loot,+e.x.toFixed(1),+e.z.toFixed(1),e.def.zone,e.type])
     dirty=true}}
-function hurtPlayer(d,src){if(HIT_TO){if(!HIT_TO.dead)mpEv(['d',HIT_TO.peer,+(+d).toFixed(1),src?+src.x.toFixed(1):+HIT_TO.x.toFixed(1),src?+src.z.toFixed(1):+HIT_TO.z.toFixed(1)]);return}if(P.dead)return;
+function hurtPlayer(d,src){if(HIT_TO){if(!HIT_TO.dead)mpEv(['d',HIT_TO.peer,+(+d).toFixed(1),src?+src.x.toFixed(1):+HIT_TO.x.toFixed(1),src?+src.z.toFixed(1):+HIT_TO.z.toFixed(1)]);return}if(P.dead||taTorju(d,src))return;
   let dmg=d*(1-ARMOR[tiers.armor])*(DIFF==='easy'?.6:DIFF==='hard'?1.4:1);
   if(P.block&&src){const dx=src.x-P.x,dz=src.z-P.z,dl=Math.hypot(dx,dz)||1;if((dx*Math.sin(P.ry)+dz*Math.cos(P.ry))/dl>.2){dmg*=1-BLOCK[tiers.shield];P.st-=d*.7;aani('kilpi_torjunta')||(snd(1200,.12,'square',.07,.6),thud(.2,2000));bits(P.x+Math.sin(P.ry)*.5,P.y+1.3,P.z+Math.cos(P.ry)*.5,'#ffd27a',6,4);if(P.st<=0){P.st=0;P.guardBreak=1.5;toast('Torjunta murtui!')}}}
-  P.hp-=dmg;vkOsuma(V);cam.shake=Math.max(cam.shake,.25);$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,220);aani('pelaaja_kipu')||snd(90,.3,'sawtooth',.12,.6);
+  if(!P.block)TA.osumat=0;P.hp-=dmg;vkOsuma(V);cam.shake=Math.max(cam.shake,.25);$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,220);aani('pelaaja_kipu')||snd(90,.3,'sawtooth',.12,.6);
   if(P.hp<=0){P.hp=0;P.dead=true;P.deadT=0;P.act=null;aani('pelaaja_kuolee');overlay('Kaaduit taistelussa','Heräät hetken päästä '+(respawnBed?'sängystäsi.':fires.length?'nuotiosi luota.':'paikasta, josta aloitit.')+' Tavarasi säilyvät.','Herää nyt',revive)}}
 function revive(){closeOver();P.dead=false;P.hp=70;P.st=100;const wd=x=>x>27000?6:x>21000?5:x>15000?4:x>9000?3:x>3000?2:1,w=wd(P.x),rf=fires.filter(f=>wd(f.x)===w).pop(),rp=respawnBed||(rf?{x:rf.x,z:rf.z}:w===6?W6SP:w===5?W5SP:w===4?W4SP:w===3?W3SP:w===2?W2SP:SP);P.x=rp.x+1.5;P.z=rp.z+1.5;P.y=groundAt(P.x,P.z,99);P.vy=0;V.g.rotation.x=0;
   for(const e of enemies)if(!e.def.boss&&!e.guard&&Math.hypot(e.x-P.x,e.z-P.z)<40){scene.remove(e.m.g);e.gone=true}enemies=enemies.filter(e=>!e.gone);if(running)lock()}

@@ -1,5 +1,16 @@
 window.PPI=(()=>{
 const RAW=`Pohjolan polku|Pohjolan polku|Pohjolan polku|Pohjolan polku
+Kamera|Camera|Kamera|กล้อง
+Taistelukamera|Combat camera|Stridskamera|กล้องต่อสู้
+Tavallinen kamera|Normal camera|Vanlig kamera|กล้องปกติ
+Kamera siirtyy taistelussa olan taakse ja lähemmäs.|In combat the camera moves closer, behind your shoulder.|I strid flyttas kameran närmare, bakom axeln.|เมื่อต่อสู้ กล้องจะเข้าใกล้และอยู่หลังไหล่
+Kamera pysyy samassa paikassa koko ajan.|The camera stays in the same place all the time.|Kameran stannar på samma plats hela tiden.|กล้องอยู่ตำแหน่งเดิมตลอดเวลา
+Taistelussa: suunta ja välilyönti väistää · V väistää aina|In combat: direction and Space dodges · V always dodges|I strid: riktning och mellanslag undviker · V undviker alltid|ขณะต่อสู้: กดทิศทางกับ Spacebar เพื่อหลบ · V หลบได้เสมอ
+Oikea nappi keltaisen merkin aikana: vastaisku · E: lopetusliike|Right button during the yellow mark: counter · E: finishing move|Höger knapp vid gult märke: motattack · E: avslutande attack|ปุ่มขวาขณะมีสัญลักษณ์สีเหลือง: สวนกลับ · E: ท่าปิดฉาก
+E — Lopetusliike|E — Finishing move|E — Avslutande attack|E — ท่าปิดฉาก
+osumaa|hits|träffar|ครั้ง
+{0} horjuu!|{0} is staggered!|{0} vacklar!|{0} กำลังเซ!
+Kraak! Taistelu! Väistä painamalla suuntaa ja välilyöntiä. Kun vihollisen päällä välähtää keltainen merkki, paina hiiren oikeaa nappia, niin teet vastaiskun. Punaista iskua voi vain väistää. Horjuvan vihollisen kaadat E-näppäimellä.|Kraak! A fight! Dodge by pressing a direction and Space. When a yellow mark flashes above an enemy, press the right mouse button to counter. A red attack can only be dodged. Finish a staggered enemy with E.|Kraak! Strid! Undvik genom att trycka en riktning och mellanslag. När ett gult märke blinkar över en fiende trycker du på höger musknapp för en motattack. En röd attack kan bara undvikas. Fäll en vacklande fiende med E.|กราก! การต่อสู้! หลบโดยกดทิศทางกับ Spacebar เมื่อสัญลักษณ์สีเหลืองวาบเหนือศัตรู ให้กดปุ่มขวาของเมาส์เพื่อสวนกลับ การโจมตีสีแดงหลบได้เท่านั้น ปิดฉากศัตรูที่กำลังเซด้วย E
 Grafiikka|Graphics|Grafik|กราฟิก
 Äänet|Sound|Ljud|เสียง
 Musiikki|Music|Musik|เพลง

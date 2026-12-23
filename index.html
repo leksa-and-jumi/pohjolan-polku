@@ -76,6 +76,8 @@
 <ul class="ohjaimet">
 <li><kbd>W A S D</kbd></li><li>Liiku · <kbd>Vaihto</kbd> juokse · <kbd>Välilyönti</kbd> hyppää</li>
 <li><kbd>Hiiri</kbd></li><li>Kamera · vasen nappi lyö · oikea nappi torjuu kilvellä</li>
+<li><kbd>Välilyönti</kbd> <kbd>V</kbd></li><li>Taistelussa: suunta ja välilyönti väistää · V väistää aina</li>
+<li><kbd>Hiiri</kbd> <kbd>E</kbd></li><li>Oikea nappi keltaisen merkin aikana: vastaisku · E: lopetusliike</li>
 <li><kbd>Tab</kbd></li><li>Valmistusvalikko: aseet, työkalut, kilvet ja panssarit</li>
 <li><kbd>1 2 3 4</kbd></li><li>Kirves · miekka · vasara · jousi (sama numero uudelleen: nyrkit)</li>
 <li><kbd>Rulla</kbd> <kbd>R</kbd> <kbd>T G</kbd> <kbd>X</kbd></li><li>Vasaralla: valitse osa · käännä · kerros ylös/alas · pura</li>
@@ -96,7 +98,7 @@
 </div>
 <div id="compass" class="pn" hidden><span id="arrow">▲</span><b id="cdist"></b></div>
 <div id="bars" class="pn"><label>Terveys<i><b id="hpb"></b></i></label><label>Kestävyys<i><b id="stb"></b></i></label><span id="status"></span></div>
-<div id="keski"><div id="prompt" class="pn" hidden></div><div id="bossbar" hidden><span id="bossname"></span><i><b id="bossfill"></b></i></div><div id="buildbar" hidden></div></div>
+<div id="keski"><div id="prompt" class="pn" hidden></div><div id="bossbar" hidden><span id="bossname"></span><i><b id="bossjalki"></b><b id="bossfill"></b></i></div><div id="buildbar" hidden></div></div>
 <div id="hotbar">
 <div class="slot pn" id="s1"><small>1</small><svg viewBox="0 0 30 30"><path d="M8 27 21 6" stroke="#8a5f36" stroke-width="3" stroke-linecap="round"/><path d="M17 5c6-2 10 2 10 9l-7-3Z" fill="#c4ccd2"/></svg><span id="s1t">Kirves</span></div>
 <div class="slot pn" id="s2"><small>2</small><svg viewBox="0 0 30 30"><path d="M6 26 22 6" stroke="#d5dde2" stroke-width="3" stroke-linecap="round"/><path d="M5 19 11 25" stroke="#8a5f36" stroke-width="3"/></svg><span id="s2t">Miekka</span></div>
@@ -104,6 +106,7 @@
 <div class="slot pn" id="s4b"><small>4</small><svg viewBox="0 0 30 30"><path d="M9 3Q25 15 9 27" stroke="#8a5f36" stroke-width="2.5" fill="none"/><path d="M9 3V27" stroke="#ddd" stroke-width="1"/><path d="M5 15H27" stroke="#c9b48a" stroke-width="1.5"/></svg><span id="s4t">Jousi</span></div>
 </div>
 <div class="slot pn" id="s4" style="position:absolute;left:-9999px"></div><div id="res"></div><div id="cross" hidden></div>
+<div id="uhat" aria-hidden="true"></div><div id="sarja" hidden><b id="sarjan" data-nt></b><small>osumaa</small></div>
 <div id="toasts"></div><div id="mpinfo" class="pn" hidden></div><input id="chat" maxlength="80" placeholder="Kirjoita viesti ja paina Enter" autocomplete="off" hidden>
 <div id="lore" class="pn" hidden><h2 id="lt"></h2><p id="lx"></p></div>
 <div id="hurt"></div>
@@ -117,7 +120,7 @@
 <div class="frow"><span>Tähtirauta valmiina</span><b id="fout">0</b><button id="ftake">Ota tähtirauta</button></div>
 <p class="have" id="fhave"></p><p class="have">Yksi tähtimalmi sulaa kolmella puulla. Uuniin mahtuu 10 malmia ja 20 puuta.</p></div></div></div>
 <div id="fade"></div><div id="verho"></div>
-<div id="over" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="vieritys"><h2 id="oh"></h2><p id="op"></p><button id="ob">Jatka</button><div id="pausex" hidden><h3 class="sec">Vaikeustaso</h3><div id="pdiff" class="diffs"></div><h3 class="sec">Grafiikka</h3><div id="pgfx" class="diffs gfx"></div><small id="pgfxmsg" class="warn" hidden></small><h3 class="sec">Äänet</h3><div id="paani" class="aanet"></div><div id="devx" hidden><h3 class="sec">Tekijän pikamatka</h3><div id="devj" class="diffs lang"></div></div><button id="pquit" class="alt">Tallenna ja lopeta</button></div></div></div></div>
+<div id="over" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="vieritys"><h2 id="oh"></h2><p id="op"></p><button id="ob">Jatka</button><div id="pausex" hidden><h3 class="sec">Vaikeustaso</h3><div id="pdiff" class="diffs"></div><h3 class="sec">Grafiikka</h3><div id="pgfx" class="diffs gfx"></div><small id="pgfxmsg" class="warn" hidden></small><h3 class="sec">Kamera</h3><div id="ptkam" class="diffs"></div><h3 class="sec">Äänet</h3><div id="paani" class="aanet"></div><div id="devx" hidden><h3 class="sec">Tekijän pikamatka</h3><div id="devj" class="diffs lang"></div></div><button id="pquit" class="alt">Tallenna ja lopeta</button></div></div></div></div>
 
 <script src="src/i18n.js"></script>
 <script src="src/valikko.js"></script>
@@ -141,6 +144,7 @@
 <script src="src/player.js"></script>
 <script src="src/enemies.js"></script>
 <script src="src/ui.js"></script>
+<script src="src/taistelu.js"></script>
 <script src="src/loop.js"></script>
 <script src="src/net.js"></script>
 <script src="src/main.js"></script>
