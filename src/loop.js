@@ -159,6 +159,7 @@ function update(dt){
   if(Math.hypot(P.x-gcx,P.z-gcz)>6)rebuildGrass();
   while(qi<Q.length-1&&Q[qi].done()){tip('q_'+Q[qi].t);if(Q[qi].t.startsWith('Herätä 3'))tip('q_Herätä_3');qi++;dirty=true;toast('Tehtävä suoritettu!');aani('ui_tehtava')||(snd(523,.15,'triangle',.12),setTimeout(()=>snd(784,.25,'triangle',.12),140));
     }
+  sivuTick(dt);
   if(loreT>0){loreT-=dt;if(loreT<=0)$('lore').hidden=true}
   if(isNight&&gameT>20)tip('night');if(P.hp<45&&!P.dead)tip('lowhp');if(gateOpen&&zf>.5)tip('gate');if(W3(P.x))tip('w3');if(W4(P.x))tip('w4');if(W5(P.x)){tip('w5');if(Math.hypot(P.x-COLO.x,P.z-COLO.z)<40)tip('guards')}if(W6(P.x))tip('w6');if(W2(P.x)){tip('w2');if(tiers.axe>=4||tiers.sword>=4||gameT>600)tip('obelisks')}
   if(enemies.some(e=>e.type==='bat'&&!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<30))tip('bat');
@@ -181,6 +182,7 @@ let lastHud='';
 function hud(){
   $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';$('bars').classList.toggle('matala',P.hp>0&&P.hp<30);
   const s=qi+'|'+Q[qi].p();if(s!==lastHud){lastHud=s;$('qt').textContent=Q[qi].t;$('qp').textContent=Q[qi].p()}
+  sivuNayta();
   const tg=Q[qi].target&&Q[qi].target();
   if(tg){const dx=tg.x-P.x,dz=tg.z-P.z,rel=Math.atan2(dx,dz)-cam.yaw;$('arrow').style.transform=`rotate(${-rel}rad)`;$('cdist').textContent=Math.round(Math.hypot(dx,dz))+' m';$('compass').hidden=false}else $('compass').hidden=true;
   let bb=null;for(const e of enemies)if(e.def.boss&&!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<90)bb=e;

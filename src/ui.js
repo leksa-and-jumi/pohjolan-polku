@@ -104,10 +104,10 @@ const SAVE='pohjolan-polku-v3',WK='pp-worlds';let curW=null,DIFF='normal',worlds
 function mpEv(a){if(!mpRoom)return;evSeq++;evRing.push([evSeq,...a]);if(evRing.length>8)evRing.shift()}
 const capD=c=>DIFF==='easy'?Math.max(1,c-1):DIFF==='hard'?c+1:c;
 function saveW(){try{localStorage.setItem(WK,JSON.stringify(worlds))}catch(e){}}
-function save(){if(!curW)return;try{curW.t=Date.now();saveW();localStorage.setItem('pp-w-'+curW.id,JSON.stringify({inv,stats,tiers,qi,hasHammer,bossDead,boss2Dead,boss3Dead,bossAwake,boss2Awake,visitedW2,visitedW3,boss4Dead,hasClapper,visitedW4,boss5Dead,visitedW5,visitedW6,boss6Dead,boss7Dead,hasLight,gameWon,guards:GUARDS.map(g=>g.broken?1:0),chests:CHESTS.filter(c=>c.opened).map(c=>c.id),store:storeData,furn:FURN,ruoka:ruokaTalteen(),respawnBed,obs:OBS.map(o=>o.active),tips:[...seenTips],gateOpen,tod,dayN,runes:runes.map(r=>r.read),built:built.map(b=>[b.id,b.x,b.z,b.base,b.L,b.rot]),p:[P.x,P.z],tool:P.tool}))}catch(e){}}
+function save(){if(!curW)return;try{curW.t=Date.now();saveW();localStorage.setItem('pp-w-'+curW.id,JSON.stringify({inv,stats,tiers,qi,hasHammer,bossDead,boss2Dead,boss3Dead,bossAwake,boss2Awake,visitedW2,visitedW3,boss4Dead,hasClapper,visitedW4,boss5Dead,visitedW5,visitedW6,boss6Dead,boss7Dead,hasLight,gameWon,guards:GUARDS.map(g=>g.broken?1:0),chests:CHESTS.filter(c=>c.opened).map(c=>c.id),store:storeData,furn:FURN,ruoka:ruokaTalteen(),sivut:sivuTalteen(),respawnBed,obs:OBS.map(o=>o.active),tips:[...seenTips],gateOpen,tod,dayN,runes:runes.map(r=>r.read),built:built.map(b=>[b.id,b.x,b.z,b.base,b.L,b.rot]),p:[P.x,P.z],tool:P.tool}))}catch(e){}}
 function loadWorld(id){try{const s=JSON.parse(localStorage.getItem('pp-w-'+id)||'null');return s&&s.inv?s:null}catch(e){return null}}
 function applySave(s){
-  ruokaLataa(s.ruoka);
+  ruokaLataa(s.ruoka);sivuLataa(s.sivut);
   for(const k in inv)inv[k]=+(s.inv[k])||0;Object.assign(stats,s.stats||{});for(const k in tiers)tiers[k]=(s.tiers&&s.tiers[k])|0;
   qi=Math.min(s.qi|0,Q.length-1);hasHammer=!!s.hasHammer;bossDead=!!s.bossDead;boss2Dead=!!s.boss2Dead;gateOpen=!!s.gateOpen;if(gateOpen)gateAnim=1;tod=+s.tod||.07;dayN=s.dayN|0||1;
   (s.runes||[]).forEach((r,i)=>{if(r&&runes[i])readRune(runes[i],false)});
@@ -144,6 +144,7 @@ addEventListener('keydown',e=>{
   if(paused||overOpen||P.dead)return;
   if(c==='Tab'||c==='KeyC'){openCraft();return}
   if(c==='KeyH'&&rv.mode==='stay'){rv.t=rv.dur;return}
+  if(c==='KeyJ'){sivuVaihda();return}
   if(c==='KeyV'){taVaista(taSuunta());return}
   if(c==='Space'&&taVali())return;
   if(c==='Space'&&P.ground&&P.st>5&&!P.act){P.vy=7.5;P.ground=false;P.st-=5}

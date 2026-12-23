@@ -88,7 +88,7 @@ function taTorju(d,src){
   if(P.act&&taLopetusK(P.act.kind))return true;
   if(TA.vastaT>0&&src){const vihu=!!src.def,lahi=!vihu||(src.act&&Math.hypot(src.x-P.x,src.z-P.z)<src.def.reach+3);if(vihu&&lahi&&!taTorjuttava(src,src.act.name,src.act.a))return false;taVasta(src,vihu&&lahi);return true}
   return false}
-function taVasta(e,lahi){TA.vastaT=0;TA.osumat++;TA.osumaT=5;P.st=Math.min(100,P.st+12);P.act=null;P.face=Math.atan2(e.x-P.x,e.z-P.z);P.ry=P.face;
+function taVasta(e,lahi){sivuTapahtui('vasta');TA.vastaT=0;TA.osumat++;TA.osumaT=5;P.st=Math.min(100,P.st+12);P.act=null;P.face=Math.atan2(e.x-P.x,e.z-P.z);P.ry=P.face;
   startAct(TA_LEPO,.4,2,'vastaisku',null);TA.seis=.08;taHidasta(.38,.35);cam.shake=Math.max(cam.shake,.18);
   const x=P.x+Math.sin(P.ry)*.7,z=P.z+Math.cos(P.ry)*.7;bits(x,P.y+1.35,z,'#ffe9a8',14,6);aani('kilpi_torjunta')||thud(.2,2000);snd(1500,.22,'triangle',.08,.7);
   if(lahi){const dx=e.x-P.x,dz=e.z-P.z,dl=Math.hypot(dx,dz)||1;if(!e.def.boss){e.kx=dx/dl*4;e.kz=dz/dl*4}taHorjuta(e,1.9)}}
@@ -100,7 +100,7 @@ function taLopetettava(){if(P.dead||(P.act&&!(P.act.kind==='vastaisku'&&P.act.t>
 function taLopeta(){const e=taLopetettava();if(!e)return false;const n=e.def.quad||e.def.spider||e.def.slime||e.def.boss||rnd()<.5?'lopetus':'lopetus2',L=TA_LOPUT[n];
   if(!(e.horju>0)&&e.hp>e.max*.3)TA.osumat=0;
   e.horju=Math.max(e.horju||0,L.dur+.3);if(e.rock){e.rock.parent.remove(e.rock);e.rock=null}e.act=null;P.face=Math.atan2(e.x-P.x,e.z-P.z);startAct(SLASH,L.dur,L.hit,n,{kind:'enemy',o:e,x:e.x,z:e.z});
-  P.act.syoksy=e;TA.lopPuoli=taTaakse(cam.yaw+.62,6)>=taTaakse(cam.yaw-.62,6)?1:-1;aani('heilautus',{x:P.x,z:P.z,r:.6});return true}
+  sivuTapahtui('lopetus');P.act.syoksy=e;TA.lopPuoli=taTaakse(cam.yaw+.62,6)>=taTaakse(cam.yaw-.62,6)?1:-1;aani('heilautus',{x:P.x,z:P.z,r:.6});return true}
 function taLopetusOsuma(a){const e=a.target.o;if(e.dead||Math.hypot(e.x-P.x,e.z-P.z)>e.def.rad+4)return;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;
   let k=e.def.boss?weaponDmg()*5:Math.ceil(e.hp)+1;if(e.type==='boss2'&&!(tiers.sword>=3||tiers.axe>=3))k=Math.max(1,Math.round(k*.35));
   e.horju=e.def.boss?.4:0;a.osui=e;hurtEnemy(e,k,dx/d,dz/d);bits(e.x,e.y+1.1*(e.def.sc||1),e.z,BLEED[e.type]||'#e8e0c8',16,7);cam.shake=.3;thud(.6,300);taOsuma(1,a);taHidasta(.45,.3)}

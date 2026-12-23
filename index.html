@@ -82,6 +82,7 @@
 <li><kbd>1 2 3 4</kbd></li><li>Kirves · miekka · vasara · jousi (sama numero uudelleen: nyrkit)</li>
 <li><kbd>Rulla</kbd> <kbd>R</kbd> <kbd>T G</kbd> <kbd>X</kbd></li><li>Vasaralla: valitse osa · käännä · kerros ylös/alas · pura</li>
 <li><kbd>E</kbd> <kbd>Q</kbd></li><li>Poimi, laita ruokaa nuotiolla, nuku sängyssä, uhraa, avaa portti · syö</li>
+<li><kbd>J</kbd></li><li>Vaihda sivutehtävä</li>
 </ul>
 <div class="row"><button id="setback">Takaisin</button></div>
 </div>
@@ -93,7 +94,7 @@
 <div id="game"></div>
 <div id="hud" hidden>
 <div id="vasen">
-<div id="quest" class="pn"><h2>Tehtävä</h2><p id="qt"></p><p id="qp"></p><p id="tod"></p></div>
+<div id="quest" class="pn"><h2>Tehtävä</h2><p id="qt"></p><p id="qp"></p><div id="sivu" hidden><h3>Sivutehtävä</h3><p id="sivut"></p><p id="sivup"></p><p id="sivur"></p></div><p id="tod"></p></div>
 <div id="raven" class="pn" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 26c4-9 12-14 22-13l6-3-2 5c3 2 4 5 2 8l-6-1-8 9-3-5-11 0Z" fill="#17171c"/><circle cx="29" cy="15" r="1.6" fill="#e6b65c"/></svg><div><b>Kraak, korppi</b><p id="rvt"></p><small>H ohittaa</small></div></div>
 </div>
 <div id="compass" class="pn" hidden><span id="arrow">▲</span><b id="cdist"></b></div>
@@ -146,6 +147,7 @@
 <script src="src/ui.js"></script>
 <script src="src/taistelu.js"></script>
 <script src="src/ruoka.js"></script>
+<script src="src/sivut.js"></script>
 <script src="src/loop.js"></script>
 <script src="src/net.js"></script>
 <script src="src/main.js"></script>

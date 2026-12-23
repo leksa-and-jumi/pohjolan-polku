@@ -22,7 +22,7 @@ function mpApply(p,q,seenG){const peer=p.peer;let L=peerLists.get(peer);if(!L){L
       if(x[1]==='h'){const e=enemies.find(o=>!o.ghost&&!o.dead&&o.nid===x[3]);if(e){NETK=peer;try{hurtEnemy(e,Math.min(60,+x[4]||0),+x[5]||0,+x[6]||0)}finally{NETK=null}}}
       else if(x[1]==='d'){if(!P.dead)hurtPlayer(Math.min(80,+x[3]||0),{x:+x[4]||P.x,z:+x[5]||P.z})}
       else if(x[1]==='l'){const lx=+x[4],lz=+x[5];if(isFinite(lx)&&isFinite(lz)&&Math.hypot(lx-P.x,lz-P.z)<200){if(Array.isArray(x[3]))for(const[t,n]of x[3]){if(!DOT[t]&&!NAMES[t])continue;for(let k=0;k<Math.min(12,n|0);k++)dropItem(t,lx+(rnd()-.5),groundAt(lx,lz,99)+1,lz+(rnd()-.5),rnd()*6,(rnd()-.5)*4,4+rnd()*3,(rnd()-.5)*4)}
-        if(x[6]==='bog'||x[6]===1)stats.k3=(stats.k3||0)+1;if(x[6]==='ash')stats.k4=(stats.k4||0)+1;if(x[6]==='crys')stats.k5=(stats.k5||0)+1;if(x[6]==='void')stats.k6=(stats.k6||0)+1;stats.kills++;if(typeof x[7]==='string')tip('kill_'+(x[7]==='dskel'?'skel':x[7]));dirty=true}}}}
+        if(x[6]==='bog'||x[6]===1)stats.k3=(stats.k3||0)+1;if(x[6]==='ash')stats.k4=(stats.k4||0)+1;if(x[6]==='crys')stats.k5=(stats.k5||0)+1;if(x[6]==='void')stats.k6=(stats.k6||0)+1;stats.kills++;if(typeof x[7]==='string')sivuTapahtui('tappo',x[7]);if(typeof x[7]==='string')tip('kill_'+(x[7]==='dskel'?'skel':x[7]));dirty=true}}}}
   // enemies owned by this peer
   if(Array.isArray(q.en))for(const a of q.en){if(!Array.isArray(a))continue;const[id,ty,x,z,ry,yo,an,at,dd,dnx,dnz]=a;if(!ET[ty]||!isFinite(x)||!isFinite(z))continue;
     const key=peer+'/'+id;let g=ghosts.get(key);

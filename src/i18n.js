@@ -724,6 +724,68 @@ Sinulla ei ole aineksia. Sudet pudottavat lihaa, ja pensaista saat marjoja.|You 
 Tuli lämmittää ja parantaa haavat. Paina nuotion vieressä E, niin voit laittaa ruokaa. Kypsä ateria antaa voimia moneksi minuutiksi.|Fire warms you and heals wounds. Press E next to the campfire to cook. A cooked meal gives you strength for many minutes.|Elden värmer och läker sår. Tryck E vid lägerelden för att laga mat. En lagad måltid ger dig kraft i flera minuter.|ไฟให้ความอบอุ่นและรักษาบาดแผล กด E ข้างกองไฟเพื่อทำอาหาร อาหารปรุงสุกให้พลังแก่เจ้าหลายนาที
 Lihaa! Voit syödä sen raakana Q-näppäimellä, mutta nuotiolla paistettuna se parantaa enemmän ja antaa voimia.|Meat! You can eat it raw with the Q key, but roasted at a campfire it heals more and gives you strength.|Kött! Du kan äta det rått med Q-tangenten, men stekt vid lägerelden läker det mer och ger dig kraft.|เนื้อ! เจ้ากินดิบได้ด้วยปุ่ม Q แต่ถ้าย่างที่กองไฟจะรักษาได้มากกว่าและให้พลัง
 Hyvä ateria! Sen vaikutus ja jäljellä oleva aika näkyvät terveyspalkin alla. Vain yksi ateria vaikuttaa kerrallaan.|A good meal! Its effect and the time left are shown under the health bar. Only one meal works at a time.|En god måltid! Effekten och den återstående tiden visas under hälsomätaren. Bara en måltid verkar åt gången.|อาหารดีมาก! ผลและเวลาที่เหลือแสดงใต้แถบพลังชีวิต อาหารมีผลได้ทีละอย่างเท่านั้น
+Sivutehtävä|Side quest|Sidouppdrag|ภารกิจเสริม
+Vaihda sivutehtävä|Change the side quest|Byt sidouppdrag|เปลี่ยนภารกิจเสริม
+Sivutehtävä valmis!|Side quest complete!|Sidouppdrag klart!|ภารกิจเสริมสำเร็จ!
+Uusi sivutehtävä: {0}|New side quest: {0}|Nytt sidouppdrag: {0}|ภารกิจเสริมใหม่: {0}
+Kraak! Minulla on sinulle pieni tehtävä: {0}. Palkkio: {1}. J vaihtaa tehtävän.|Kraak! I have a small task for you: {0}. Reward: {1}. Press J for another one.|Kraak! Jag har ett litet uppdrag åt dig: {0}. Belöning: {1}. Tryck J för att byta uppdrag.|กร๊าก! ฉันมีงานเล็ก ๆ ให้คุณ: {0} รางวัล: {1} กด J เพื่อเปลี่ยนภารกิจ
+Palkkio: {0}|Reward: {0}|Belöning: {0}|รางวัล: {0}
+Paina J uudelleen, niin tehtävä vaihtuu|Press J again to change the quest|Tryck J igen för att byta uppdrag|กด J อีกครั้งเพื่อเปลี่ยนภารกิจ
+Tehtävä on toisella alueella|The quest is in another area|Uppdraget är i ett annat område|ภารกิจอยู่ในพื้นที่อื่น
+J vaihtaa|J changes it|J byter|กด J เพื่อเปลี่ยน
+Valopylväs {0}|Pillar of light {0}|Ljuspelare {0}|ลำแสง{0}
+Metsästä 3 sutta|Hunt 3 wolves|Jaga 3 vargar|ล่าหมาป่า 3 ตัว
+Susia liikkuu niityillä, etenkin öisin|Wolves roam the meadows, especially at night|Vargar rör sig på ängarna, särskilt på natten|หมาป่าอยู่ตามทุ่งหญ้า โดยเฉพาะตอนกลางคืน
+Kukista 2 metsäpeikkoa|Defeat 2 forest trolls|Besegra 2 skogstroll|ปราบโทรลล์ป่า 2 ตัว
+Peikkoja liikkuu niityillä, etenkin öisin|Trolls roam the meadows, especially at night|Troll rör sig på ängarna, särskilt på natten|โทรลล์อยู่ตามทุ่งหญ้า โดยเฉพาะตอนกลางคืน
+Kukista 2 hautasoturia|Defeat 2 barrow warriors|Besegra 2 gravkrigare|ปราบนักรบสุสาน 2 ตัว
+Hautasoturit vartioivat riimukiviä|Barrow warriors guard the runestones|Gravkrigare vaktar runstenarna|นักรบสุสานเฝ้าศิลารูน
+Kerää 9 marjaa|Gather 9 berries|Samla 9 bär|เก็บเบอร์รี่ 9 ลูก
+Poimi pensaista E-näppäimellä|Pick them from bushes with E|Plocka från buskar med E|กด E เพื่อเก็บจากพุ่มไม้
+Kaada 5 puuta|Fell 5 trees|Fäll 5 träd|โค่นต้นไม้ 5 ต้น
+Paina 1 ja lyö puuta kirveellä|Press 1 and hit a tree with the axe|Tryck 1 och hugg trädet med yxan|กด 1 แล้วใช้ขวานฟันต้นไม้
+Laita 2 ruokaa nuotiolla|Cook 2 meals at a campfire|Laga 2 måltider vid lägerelden|ทำอาหาร 2 อย่างที่กองไฟ
+Paina nuotion vieressä E|Press E next to a campfire|Tryck E bredvid lägerelden|กด E ข้างกองไฟ
+Etsi Kraakin kätkö|Find Kraak's stash|Hitta Kraaks gömma|ตามหาของที่กร๊ากซ่อนไว้
+Avaa raunioista arkku|Open a chest in the ruins|Öppna en kista i ruinerna|เปิดหีบในซากปรักหักพัง
+Arkkuja on vanhoissa raunioissa|There are chests in old ruins|Det finns kistor i gamla ruiner|มีหีบอยู่ในซากปรักหักพังเก่า
+Tee 3 vastaiskua|Make 3 counterattacks|Gör 3 motattacker|โจมตีสวนกลับ 3 ครั้ง
+Oikea nappi keltaisen merkin aikana|Right button during the yellow mark|Höger knapp vid gult märke|กดปุ่มขวาขณะมีสัญลักษณ์สีเหลือง
+Tee 3 lopetusliikettä|Make 3 finishing moves|Gör 3 avslutande attacker|ใช้ท่าปิดฉาก 3 ครั้ง
+Paina E, kun vihollinen horjuu|Press E when an enemy is staggered|Tryck E när en fiende vacklar|กด E เมื่อศัตรูเซ
+Kukista 3 zombia|Defeat 3 zombies|Besegra 3 zombier|ปราบซอมบี้ 3 ตัว
+Zombeja vaeltaa Mustassa metsässä|Zombies wander the Black Forest|Zombier vandrar i Svartskogen|ซอมบี้เดินอยู่ในป่าดำ
+Kukista 3 luusoturia|Defeat 3 bone warriors|Besegra 3 benkrigare|ปราบนักรบกระดูก 3 ตัว
+Luusotureita vaeltaa Mustassa metsässä|Bone warriors wander the Black Forest|Benkrigare vandrar i Svartskogen|นักรบกระดูกเดินอยู่ในป่าดำ
+Kukista 2 varjohämähäkkiä|Defeat 2 shadow spiders|Besegra 2 skuggspindlar|ปราบแมงมุมเงา 2 ตัว
+Varo niiden sylkeä|Beware of their spit|Akta dig för deras spott|ระวังพิษที่พวกมันพ่น
+Kukista 3 yetiä|Defeat 3 yetis|Besegra 3 yetier|ปราบเยติ 3 ตัว
+Yetit vaeltavat Huurremaan lumilla|Yetis wander the snows of Frostland|Yetier vandrar i Frostlandets snö|เยติเดินอยู่บนหิมะในดินแดนน้ำแข็ง
+Kukista 2 jäägolemia|Defeat 2 ice golems|Besegra 2 isgolemer|ปราบโกเลมน้ำแข็ง 2 ตัว
+Golemit vartioivat huurrekiviä|Golems guard the frost stones|Golemer vaktar froststenarna|โกเลมเฝ้าศิลาน้ำแข็ง
+Kukista 3 jäälepakkoa|Defeat 3 ice bats|Besegra 3 isfladdermöss|ปราบค้างคาวน้ำแข็ง 3 ตัว
+Jousi auttaa lentäviä vastaan|A bow helps against flying enemies|En båge hjälper mot flygande fiender|ธนูช่วยสู้กับศัตรูที่บินได้
+Kukista 3 suolimaa|Defeat 3 marsh slimes|Besegra 3 kärrslem|ปราบสไลม์บึง 3 ตัว
+Iso lima hajoaa kahdeksi pieneksi|A big slime splits into two small ones|Ett stort slem delar sig i två små|สไลม์ตัวใหญ่จะแตกเป็นตัวเล็กสองตัว
+Kukista 2 suonoitaa|Defeat 2 marsh witches|Besegra 2 kärrhäxor|ปราบแม่มดบึง 2 ตัว
+Väistä niiden taikoja ja mene lähelle|Dodge their spells and get close|Undvik deras trollformler och gå nära|หลบเวทมนตร์แล้วเข้าไปใกล้
+Kukista 2 rämeenliskoa|Defeat 2 bog lizards|Besegra 2 myrödlor|ปราบกิ้งก่าบึง 2 ตัว
+Liskot liikkuvat suon reunoilla|The lizards roam the edges of the marsh|Ödlorna rör sig i kärrets utkanter|กิ้งก่าอยู่ตามขอบบึง
+Kukista 3 laavakoiraa|Defeat 3 lava hounds|Besegra 3 lavahundar|ปราบสุนัขลาวา 3 ตัว
+Laavakoirat ovat nopeita, väistä ajoissa|Lava hounds are fast, dodge in time|Lavahundar är snabba, undvik i tid|สุนัขลาวาเร็วมาก หลบให้ทัน
+Kukista 3 tulipirua|Defeat 3 fire imps|Besegra 3 eldimpar|ปราบภูตไฟ 3 ตัว
+Kukista 2 tuhkaskorpionia|Defeat 2 ash scorpions|Besegra 2 askskorpioner|ปราบแมงป่องเถ้า 2 ตัว
+Kierrä niiden sivulle|Circle around to their side|Gå runt till sidan av dem|อ้อมไปด้านข้างของพวกมัน
+Kukista 2 kristallihirveä|Defeat 2 crystal elks|Besegra 2 kristallälgar|ปราบกวางคริสตัล 2 ตัว
+Väistä niiden rynnäkköä sivulle|Dodge their charge sideways|Undvik deras anfall åt sidan|หลบการพุ่งชนไปด้านข้าง
+Kukista 3 virvatulta|Defeat 3 will-o'-wisps|Besegra 3 irrbloss|ปราบดวงไฟผี 3 ดวง
+Kukista 2 kidevartijaa|Defeat 2 crystal wardens|Besegra 2 kristallväktare|ปราบผู้พิทักษ์คริสตัล 2 ตัว
+Ne lyövät hitaasti mutta kovaa|They hit slowly but hard|De slår långsamt men hårt|พวกมันโจมตีช้าแต่แรง
+Kukista 2 kasvotonta|Defeat 2 of the Faceless|Besegra 2 ansiktslösa|ปราบไร้หน้า 2 ตัว
+Pidä lyhty mukana ja selusta suojassa|Keep your lantern with you and watch your back|Ha lyktan med dig och skydda ryggen|พกตะเกียงไว้และระวังหลัง
+Kukista 3 ryömijää|Defeat 3 crawlers|Besegra 3 krälare|ปราบสิ่งคลาน 3 ตัว
+Ne hyppäävät kimppuusi kaukaa|They leap at you from afar|De hoppar på dig på långt håll|พวกมันกระโจนใส่คุณจากระยะไกล
+Kukista 3 varjoa|Defeat 3 shades|Besegra 3 skuggor|ปราบเงา 3 ตน
 `;
 const IDX={en:0,sv:1,th:2};let lang='en';try{const l=localStorage.getItem('pp-lang');if(l&&(l==='fi'||IDX[l]!==undefined))lang=l}catch(e){}
 const EX=new Map(),PAT=[],SEG=[];

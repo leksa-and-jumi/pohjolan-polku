@@ -69,6 +69,7 @@ Viimeisimmät versiot: peli `1798031965-0578`, studio `1797669330-b183`.
   - lopetusliike E horjuvaan viholliseen; pomo horjuu kolmesta vastaiskusta
   - puut muuttuvat harvaksi rasteriksi, kun ne jäävät taistelussa kameran eteen (`puuPeiteU`, `src/world.js`)
 - Ruoanlaitto (`src/ruoka.js`): nuotion vieressä E, kuusi ateriaa. Ateria parantaa ja antaa 4–6 minuutin hyödyn, yksi kerrallaan. Nälkää ei ole. Q syö parhaan aterian, tai raakaa ruokaa, jos ateria vaikuttaa jo.
+- Sivutehtävät (`src/sivut.js`): Kraak antaa yhden pienen tehtävän kerrallaan (28 erilaista, alueen mukaan), kun vasara on tehty. Palkkio on tavaraa tai aterioita. J vaihtaa tehtävän.
 - Kielet: fi, en, sv, th.
 
 ## Keskeneräistä ja ideoita
