@@ -82,6 +82,7 @@
 <li><kbd>1 2 3 4</kbd></li><li>Kirves · miekka · vasara · jousi (sama numero uudelleen: nyrkit)</li>
 <li><kbd>Rulla</kbd> <kbd>R</kbd> <kbd>T G</kbd> <kbd>X</kbd></li><li>Vasaralla: valitse osa · käännä · kerros ylös/alas · pura</li>
 <li><kbd>E</kbd> <kbd>Q</kbd></li><li>Poimi, laita ruokaa nuotiolla, nuku sängyssä, uhraa, avaa portti · syö</li>
+<li><kbd>M</kbd></li><li>Kartta: tärkeät paikat, portaalit ja tavoite</li>
 <li><kbd>J</kbd></li><li>Vaihda sivutehtävä</li>
 </ul>
 <div class="row"><button id="setback">Takaisin</button></div>
@@ -97,7 +98,7 @@
 <div id="quest" class="pn"><h2>Tehtävä</h2><p id="qt"></p><p id="qp"></p><div id="sivu" hidden><h3>Sivutehtävä</h3><p id="sivut"></p><p id="sivup"></p><p id="sivur"></p></div><p id="tod"></p></div>
 <div id="raven" class="pn" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 26c4-9 12-14 22-13l6-3-2 5c3 2 4 5 2 8l-6-1-8 9-3-5-11 0Z" fill="#17171c"/><circle cx="29" cy="15" r="1.6" fill="#e6b65c"/></svg><div><b>Kraak, korppi</b><p id="rvt"></p><small>H ohittaa</small></div></div>
 </div>
-<div id="compass" class="pn" hidden><span id="arrow">▲</span><b id="cdist"></b></div>
+<div id="compass" class="pn" hidden><span id="arrow">▲</span><b id="cdist"></b><small>M kartta</small></div>
 <div id="bars" class="pn"><label>Terveys<i><b id="hpb"></b></i></label><label>Kestävyys<i><b id="stb"></b></i></label><span id="status"></span></div>
 <div id="keski"><div id="prompt" class="pn" hidden></div><div id="bossbar" hidden><span id="bossname"></span><i><b id="bossjalki"></b><b id="bossfill"></b></i></div><div id="buildbar" hidden></div></div>
 <div id="hotbar">
@@ -120,6 +121,9 @@
 <div class="fbarw"><div id="fbar"></div></div><p id="fstat" class="fst"></p>
 <div class="frow"><span>Tähtirauta valmiina</span><b id="fout">0</b><button id="ftake">Ota tähtirauta</button></div>
 <p class="have" id="fhave"></p><p class="have">Yksi tähtimalmi sulaa kolmella puulla. Uuniin mahtuu 10 malmia ja 20 puuta.</p></div></div></div>
+<div id="kartta" class="ikkuna" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="top"><h2 id="ktitle">Kartta</h2><button id="ksulje" class="alt">Sulje (M)</button></div><div class="vieritys">
+<div id="kkuva"><canvas id="kcv" width="900" height="900" aria-hidden="true"></canvas><div id="kmerkit"></div></div>
+<div id="ksivu"><div id="ktehtava"><h3>Tehtävä</h3><b id="ktav"></b><p id="ktavp"></p><p id="ktavm"></p></div><div id="kmaat"></div></div></div></div></div>
 <div id="fade"></div><div id="verho"></div>
 <div id="over" hidden><div class="pn paneeli"><span class="helat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="vieritys"><h2 id="oh"></h2><p id="op"></p><button id="ob">Jatka</button><div id="pausex" hidden><h3 class="sec">Vaikeustaso</h3><div id="pdiff" class="diffs"></div><h3 class="sec">Grafiikka</h3><div id="pgfx" class="diffs gfx"></div><small id="pgfxmsg" class="warn" hidden></small><h3 class="sec">Kamera</h3><div id="ptkam" class="diffs"></div><h3 class="sec">Äänet</h3><div id="paani" class="aanet"></div><div id="devx" hidden><h3 class="sec">Tekijän pikamatka</h3><div id="devj" class="diffs lang"></div></div><button id="pquit" class="alt">Tallenna ja lopeta</button></div></div></div></div>
 
@@ -148,6 +152,7 @@
 <script src="src/taistelu.js"></script>
 <script src="src/ruoka.js"></script>
 <script src="src/sivut.js"></script>
+<script src="src/kartta.js"></script>
 <script src="src/loop.js"></script>
 <script src="src/net.js"></script>
 <script src="src/main.js"></script>

@@ -580,7 +580,7 @@ Kukista Kuilun Silmä|Defeat the Eye of the Abyss|Besegra Avgrundens öga|ปร
 Viimeinen taistelu|The final battle|Den sista striden|การต่อสู้ครั้งสุดท้าย
 Peli läpäisty!|Game completed!|Spelet klart!|ผ่านเกมแล้ว!
 Voit jatkaa seikkailua vapaasti|You can keep adventuring freely|Du kan fortsätta äventyra fritt|คุณผจญภัยต่อได้อย่างอิสระ
-Kristallilaakso! Violetit kristallikivet ovat kiderautaa – tarvitset tulikirveen. Kristallihirvet ja virvatulet pudottavat kidettä. Laakson keskellä on kristallikehä, jossa Kristallikolossi nukkuu.|The Crystal Vale! Violet crystal rocks are crystal iron – you need a fire axe. Crystal elks and wisps drop crystal shards. In the middle of the valley is a crystal circle where the Crystal Colossus sleeps.|Kristalldalen! Violetta kristallstenar är kristalljärn – du behöver en eldyxa. Kristallälgar och irrbloss tappar kristallskärvor. Mitt i dalen finns en kristallring där Kristallkolossen sover.|หุบเขาคริสตัล! หินคริสตัลสีม่วงคือเหล็กคริสตัล – เจ้าต้องใช้ขวานไฟ กวางคริสตัลและดวงไฟผีดรอปเศษคริสตัล กลางหุบเขามีวงคริสตัลที่ยักษ์คริสตัลหลับอยู่
+Kristallilaakso! Violetit kristallikivet ovat kiderautaa – tarvitset tulikirveen. Kristallihirvet ja virvatulet pudottavat kidettä. Kristallikolossi nukkuu kristallikehässä: seuraa korkeaa violettia valoa. Paina M, niin näet kartan.|The Crystal Vale! Violet crystal rocks are crystal iron – you need a fire axe. Crystal elks and wisps drop crystal shards. The Crystal Colossus sleeps in the crystal circle: follow the tall violet light. Press M to see the map.|Kristalldalen! Violetta kristallstenar är kristalljärn – du behöver en eldyxa. Kristallälgar och irrbloss tappar kristallskärvor. Kristallkolossen sover i kristallringen: följ det höga violetta ljuset. Tryck M för att se kartan.|หุบเขาคริสตัล! หินคริสตัลสีม่วงคือเหล็กคริสตัล – เจ้าต้องใช้ขวานไฟ กวางคริสตัลและดวงไฟผีดรอปเศษคริสตัล ยักษ์คริสตัลหลับอยู่ในวงคริสตัล: ตามแสงสีม่วงที่สูงเสียดฟ้าไป กด M เพื่อดูแผนที่
 Kolme vartijakristallia suojaa kolossin unta. Iske niitä tuliaseella E-näppäimellä, niin kolossi herää.|Three guardian crystals protect the colossus's sleep. Strike them with a fire weapon using E and the colossus will awaken.|Tre väktarkristaller skyddar kolossens sömn. Slå på dem med ett eldvapen med E så vaknar kolossen.|คริสตัลผู้พิทักษ์สามก้อนปกป้องการหลับของยักษ์ ฟาดด้วยอาวุธไฟโดยกด E แล้วยักษ์จะตื่น
 Kiderautaa! Siitä taotaan Pohjolan vahvimmat aseet ja haarniska.|Crystal iron! It forges the strongest weapons and armor in Pohjola.|Kristalljärn! Av det smids Pohjolas starkaste vapen och rustning.|เหล็กคริสตัล! ใช้ตีอาวุธและเกราะที่แข็งแกร่งที่สุดในโปห์โยลา
 Kraak! Kristallikolossi murtui! Musta portaali vie Kuiluun – viimeiseen paikkaan.|Kraak! The Crystal Colossus shattered! The black portal leads to the Abyss – the last place.|Kraak! Kristallkolossen krossades! Den svarta portalen leder till Avgrunden – den sista platsen.|กราก! ยักษ์คริสตัลแตกสลายแล้ว! ประตูมิติสีดำพาไปสู่ห้วงลึก – สถานที่สุดท้าย
@@ -786,6 +786,35 @@ Pidä lyhty mukana ja selusta suojassa|Keep your lantern with you and watch your
 Kukista 3 ryömijää|Defeat 3 crawlers|Besegra 3 krälare|ปราบสิ่งคลาน 3 ตัว
 Ne hyppäävät kimppuusi kaukaa|They leap at you from afar|De hoppar på dig på långt håll|พวกมันกระโจนใส่คุณจากระยะไกล
 Kukista 3 varjoa|Defeat 3 shades|Besegra 3 skuggor|ปราบเงา 3 ตน
+M kartta|M map|M karta|M แผนที่
+Kartta|Map|Karta|แผนที่
+Sulje (M)|Close (M)|Stäng (M)|ปิด (M)
+Kartta: tärkeät paikat, portaalit ja tavoite|Map: important places, portals and your goal|Karta: viktiga platser, portaler och målet|แผนที่: สถานที่สำคัญ ประตูมิติ และเป้าหมาย
+Tuntematon maa|Unknown land|Okänt land|ดินแดนที่ไม่รู้จัก
+Olet täällä|You are here|Du är här|คุณอยู่ที่นี่
+Löydetty|Discovered|Upptäckt|ค้นพบแล้ว
+Ei vielä löydetty|Not discovered yet|Inte upptäckt än|ยังไม่ค้นพบ
+Kukistettu|Defeated|Besegrad|ปราบแล้ว
+Suljettu|Closed|Stängd|ปิดอยู่
+Lukossa|Locked|Låst|ล็อกอยู่
+Herätetty|Awakened|Väckt|ปลุกแล้ว
+Portaali: {0}|Portal: {0}|Portal: {0}|ประตูมิติ: {0}
+Vuoripeikon alttari|Mountain Troll's altar|Bergstrollets altare|แท่นบูชาโทรลล์ภูเขา
+Mustan metsän portti|Black Forest gate|Svartskogens port|ประตูป่าดำ
+Varjojarlin alttari|Shadow Jarl's altar|Skuggjarlens altare|แท่นบูชาจาร์ลเงา
+Huurrekivi|Frost stone|Froststen|ศิลาน้ำแข็ง
+Jäätorni|Ice tower|Istornet|หอคอยน้ำแข็ง
+Kellotorni|Bell tower|Klocktornet|หอระฆัง
+Tulilinnun pesä|Firebird's nest|Eldfågelns bo|รังนกเพลิง
+Kristallikehä|Crystal circle|Kristallringen|วงคริสตัล
+Sydänten alttari|Altar of Hearts|Hjärtanas altare|แท่นบูชาแห่งหัวใจ
+{0} m · merkitty karttaan kehällä|{0} m · marked with a ring on the map|{0} m · markerat med en ring på kartan|{0} ม. · มีวงกลมบอกไว้บนแผนที่
+{0} · mene ensin portaaliin|{0} · go to the portal first|{0} · gå först till portalen|{0} · ไปที่ประตูมิติก่อน
+Kukista Varjojarl Mustassa metsässä. Sinisenä hehkuva portaali aukeaa sen alttarin viereen.|Defeat the Shadow Jarl in the Black Forest. A glowing blue portal opens beside its altar.|Besegra Skuggjarlen i Svartskogen. En blått glödande portal öppnas bredvid altaret.|ปราบจาร์ลเงาในป่าดำ ประตูมิติสีฟ้าจะเปิดขึ้นข้างแท่นบูชา
+Kukista Jäälohikäärme Huurremaassa. Vihreä portaali aukeaa jäätornin lähelle.|Defeat the Ice Dragon in Frostland. A green portal opens near the ice tower.|Besegra Isdraken i Frostlandet. En grön portal öppnas nära istornet.|ปราบมังกรน้ำแข็งในดินแดนน้ำแข็ง ประตูมิติสีเขียวจะเปิดใกล้หอคอยน้ำแข็ง
+Kukista Suon Vanhus Usvasuolla. Punainen portaali aukeaa kellotornin lähelle.|Defeat the Elder of the Marsh in the Mist Marsh. A red portal opens near the bell tower.|Besegra Kärrets Gamle i Dimkärret. En röd portal öppnas nära klocktornet.|ปราบผู้เฒ่าแห่งบึงในบึงหมอก ประตูมิติสีแดงจะเปิดใกล้หอระฆัง
+Kukista Tulilintu Tuhkamaassa. Violetti portaali aukeaa tulivuoren pesän lähelle.|Defeat the Firebird in Ashland. A violet portal opens near the nest on the volcano.|Besegra Eldfågeln i Asklandet. En violett portal öppnas nära boet på vulkanen.|ปราบนกเพลิงในดินแดนเถ้าถ่าน ประตูมิติสีม่วงจะเปิดใกล้รังบนภูเขาไฟ
+Kukista Kristallikolossi Kristallilaaksossa. Musta portaali aukeaa kristallikehän lähelle.|Defeat the Crystal Colossus in the Crystal Vale. A black portal opens near the crystal circle.|Besegra Kristallkolossen i Kristalldalen. En svart portal öppnas nära kristallringen.|ปราบยักษ์คริสตัลในหุบเขาคริสตัล ประตูมิติสีดำจะเปิดใกล้วงคริสตัล
 `;
 const IDX={en:0,sv:1,th:2};let lang='en';try{const l=localStorage.getItem('pp-lang');if(l&&(l==='fi'||IDX[l]!==undefined))lang=l}catch(e){}
 const EX=new Map(),PAT=[],SEG=[];

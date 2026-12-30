@@ -183,7 +183,7 @@ function hud(){
   $('hpb').style.width=P.hp+'%';$('stb').style.width=P.st+'%';$('bars').classList.toggle('matala',P.hp>0&&P.hp<30);
   const s=qi+'|'+Q[qi].p();if(s!==lastHud){lastHud=s;$('qt').textContent=Q[qi].t;$('qp').textContent=Q[qi].p()}
   sivuNayta();
-  const tg=Q[qi].target&&Q[qi].target();
+  const tg=reittiKohde(Q[qi].target&&Q[qi].target());
   if(tg){const dx=tg.x-P.x,dz=tg.z-P.z,rel=Math.atan2(dx,dz)-cam.yaw;$('arrow').style.transform=`rotate(${-rel}rad)`;$('cdist').textContent=Math.round(Math.hypot(dx,dz))+' m';$('compass').hidden=false}else $('compass').hidden=true;
   let bb=null;for(const e of enemies)if(e.def.boss&&!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<90)bb=e;
   $('bossbar').hidden=!bb;if(bb){$('bossbar').classList.toggle('raivo',!!bb.enraged);$('bossname').textContent=bb.def.n+(bb.enraged?' · raivoissaan':'');$('bossfill').style.width=$('bossjalki').style.width=(bb.hp/bb.max*100)+'%'}

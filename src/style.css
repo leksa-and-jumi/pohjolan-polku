@@ -311,7 +311,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 hr.solmu{border:0;height:30px;margin:22px auto 16px;background:url(../assets/kuvat/ui/koriste-1.webp) center/contain no-repeat}
 
 /* --- Napit --- */
-#menu button,#over button,#craft button,#furn button,#sclose{position:relative;font:700 18px/1.2 var(--serif);letter-spacing:.01em;text-transform:none;color:var(--luu);
+#menu button,#over button,#craft button,#furn button,#sclose,#kartta button{position:relative;font:700 18px/1.2 var(--serif);letter-spacing:.01em;text-transform:none;color:var(--luu);
   padding:11px 28px;min-height:48px;cursor:pointer;border-radius:4px;text-shadow:0 1px 2px #000;
   /* tavallinen nappi: tumma tammilankku, niitit päissä */
   background:var(--niitti) left 9px center/9px 9px no-repeat,var(--niitti) right 9px center/9px 9px no-repeat,
@@ -327,12 +327,12 @@ hr.solmu{border:0;height:30px;margin:22px auto 16px;background:url(../assets/kuv
     linear-gradient(rgba(12,10,8,.42),rgba(12,10,8,.42)),url(../assets/kuvat/ui/rauta.jpg) 50% 50%/240px;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 1px 0 1px rgba(255,214,160,.14),inset 0 -18px 22px -12px rgba(var(--hiillos),.62),
     0 0 0 1px #000,0 2px 0 1px #000,0 6px 14px rgba(0,0,0,.55),0 0 22px -8px rgba(var(--hiillos),.4)}
-#menu button:hover,#over button:hover,#craft button:hover,#furn button:hover,#sclose:hover{color:#fff6e6;border-color:#6a3d18;
+#menu button:hover,#over button:hover,#craft button:hover,#furn button:hover,#sclose:hover,#kartta button:hover{color:#fff6e6;border-color:#6a3d18;
   box-shadow:inset 0 1px 0 rgba(255,226,186,.14),inset 0 -2px 0 rgba(0,0,0,.45),inset 0 -16px 22px -12px rgba(var(--hiillos),.5),0 0 18px -4px rgba(var(--hiillos),.45),0 2px 0 #000,0 4px 10px rgba(0,0,0,.45)}
 #menu button:not(.alt):hover,#over button:not(.alt):hover,#craft button:not(.alt):hover,#furn button:not(.alt):hover{border-color:#c0874a;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 1px 0 1px rgba(255,214,160,.18),inset 0 -20px 26px -14px rgba(var(--hiillos),.8),0 0 24px -4px rgba(var(--hiillos),.55),0 2px 0 #000,0 6px 14px rgba(0,0,0,.55)}
-#menu button:active,#over button:active,#craft button:active,#furn button:active,#sclose:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.75),inset 0 -10px 18px -12px rgba(var(--hiillos),.55),0 0 0 #000}
-#menu button:focus-visible,#over button:focus-visible,#craft button:focus-visible,#furn button:focus-visible,#sclose:focus-visible{outline:2px solid #ffd08a;outline-offset:3px}
+#menu button:active,#over button:active,#craft button:active,#furn button:active,#sclose:active,#kartta button:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.75),inset 0 -10px 18px -12px rgba(var(--hiillos),.55),0 0 0 #000}
+#menu button:focus-visible,#over button:focus-visible,#craft button:focus-visible,#furn button:focus-visible,#sclose:focus-visible,#kartta button:focus-visible{outline:2px solid #ffd08a;outline-offset:3px}
 #menu button:disabled,#over button:disabled,#craft button:disabled,#furn button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:0 2px 0 #000}
 #menu button.danger,#over button.danger{color:#ffc4b0}
 #menu button.danger:hover,#over button.danger:hover{border-color:#7a2414;box-shadow:inset 0 -16px 22px -12px rgba(220,60,30,.55),0 0 18px -4px rgba(220,60,30,.5),0 2px 0 #000}
@@ -507,3 +507,48 @@ hr.solmu{border:0;height:30px;margin:22px auto 16px;background:url(../assets/kuv
 #sarja.isku b{animation:sarjaisku .22s ease-out}
 @keyframes sarjaisku{from{transform:scale(1.45)}}
 @media (prefers-reduced-motion:reduce){.uhka::before,#sarja.isku b{animation:none!important}}
+
+/* --- Kartta (M, src/kartta.js) --- */
+#compass small{font:16px/1 var(--serif);color:var(--luu2);padding-left:10px;border-left:1px solid rgba(255,226,186,.22)}
+#kartta{--kk:min(calc(100vh - 192px),600px,calc(100vw - 390px))}
+#kartta>.paneeli{width:auto;max-width:100%}
+#kartta .top button{padding:9px 24px;min-height:44px;font-size:17px}
+#kartta .vieritys{display:grid;grid-template-columns:var(--kk) 272px;gap:20px}
+#kkuva{position:relative;width:var(--kk);height:var(--kk);border-radius:3px;box-shadow:0 0 0 2px #17100a,0 0 0 4px #6b4c2a,0 6px 18px rgba(0,0,0,.7)}
+#kcv{display:block;width:100%;height:100%;border-radius:3px}
+#kmerkit{position:absolute;inset:0;overflow:hidden}
+.kmk{position:absolute;width:0;height:0;z-index:1}
+.kmk i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid #1a100a;background:#e8d6ae;box-shadow:0 0 0 1.5px rgba(255,236,200,.75),0 2px 5px rgba(0,0,0,.7)}
+.kmk span{position:absolute;top:14px;left:0;transform:translateX(-50%);white-space:nowrap;text-align:center;padding:1px 7px 2px;border-radius:3px;font:700 16px/1.2 var(--serif);color:#fbf1da;background:rgba(18,12,7,.82)}
+.kmk span small{display:block;font:400 14px/1.15 var(--serif);color:#e0d2b2}
+.kmk.yla span{top:auto;bottom:14px}
+.kmk.vas span{left:12px;transform:translateX(-100%)}.kmk.oik span{left:-12px;transform:none}
+.kmk.pomo i{background:radial-gradient(circle,#ffd9a0 0 3px,#c8301c 4px)}
+.kmk.portaali i{border-radius:50%;background:radial-gradient(circle,#fff 0 2px,var(--vari) 6px);box-shadow:0 0 0 1.5px rgba(255,236,200,.75),0 0 12px 3px var(--vari)}
+.kmk.kivi i{background:#7fe6ff;border-radius:3px;transform:rotate(45deg) scale(.8)}
+.kmk.paikka i{background:#a5743c;border-radius:3px}
+.kmk.sanky i{background:#6fae5a}
+.kmk.kaveri i{background:#58a8ff;transform:scale(.8)}
+.kmk.ohi i{filter:grayscale(.75) brightness(.72);box-shadow:0 0 0 1.5px rgba(255,236,200,.4)}
+.kmk.ohi span{color:#d8cbb0}
+.kmk.alue{width:auto;height:auto;transform:translate(-50%,0);z-index:0;font:700 17px/1 var(--kapiteeli);letter-spacing:.06em;color:#efe2c4;text-shadow:0 0 4px #000,0 1px 3px #000;white-space:nowrap}
+.kmk.tavoite{z-index:2;pointer-events:none}
+.kmk.tavoite::before{content:'';position:absolute;left:-24px;top:-24px;width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:3px solid #ffb54a;box-shadow:0 0 10px rgba(255,150,40,.9),inset 0 0 8px rgba(255,150,40,.6);animation:ktav 1.6s ease-in-out infinite}
+@keyframes ktav{50%{transform:scale(1.22);opacity:.65}}
+@media (prefers-reduced-motion:reduce){.kmk.tavoite::before{animation:none}}
+.kmk.mina{z-index:3}
+.kmk.mina svg{position:absolute;left:-15px;top:-15px;width:30px;height:30px;filter:drop-shadow(0 1px 3px #000)}
+.kmk.mina path{fill:#fff4d8;stroke:#2a1408;stroke-width:2;stroke-linejoin:round}
+.klukko{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12%;text-align:center;background:rgba(10,7,4,.5)}
+.klukko b{font:700 28px/1.1 var(--kapiteeli);color:#efdcb8}.klukko span{font:18px/1.45 var(--serif);color:var(--luu)}
+#ksivu{display:flex;flex-direction:column;gap:14px;min-width:0}
+#ktehtava{padding:10px 14px 12px;border-radius:4px;background:rgba(0,0,0,.34);box-shadow:inset 0 1px 4px rgba(0,0,0,.7)}
+#ktehtava h3{margin:0 0 4px;font:700 16px/1.2 var(--kapiteeli);color:var(--pronssi)}
+#ktehtava b{font:700 18px/1.25 var(--serif)}#ktehtava p{margin:4px 0 0;font:16px/1.35 var(--serif);color:var(--luu2)}
+#ktehtava #ktavm{color:#ffc27a}#ktehtava p:empty{display:none}
+#kmaat{display:grid;gap:7px}
+#kmaat button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:44px;padding:8px 22px;text-align:left}
+#kmaat button b{font:700 17px/1.2 var(--serif)}#kmaat button small{font:400 14px/1.2 var(--serif);color:var(--luu2);text-align:right}
+#kmaat button.on{border-color:#d89a4e;box-shadow:0 0 0 1px #d89a4e,0 0 14px rgba(var(--hiillos),.4)}
+@media (max-width:820px){#kartta{--kk:min(calc(100vw - 84px),600px)}#kartta .vieritys{grid-template-columns:var(--kk)}}
+@media (max-width:560px){.kmk span{font-size:14px}#compass small{display:none}}
