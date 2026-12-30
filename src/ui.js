@@ -65,7 +65,7 @@ const TIPS={
   item_tahtimalmi:'Tähtimalmia! Se pitää sulattaa ennen kuin siitä saa tähtirautaa. Rakenna vasaralla sulatusuuni (50 kiveä, 20 puuta), laita siihen malmia ja puuta, ja odota.',
   build_furnace:'Sulatusuuni! Paina sen vieressä E. Laita sisään tähtimalmia (enintään 10) ja puuta (enintään 20). Yksi malmi sulaa kolmella puulla.',
   furnace:'Kun uunissa on malmia ja puuta, tuli syttyy ja malmi sulaa tähtiraudaksi. Uuni toimii, vaikka kävelisit pois.',
-  w5:'Kristallilaakso! Violetit kristallikivet ovat kiderautaa – tarvitset tulikirveen. Kristallihirvet ja virvatulet pudottavat kidettä. Laakson keskellä on kristallikehä, jossa Kristallikolossi nukkuu.',
+  w5:'Kristallilaakso! Violetit kristallikivet ovat kiderautaa – tarvitset tulikirveen. Kristallihirvet ja virvatulet pudottavat kidettä. Kristallikolossi nukkuu kristallikehässä: seuraa korkeaa violettia valoa. Paina M, niin näet kartan.',
   guards:'Kolme vartijakristallia suojaa kolossin unta. Iske niitä tuliaseella E-näppäimellä, niin kolossi herää.',
   item_kiderauta:'Kiderautaa! Siitä taotaan Pohjolan vahvimmat aseet ja haarniska.',
   kill_boss6:'Kraak! Kristallikolossi murtui! Musta portaali vie Kuiluun – viimeiseen paikkaan.',
@@ -139,12 +139,13 @@ addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
   keys[e.code]=true;if(!running||e.repeat)return;
   const c=e.code;
-  if(craftOpen){if(furnOpen){if(c==='KeyE'||c==='Escape'||c==='Tab')closeFurn()}else if(storeOpen){if(c==='KeyE'||c==='Escape'||c==='Tab')closeStore()}else if(c==='Tab'||c==='KeyC'||c==='Escape'||(c==='KeyE'&&keittoB))closeCraft();return}
+  if(craftOpen){if(karttaAuki){if(c==='KeyM'||c==='Escape'||c==='Tab'||c==='KeyE')suljeKartta()}else if(furnOpen){if(c==='KeyE'||c==='Escape'||c==='Tab')closeFurn()}else if(storeOpen){if(c==='KeyE'||c==='Escape'||c==='Tab')closeStore()}else if(c==='Tab'||c==='KeyC'||c==='Escape'||(c==='KeyE'&&keittoB))closeCraft();return}
   if(c==='KeyP'||(c==='Escape'&&!locked)){if(!P.dead&&(!overOpen||paused))setPause(!paused);return}
   if(paused||overOpen||P.dead)return;
   if(c==='Tab'||c==='KeyC'){openCraft();return}
   if(c==='KeyH'&&rv.mode==='stay'){rv.t=rv.dur;return}
   if(c==='KeyJ'){sivuVaihda();return}
+  if(c==='KeyM'){avaaKartta();return}
   if(c==='KeyV'){taVaista(taSuunta());return}
   if(c==='Space'&&taVali())return;
   if(c==='Space'&&P.ground&&P.st>5&&!P.act){P.vy=7.5;P.ground=false;P.st-=5}
