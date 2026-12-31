@@ -27,3 +27,7 @@ assets/video/
 *.webm
 *.m4a
 *.wav
+
+# Avoin versio (Cloudflare): koottu julkaisu (sisältää Envato-äänet) ja wranglerin välitiedostot
+cloudflare/julkaisu/
+.wrangler/

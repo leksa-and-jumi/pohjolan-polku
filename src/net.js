@@ -39,7 +39,7 @@ function gearOn(v,gs){v.axe.visible=gs.tool==='axe';v.sword.visible=gs.tool==='s
 function mpStatus(){if(!mpRoom){$('mpinfo').hidden=true;return}const n=mpRoom.peers().filter(p=>p.kind==='viewer').length;$('mpinfo').hidden=false;$('mpinfo').innerHTML='';const b=document.createElement('b');b.textContent='Peli '+mpCode;$('mpinfo').append(b,document.createTextNode(` · ${n} pelaaja${n===1?'':'a'} · Enter: viesti`))}
 async function startMP(code){$('mpmsg').textContent='Yhdistetään…';
   const nm=($('mpname').value||'').trim().slice(0,16)||'Viikinki';try{localStorage.setItem('pp-name',nm)}catch(e){}
-  let base=null;try{base=window.claude&&typeof window.claude.use==='function'?await window.claude.use('room'):null}catch(e){base=null}
+  let base=null;try{base=window.claude&&typeof window.claude.use==='function'?await window.claude.use('room'):await avoinHuone()}catch(e){base=null}
   if(!base){toast('Moninpeli ei ole käytettävissä tässä näkymässä. Pelaat yksin.');return}
   try{mpRoom=await base.join('pp-'+code.toLowerCase());mpCode=code;
     mpRoom.onPeers(ch=>{for(const p of ch.joined)if(!p.sameTab&&p.kind==='viewer')toast('Pelaaja liittyi peliin');for(const p of ch.left){for(const[k,g]of ghosts)if(g.ghost.o===p.peer){if(!g.dead){scene.remove(g.m.g);g.gone=true}ghosts.delete(k)}peerLists.delete(p.peer);const rm=remotes.get(p.peer);if(rm){scene.remove(rm.v.g);remotes.delete(p.peer);toast((rm.name||'Pelaaja')+' lähti')}}mpStatus()},()=>{mpRoom=null;mpStatus();toast('Yhteys moninpeliin katkesi')});

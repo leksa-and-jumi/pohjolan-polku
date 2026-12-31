@@ -444,6 +444,8 @@ Pelaaja liittyi peliin|A player joined the game|En spelare gick med i spelet|ม
 {0} lähti|{0} left|{0} lämnade|{0} ออกไปแล้ว
 Yhteys moninpeliin katkesi|The multiplayer connection was lost|Anslutningen till flerspelarläget bröts|การเชื่อมต่อผู้เล่นหลายคนขาดหาย
 Moninpeli {0} – kerro koodi kavereille!|Multiplayer {0} – tell your friends the code!|Flerspelare {0} – berätta koden för dina vänner!|ผู้เล่นหลายคน {0} – บอกรหัสให้เพื่อน!
+Luo peli ja kerro koodi kavereille. He avaavat saman sivun ja liittyvät koodilla. Anna koodi vain kavereille.|Create a game and give your friends the code. They open this same page and join with the code. Give the code only to friends.|Skapa ett spel och ge vännerna koden. De öppnar samma sida och går med med koden. Ge koden bara till vänner.|สร้างเกมแล้วบอกรหัสให้เพื่อน เพื่อนเปิดหน้านี้และเข้าร่วมด้วยรหัส บอกรหัสให้เพื่อนเท่านั้น
+Peli on täynnä.|The game is full.|Spelet är fullt.|เกมเต็มแล้ว
 Moninpeliin ei voitu liittyä. Pelaat yksin.|Could not join multiplayer. You are playing alone.|Kunde inte gå med i flerspelarläget. Du spelar ensam.|เข้าร่วมโหมดหลายผู้เล่นไม่ได้ คุณกำลังเล่นคนเดียว
 Kirjoita kaverisi antama koodi.|Type the code your friend gave you.|Skriv koden som din vän gav dig.|พิมพ์รหัสที่เพื่อนให้มา
 Pidä hiirtä painettuna ja vedä, jos kamera ei käänny|Hold the mouse button and drag if the camera doesn't turn|Håll musknappen nedtryckt och dra om kameran inte vrids|กดเมาส์ค้างแล้วลากถ้ากล้องไม่หมุน
