@@ -31,7 +31,7 @@ Päivitetty 2026-12-31. Tämä on lähtöpiste uudelle sessiolle tai agentille.
 
 **Mallistudio:** slug `41b9bf50-723d-41e4-a0bf-c82a94e860f4`. Blobikartta on tiedostossa `tools/mallistudio/blobit.json`. Blobit ovat artifaktikohtaisia, eli pelillä ja studiolla on eri blob-id:t.
 
-Viimeisimmät versiot: peli `1798626530-9e97`, studio `1797669330-b183`.
+Viimeisimmät versiot: peli `1798685570-1c6b`, studio `1797669330-b183`.
 
 ## Putket
 
@@ -70,6 +70,7 @@ Viimeisimmät versiot: peli `1798626530-9e97`, studio `1797669330-b183`.
   - puut muuttuvat harvaksi rasteriksi, kun ne jäävät taistelussa kameran eteen (`puuPeiteU`, `src/world.js`)
 - Ruoanlaitto (`src/ruoka.js`): nuotion vieressä E, kuusi ateriaa. Ateria parantaa ja antaa 4–6 minuutin hyödyn, yksi kerrallaan. Nälkää ei ole. Q syö parhaan aterian, tai raakaa ruokaa, jos ateria vaikuttaa jo.
 - Sivutehtävät (`src/sivut.js`): Kraak antaa yhden pienen tehtävän kerrallaan (28 erilaista, alueen mukaan), kun vasara on tehty. Palkkio on tavaraa tai aterioita. J vaihtaa tehtävän.
+- Loppupomo on Kuilun Kita (`boss7`, `kuilupeto.glb`), Ryömijän iso sukulainen. Sydänten alttari on 2 m saapumispaikasta (`W6TULO`, `VOIDALT` tiedostossa `src/core.js`). Portaali on kiinni taistelun ajan (`updKuiluPortaali`, `src/world.js`). Jos peli suljetaan kesken taistelun, Valon sydän palautuu tallennukseen. Kaverin kanssa testaamatta.
 - Kartta (`src/kartta.js`): M avaa. Jokaisella maailmalla on oma kartta, jossa näkyvät pomojen paikat, portaalit, sänky, kaverit ja tehtävän tavoite. Löytämätön maailma kertoo, miten sinne pääsee.
 - Kompassi ohjaa oikealle portaalille, jos tavoite on toisessa maailmassa (`reittiKohde`).
 - Kristallikehällä on korkea violetti valopylväs (`src/world.js`).
