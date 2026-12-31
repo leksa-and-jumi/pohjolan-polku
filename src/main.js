@@ -31,8 +31,8 @@ $('wsdel').onclick=()=>{if(!wsArm){wsArm=true;$('wsmsg').textContent='Paina uude
 const LANGS=[['en','English'],['fi','Suomi'],['sv','Svenska'],['th','ไทย']];
 function renderLangs(){const el=$('langs');el.innerHTML='';const cur=window.PPI?PPI.lang():'fi';for(const[k,n] of LANGS){const b=document.createElement('button');b.type='button';b.className='alt'+(k===cur?' on':'');b.setAttribute('aria-pressed',k===cur);b.lang=k;b.textContent=n;b.onclick=()=>{if(window.PPI)PPI.setLang(k);renderLangs();renderWorlds()};el.appendChild(b)}}
 $('setbtn').onclick=()=>{renderLangs();view('setv')};$('setback').onclick=()=>view('mainv');
-let DEV=false;(async()=>{try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;DEV=!!(u&&await u.isOwner());if(DEV){const J=[['Saari',SP],['Musta metsä',{x:ALT.x+6,z:ALT.z+6}],['Huurremaa',W2SP],['Usvasuo',W3SP],['Tuhkamaa',W4SP],['Kristallilaakso',W5SP],['Kuilu',W6SP]];const el=$('devj');el.innerHTML='';
-    for(const[n,p]of J){const b=document.createElement('button');b.type='button';b.className='alt';b.textContent=n;b.onclick=()=>{closeOver();paused=false;teleport({x:p.x,z:p.z,yaw:0});setTimeout(lock,700)};el.appendChild(b)}}}catch(e){DEV=false}})();
+let DEV=false;(async()=>{try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;DEV=!!(u&&await u.isOwner());if(DEV){const J=[['Saari',SP],['Musta metsä',{x:ALT.x+6,z:ALT.z+6}],['Huurremaa',W2SP],['Usvasuo',W3SP],['Tuhkamaa',W4SP],['Kristallilaakso',W5SP],['Kuilu',portal6b]];const el=$('devj');el.innerHTML='';
+    for(const[n,p]of J){const b=document.createElement('button');b.type='button';b.className='alt';b.textContent=n;b.onclick=()=>{closeOver();paused=false;teleport({x:p.x,z:p.z,yaw:p.yaw||0});setTimeout(lock,700)};el.appendChild(b)}}}catch(e){DEV=false}})();
 $('pquit').onclick=()=>{save();$('pquit').textContent='Tallennetaan…';$('pquit').disabled=true;setTimeout(()=>{try{location.reload()}catch(e){}},200)};
 RUINS.forEach(buildRuin);
 renderWorlds();$('newworld').disabled=false;

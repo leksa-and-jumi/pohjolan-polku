@@ -375,7 +375,7 @@ const portal1=makePortal(PORT1,Math.atan2(ALT.x-PORT1.x,ALT.z-PORT1.z)),portal2=
 {const g=new T.Group();g.position.set(TOWER.x,H(TOWER.x,TOWER.z),TOWER.z);scene.add(g);const im=new T.MeshStandardMaterial({color:col('#9fd8ff'),emissive:col('#2a6aff'),emissiveIntensity:.5,roughness:.15,metalness:.1,transparent:true,opacity:.92});
   for(let k=0;k<14;k++){const a=rnd()*TAU,r=k===0?0:4+rnd()*14,h=k===0?70:15+rnd()*30;const sp=new T.Mesh(new T.ConeGeometry(k===0?7:1.5+rnd()*2.5,h,6),im);sp.position.set(Math.cos(a)*r,h/2-2.5,Math.sin(a)*r);sp.rotation.z=(rnd()-.5)*.25;sp.castShadow=true;g.add(sp)}
   const L=new T.PointLight(col('#4fa8ff'),3,60,1.2);L.position.y=30;g.add(L)}
-let tpCd=0,visitedW2=false,towerOpen=false,visitedW3=false,boss4=null,boss4Dead=false,hasClapper=false,bellSwing=0,visitedW4=false,boss5=null,boss5Dead=false,lavaAcc=0,visitedW5=false,visitedW6=false,boss6=null,boss6Dead=false,boss7=null,boss7Dead=false,hasLight=false,gameWon=false,hbT=0;
+let kuiluHeraa=false,kuiluKiinni=false,kuiluSulku=0,tpCd=0,visitedW2=false,towerOpen=false,visitedW3=false,boss4=null,boss4Dead=false,hasClapper=false,bellSwing=0,visitedW4=false,boss5=null,boss5Dead=false,lavaAcc=0,visitedW5=false,visitedW6=false,boss6=null,boss6Dead=false,boss7=null,boss7Dead=false,hasLight=false,gameWon=false,hbT=0;
 const bellG=new T.Group();bellG.position.set(BELL.x,H(BELL.x,BELL.z),BELL.z);scene.add(bellG);
 const bellBeam=new T.Mesh(new T.CylinderGeometry(.9,1.6,140,16,1,true),new T.MeshBasicMaterial({color:col('#7dff6a'),transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}));bellBeam.position.y=78;bellG.add(bellBeam);
 for(const[x,z]of [[-1.2,-1.2],[1.2,-1.2],[-1.2,1.2],[1.2,1.2]]){const p=new T.Mesh(new T.CylinderGeometry(.16,.2,7,8),M('#ffffff',{map:barkTex}));p.position.set(x,3.5,z);p.castShadow=true;bellG.add(p)}
@@ -487,6 +487,7 @@ for(const id of ['schest','sinv']){const el=$(id);el.addEventListener('dragover'
 $('store').addEventListener('dragend',()=>{dragS=null});
 const portal5a=makePortal(PORT5a,Math.atan2(NEST.x-PORT5a.x,NEST.z-PORT5a.z)),portal5b=makePortal(PORT5b,Math.atan2(W5SP.x-PORT5b.x,W5SP.z-PORT5b.z)),portal6a=makePortal(PORT6a,Math.atan2(COLO.x-PORT6a.x,COLO.z-PORT6a.z)),portal6b=makePortal(PORT6b,Math.atan2(W6SP.x-PORT6b.x,W6SP.z-PORT6b.z));
 for(const pp of [portal5a,portal5b]){pp.disc.material.color.copy(col('#c08aff'));pp.L.color.copy(col('#c08aff'))}for(const pp of [portal6a,portal6b]){pp.disc.material.color.copy(col('#ff2a3a'));pp.L.color.copy(col('#ff2a3a'))}
+portal6b.disc.material.side=T.FrontSide;   // tullessa kamera jää portaalin taakse: pyörre ei saa peittää alttaria
 const GUARDS=[0,1,2].map(i=>{const a=i/3*TAU+.3,x=COLO.x+Math.cos(a)*15,z=COLO.z+Math.sin(a)*15,g=new T.Group();g.position.set(x,H(x,z),z);scene.add(g);
   const mt=new T.MeshStandardMaterial({color:col('#e0c8ff'),emissive:col('#9a5aff'),emissiveIntensity:1.8,roughness:.1,transparent:true,opacity:.92});
   for(let k=0;k<5;k++){const c=new T.Mesh(new T.OctahedronGeometry(k?.6:1,0),mt);c.scale.y=k?2.2:4;c.position.set(k?Math.cos(k*1.3)*.9:0,k?1.1:3.6,k?Math.sin(k*1.3)*.9:0);c.rotation.set(k*.3,k,k*.2);c.castShadow=true;g.add(c)}
@@ -501,7 +502,15 @@ const voidG=new T.Group();voidG.position.set(VOIDALT.x,H(VOIDALT.x,VOIDALT.z),VO
   const L=new T.PointLight(col('#ff2a3a'),2.5,24,1.5);L.position.y=4;voidG.add(L)}
 const lantern=new T.PointLight(col('#ffb070'),0,17,1.3);scene.add(lantern);
 function spawnBoss6(){if(boss6&&!boss6.dead)return;boss6=spawnEnemy('boss6',{x:COLO.x,z:COLO.z});if(!boss6)return;dirty=true;toast('Kristallikolossi herää!');roar(true);cam.shake=1;startEAct(boss6,'roar',1.6)}
-function spawnBoss7(){if(boss7&&!boss7.dead)return;boss7=spawnEnemy('boss7',{x:VOIDALT.x,z:VOIDALT.z+14});if(!boss7)return;dirty=true;toast('Kuilun Silmä aukeaa!');roar(true);cam.shake=1.2;startEAct(boss7,'roar',1.8)}
+function spawnBoss7(){if(boss7&&!boss7.dead)return;boss7=spawnEnemy('boss7',{x:VOIDALT.x+W6DX*15,z:VOIDALT.z+W6DZ*15});if(!boss7)return;boss7.ry=Math.atan2(-W6DX,-W6DZ);dirty=true;toast('Kuilun Kita herää!');roar(true);cam.shake=1.2;startEAct(boss7,'roar',1.8)}
+// Kuilun portaali on kiinni siitä hetkestä, kun sydän asetetaan alttarille, kunnes Kuilun Kita on kaatunut (myös kaverin pomo, ghost).
+function updKuiluPortaali(dt){const k=kuiluHeraa||enemies.some(e=>e.type==='boss7'&&!e.dead&&!e.gone);
+  if(k!==kuiluKiinni){kuiluKiinni=k;if(W6(P.x)){snd(k?70:180,1.2,'sawtooth',.1,k?.4:2.5);if(!k)toast('Portaali on taas auki')}}
+  kuiluSulku=clamp(kuiluSulku+(k?dt:-dt)/1.4);const a=1-smooth(0,1,kuiluSulku);portal6b.disc.visible=a>.01;portal6b.disc.scale.setScalar(Math.max(.01,a));portal6b.L.intensity=2*a}
+// Alttarin jalusta ja obeliskit ovat kiinteitä pelaajalle (pomo astuu pitkillä jaloillaan niiden yli)
+const ALTTARIKIVET=[[VOIDALT.x,VOIDALT.z,2.5],...[0,1,2,3].map(k=>{const a=k/4*TAU+PI/4;return[VOIDALT.x+Math.cos(a)*6,VOIDALT.z+Math.sin(a)*6,.9]})];
+function alttariBlock(o,rad){if(!W6(o.x))return;for(const[x,z,r]of ALTTARIKIVET){const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz)||.01,m=r+rad;if(d<m){o.x=x+dx/d*m;o.z=z+dz/d*m}}}
+const alttariLahella=()=>Math.hypot(VOIDALT.x-P.x,VOIDALT.z-P.z)<(boss7Dead?3.4:5.2)&&!built.some(b=>['furnace','chest','bed','fire'].includes(b.id)&&Math.hypot(b.x-P.x,b.z-P.z)<2.2);
 function spawnBoss5(){if(boss5&&!boss5.dead)return;boss5=spawnEnemy('boss5',{x:NEST.x+18,z:NEST.z});if(!boss5)return;nestEgg.visible=false;bits(NEST.x,H(NEST.x,NEST.z)+1.5,NEST.z,'#ffb040',30,8);dirty=true;toast('Tulilintu nousee liekeistä!');roar(true);cam.shake=.9;startEAct(boss5,'roar',1.6)}
 const OBS=[0,2.1,4.2].map((a,k)=>{const p=OBSP[k];const g=new T.Group();g.position.set(p.x,H(p.x,p.z),p.z);scene.add(g);
   const ob=new T.Mesh(new T.CylinderGeometry(.6,1.1,8,4),M('#2a3038',{map:rockTex,flatShading:true}));ob.position.y=3.8;ob.castShadow=true;g.add(ob);

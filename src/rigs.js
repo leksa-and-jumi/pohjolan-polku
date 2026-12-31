@@ -400,12 +400,13 @@ function makeShade(){const g=new T.Group(),cl=M('#050507',{roughness:1,side:T.Do
   const wings=[];for(const s of [-1,1]){const w=piv(s*.2,.18,0,body);for(let k=0;k<4;k++){const st=addTo(w,new T.PlaneGeometry(.18,.9+k*.15),cl,s*(.2+k*.18),-.35-k*.05,-.05*k);st.rotation.z=s*(.3+k*.12)}wings.push({w,s})}
   for(let k=0;k<6;k++){const t=addTo(body,new T.PlaneGeometry(.12,.7),cl,Math.cos(k)*.3,-1.4,Math.sin(k)*.3);t.rotation.y=k}
   g.scale.setScalar(1.6);return{g,body,head,wings,wrR:head,skin:cl,eye,bat:true}}
-function makeEye(){const g=new T.Group(),scl=M('#e8e0d8',{roughness:.35,emissive:col('#3a0000'),emissiveMap:veinTex,emissiveIntensity:1.2}),iris=new T.MeshStandardMaterial({color:col('#ff2a1a'),emissive:col('#ff1a00'),emissiveIntensity:2.6,roughness:.2}),pup=M('#000000',{roughness:.1}),fl=M('#2a0a10',{map:furTex,roughness:.7});
-  const body=piv(0,0,0,g);addTo(body,new T.SphereGeometry(.6,24,18),scl,0,0,0);addTo(body,new T.CircleGeometry(.3,24),iris,0,0,.601);addTo(body,new T.CircleGeometry(.14,20),pup,0,0,.603).scale.set(.45,1,1);
-  for(const s of [-1,1]){const lid=addTo(body,new T.SphereGeometry(.64,20,12,0,TAU,0,PI*.32),fl,0,0,0);lid.rotation.x=s>0?.9:PI-.9}
-  const head=piv(0,0,.6,body);const wings=[];
-  for(let i=0;i<8;i++){const a=i/8*TAU,o=piv(Math.cos(a)*.4,Math.sin(a)*.4,-.35,body);o.rotation.z=a-PI/2;const w=piv(0,0,0,o);let p=w;for(let k=0;k<6;k++){const q=piv(0,-.22,0,p);q.rotation.x=.25;addTo(q,new T.CylinderGeometry(.07-k*.01,.08-k*.01,.24,7),fl,0,0,0);p=q}wings.push({w,s:i%2?1:-1})}
-  const L=new T.PointLight(col('#ff2a1a'),3,45,1.5);body.add(L);g.scale.setScalar(4);return{g,body,head,wings,wrR:head,skin:scl,eye:iris,bat:true}}
+// Kuilun Kita (boss7): Ryömijän iso sukulainen. Näkyvä malli on kuilupeto.glb (glbhahmot.js); tämä on sen varjoluuranko ja varamalli.
+function makePeto(){const m=makeCrawler(),s=new T.Group(),dk=M('#0a0405',{roughness:.6}),ha=M('#d8c8a0',{roughness:.5});while(m.g.children.length)s.add(m.g.children[0]);s.scale.setScalar(1.75);m.g.add(s);
+  addTo(m.head,new T.CylinderGeometry(.05,.11,.42,8),m.skin,0,-.01,.26).rotation.x=PI/2;addTo(m.jaw,new T.BoxGeometry(.13,.03,.42),dk,0,-.07,.2);
+  for(const x of [-1,1])for(let k=0;k<5;k++){addTo(m.head,new T.ConeGeometry(.012,.09,5),ha,x*.055,-.09,.18+k*.065).rotation.x=PI;addTo(m.jaw,new T.ConeGeometry(.011,.07,5),ha,x*.05,-.03,.12+k*.065)}
+  for(let k=0;k<8;k++)addTo(m.body,new T.ConeGeometry(.025,.22,5),ha,0,.27,.45-k*.13).rotation.x=-.3;
+  m.eye=new T.MeshStandardMaterial({color:col('#ff2a1a'),emissive:col('#ff1a08'),emissiveIntensity:2.6});for(const x of [-1,1])addTo(m.head,new T.SphereGeometry(.018,8,6),m.eye,x*.055,.045,.15);
+  const L=new T.PointLight(col('#ff6a4a'),2.4,28,1.4);L.position.set(0,1.9,2.3);m.g.add(L);m.wrR=m.head;return m}
 function makeBat(){
   const g=new T.Group(),sk=M('#c8dcea',{map:furTex,roughness:.9}),wm=M('#8fb0c8',{side:T.DoubleSide,roughness:.6}),
     eye=new T.MeshStandardMaterial({color:col('#e0ffff'),emissive:col('#7ff3ff'),emissiveIntensity:2.5});
@@ -485,5 +486,5 @@ const ET={
   stalker:{n:'Kasvoton',rig:'skel',sc:1.45,stretch:1,tint:'#050505',tintK:.92,hp:260,sp:4.2,reach:2.8,rad:.5,aggro:42,atk:['swipe','leap'],dmg:{swipe:70,leap:80},blink:1,drops:[['varjokangas',1,1,.7]],zone:'void'},
   crawler:{n:'Ryömijä',quad:1,crawler:1,sc:1.3,hp:200,sp:8.5,reach:2.2,rad:.8,aggro:36,atk:['bite','pounce'],dmg:{bite:62,pounce:72},drops:[['varjokangas',1,2,.6]],zone:'void'},
   shade:{n:'Varjo',bat:1,shade:1,fly:1,sc:1.6,hp:170,sp:7,reach:2,rad:.7,aggro:40,atk:['swoop','spit'],dmg:{swoop:60,spit:52},spitC:'void',drops:[['varjokangas',1,1,.6]],zone:'void'},
-  boss7:{n:'Kuilun Silmä',bat:1,eyeboss:1,fly:1,flyH:6,sc:4,hp:3200,sp:5,reach:5,rad:3,aggro:160,boss:1,atk:['bolts','summon','swoop','spit'],dmg:{bolts:44,swoop:80,spit:56},spitC:'void',boltC:'void',summon:'stalker',summonN:2,drops:[],zone:'void',cdMul:.7},
+  boss7:{n:'Kuilun Kita',quad:1,peto:1,sc:2.1,hp:3200,sp:5.4,reach:4.6,rad:1.8,aggro:160,boss:1,atk:['bite','leap','charge','stomp','bolts','summon'],dmg:{bite:74,leap:80,charge:70,stomp:50,bolts:44},boltC:'void',summon:'crawler',summonN:2,drops:[],zone:'void',cdMul:.75},
   boss2:{n:'Varjojarl',rig:'jarl',sc:2.3,hp:350,sp:3.6,reach:4.4,rad:1.2,aggro:100,boss:1,summon:'dskel',summonN:3,cdMul:.65,atk:['combo','spin','bolts','summon','leap'],dmg:{combo:26,spin:24,bolts:16,leap:32},drops:[['kruunu',1,1,1]],zone:'dark'}};

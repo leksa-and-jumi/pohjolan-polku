@@ -112,9 +112,9 @@ function aani(k,o){
   return true}
 
 // Vihollisten äänet: tyyppi → äänilaji
-const AANI_LAJI={wolf:'susi',swolf:'susi',hound:'susi',troll:'peikko',btroll:'peikko',yeti:'peikko',golem:'peikko',boss1:'pomo',
+const AANI_LAJI={wolf:'susi',swolf:'susi',hound:'susi',troll:'peikko',btroll:'peikko',yeti:'peikko',golem:'peikko',boss1:'pomo',crawler:'susi',boss7:'pomo',
   skel:'luu',dskel:'luu',zombie:'luu',boss2:'luu',bat:'korppi'};
-const AANI_LAJI_R={swolf:.85,hound:.8,btroll:.85,yeti:1.1,golem:.7,zombie:.8,boss2:.75,bat:1.6};
+const AANI_LAJI_R={swolf:.85,hound:.8,btroll:.85,yeti:1.1,golem:.7,zombie:.8,boss2:.75,crawler:1.25,boss7:.7,bat:1.6};
 function aaniVihu(e,tap){const laji=AANI_LAJI[e.type];if(!laji)return false;const o={x:e.x,z:e.z,r:AANI_LAJI_R[e.type]||1};
   if(laji==='susi')return aani(tap==='kuolema'?'susi_kuolee':'susi_murina',o);
   if(laji==='peikko')return aani(tap==='kuolema'?'peikko_kuolee':'peikko_murina',o);

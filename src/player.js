@@ -61,8 +61,8 @@ const Q=[
   {t:'Astu mustaan portaaliin',p:()=>'Kolossin kaaduttua kristallikehän lähelle aukesi musta portaali',done:()=>visitedW6,target:()=>W6(P.x)?null:PORT6a},
   {t:'Selviä pimeydessä',p:()=>`Kukista kuilun olentoja ${Math.min(stats.k6||0,5)}/5 · pysy lyhtysi valossa`,done:()=>(stats.k6||0)>=5,target:()=>W6(P.x)?VOIDALT:PORT6a},
   {t:'Valmista Valon sydän',p:()=>'Neljä pomon sydäntä ja 5 varjokangasta (Tab)',done:()=>hasLight||!!boss7||boss7Dead,target:()=>W6(P.x)?VOIDALT:PORT6a},
-  {t:'Herätä Kuilun Silmä',p:()=>'Vie Valon sydän sydänten alttarille',done:()=>!!boss7||boss7Dead,target:()=>W6(P.x)?VOIDALT:PORT6a},
-  {t:'Kukista Kuilun Silmä',p:()=>'Viimeinen taistelu',done:()=>boss7Dead,target:()=>boss7&&!boss7.dead?boss7:VOIDALT},
+  {t:'Herätä Kuilun Kita',p:()=>'Vie Valon sydän sydänten alttarille',done:()=>!!boss7||boss7Dead,target:()=>W6(P.x)?VOIDALT:PORT6a},
+  {t:'Kukista Kuilun Kita',p:()=>'Viimeinen taistelu',done:()=>boss7Dead,target:()=>boss7&&!boss7.dead?boss7:VOIDALT},
   {t:'Peli läpäisty!',p:()=>'Voit jatkaa seikkailua vapaasti',done:()=>false}];
 const RECIPES=[
   {g:'Alku',n:'Kivikirves',d:'Kaataa puita ja louhii kiveä · vahinko 2',c:{puu:3,kivi:2},ok:()=>tiers.axe<1,f:()=>{tiers.axe=1;equip('axe',1)}},
@@ -101,7 +101,7 @@ const RECIPES=[
   {g:'Kristallilaakso',n:'Kidemiekka',d:'Vahinko 40',c:{kiderauta:10,kide:6},ok:()=>tiers.sword<7,f:()=>{tiers.sword=7;equip('sword',1)}},
   {g:'Kristallilaakso',n:'Kidekilpi',d:'Torjuu 97 %',c:{kiderauta:8,kide:4,tuhkanahka:4},ok:()=>tiers.shield<7,f:()=>{tiers.shield=7}},
   {g:'Kristallilaakso',n:'Kidepanssari',d:'Vähentää vahinkoa 90 % · kristalliritarin haarniska',c:{kiderauta:14,kide:8},ok:()=>tiers.armor<7,f:()=>{tiers.armor=7}},
-  {g:'Kuilu',n:'Valon sydän',d:'Neljä pomon sydäntä yhdessä · avaa Kuilun Silmän',c:{jatinsydan:1,suonsydan:1,tulisydan:1,kidesydan:1,varjokangas:5},ok:()=>!hasLight&&!boss7&&!boss7Dead,f:()=>{hasLight=true}}];
+  {g:'Kuilu',n:'Valon sydän',d:'Neljä pomon sydäntä yhdessä · herättää Kuilun Kidan',c:{jatinsydan:1,suonsydan:1,tulisydan:1,kidesydan:1,varjokangas:5},ok:()=>!hasLight&&!boss7&&!boss7Dead,f:()=>{hasLight=true}}];
 
 /* ui helpers */
 function toast(m){const d=document.createElement('div');d.className='pn';d.textContent=m;const t=$('toasts');t.prepend(d);while(t.children.length>5)t.lastChild.remove();setTimeout(()=>d.remove(),3400)}
@@ -210,7 +210,7 @@ function hurtEnemy(e,dmg,nx,nz){if(e.ghost){if(e.dead)return;e.flash=.15;const g
   if(e.hp<=0){e.dead=true;e.horju=0;e.m.g.rotation.z=0;e.deadT=0;e.act=null;e.dnx=nx;e.dnz=nz;stats.kills++;sivuTapahtui('tappo',e.type);startDeath(e,nx,nz);tip('kill_'+(e.type==='dskel'?'skel':e.type));
     if(e.type==='boss1'){bossDead=true;roar(true);toast('Vuoripeikko kaatui! Se pudotti rautaa ja avaimen.')}
     if(e.type==='boss3'){boss3Dead=true;roar(true);setTimeout(()=>overlay('Jäälohikäärme kukistettu!','Jäätornin lähelle aukesi vihreä portaali. Sen takana odottaa Usvasuo – vielä vaarallisempi maailma.','Jatka',()=>{closeOver();lock()}),2500)}
-    if(e.type==='boss7'){boss7Dead=true;gameWon=true;roar(true);[0,400,800,1200].forEach((d,i)=>setTimeout(()=>snd(392*[1,1.25,1.5,2][i],.8,'sine',.12),2200+d));setTimeout(()=>overlay('Pohjolan polku on läpäisty!','Kuilun Silmä sulkeutui ikuisesti, ja valo palaa Pohjolaan. Kuljit koko polun saarelta pimeyden ytimeen. Kiitos, että pelasit!','Jatka seikkailua',()=>{closeOver();lock()}),3000)}
+    if(e.type==='boss7'){boss7Dead=true;gameWon=true;roar(true);[0,400,800,1200].forEach((d,i)=>setTimeout(()=>snd(392*[1,1.25,1.5,2][i],.8,'sine',.12),2200+d));setTimeout(()=>overlay('Pohjolan polku on läpäisty!','Kuilun Kita on kaatunut, ja valo palaa Pohjolaan. Kuljit koko polun saarelta pimeyden ytimeen. Kiitos, että pelasit!','Jatka seikkailua',()=>{closeOver();lock()}),3000)}
     if(e.type==='boss6'){boss6Dead=true;roar(true);setTimeout(()=>overlay('Kristallikolossi kukistettu!','Kristallilaakso on vapaa. Kristallikehän lähelle aukesi musta portaali. Sen takana on Kuilu – pimein paikka, jonka olet koskaan nähnyt.','Jatka',()=>{closeOver();lock()}),2500)}
     if(e.def.zone==='crys')stats.k5=(stats.k5||0)+1;if(e.def.zone==='void')stats.k6=(stats.k6||0)+1;
     if(e.type==='boss5'){boss5Dead=true;roar(true);setTimeout(()=>overlay('Tulilintu kukistettu!','Tuhkamaa on vapaa. Pesän lähelle aukesi violetti portaali. Sen takana odottaa Kristallilaakso.','Jatka',()=>{closeOver();lock()}),2500)}
@@ -227,13 +227,16 @@ function hurtPlayer(d,src){if(HIT_TO){if(!HIT_TO.dead)mpEv(['d',HIT_TO.peer,+(+d
   if(P.block&&src){const dx=src.x-P.x,dz=src.z-P.z,dl=Math.hypot(dx,dz)||1;if((dx*Math.sin(P.ry)+dz*Math.cos(P.ry))/dl>.2){dmg*=1-BLOCK[tiers.shield];P.st-=d*.7;aani('kilpi_torjunta')||(snd(1200,.12,'square',.07,.6),thud(.2,2000));bits(P.x+Math.sin(P.ry)*.5,P.y+1.3,P.z+Math.cos(P.ry)*.5,'#ffd27a',6,4);if(P.st<=0){P.st=0;P.guardBreak=1.5;toast('Torjunta murtui!')}}}
   if(!P.block)TA.osumat=0;P.hp-=dmg;vkOsuma(V);cam.shake=Math.max(cam.shake,.25);$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,220);aani('pelaaja_kipu')||snd(90,.3,'sawtooth',.12,.6);
   if(P.hp<=0){P.hp=0;P.dead=true;P.deadT=0;P.act=null;P.ateria=null;aani('pelaaja_kuolee');overlay('Kaaduit taistelussa','Heräät hetken päästä '+(respawnBed?'sängystäsi.':fires.length?'nuotiosi luota.':'paikasta, josta aloitit.')+' Tavarasi säilyvät.','Herää nyt',revive)}}
-function revive(){closeOver();P.dead=false;P.hp=70;P.st=100;const wd=x=>x>27000?6:x>21000?5:x>15000?4:x>9000?3:x>3000?2:1,w=wd(P.x),rf=fires.filter(f=>wd(f.x)===w).pop(),rp=respawnBed||(rf?{x:rf.x,z:rf.z}:w===6?W6SP:w===5?W5SP:w===4?W4SP:w===3?W3SP:w===2?W2SP:SP);P.x=rp.x+1.5;P.z=rp.z+1.5;P.y=groundAt(P.x,P.z,99);P.vy=0;V.g.rotation.x=0;
-  for(const e of enemies)if(!e.def.boss&&!e.guard&&Math.hypot(e.x-P.x,e.z-P.z)<40){scene.remove(e.m.g);e.gone=true}enemies=enemies.filter(e=>!e.gone);if(running)lock()}
+function revive(){closeOver();P.dead=false;P.hp=70;P.st=100;const wd=x=>x>27000?6:x>21000?5:x>15000?4:x>9000?3:x>3000?2:1,w=wd(P.x),rf=fires.filter(f=>wd(f.x)===w).pop(),rp=respawnBed||(rf?{x:rf.x,z:rf.z}:w===6?{x:W6TULO.x-1.5,z:W6TULO.z-1.5}:w===5?W5SP:w===4?W4SP:w===3?W3SP:w===2?W2SP:SP);P.x=rp.x+1.5;P.z=rp.z+1.5;P.y=groundAt(P.x,P.z,99);P.vy=0;V.g.rotation.x=0;
+  for(const e of enemies)if(!e.def.boss&&!e.guard&&Math.hypot(e.x-P.x,e.z-P.z)<40){scene.remove(e.m.g);e.gone=true}enemies=enemies.filter(e=>!e.gone);
+  // Kuilussa herää aivan alttarin vieressä: pomo perääntyy pimeään, jotta ehtii nousta ja parantaa itsensä
+  if(boss7&&!boss7.dead&&Math.hypot(boss7.x-P.x,boss7.z-P.z)<30){const p=landNear(P.x,P.z,32,42,'void');if(p){boss7.x=p.x;boss7.z=p.z;boss7.act=null;boss7.yOff=0;boss7.cd=3}}
+  if(running)lock()}
 function interact(){
   for(const g of GUARDS)if(Math.hypot(g.x-P.x,g.z-P.z)<4.5){if(g.broken){toast('Tämä vartijakristalli on jo murrettu');return}if(boss6Dead){toast('Kristallikolossi on jo kukistettu.');return}if(tiers.axe<6&&tiers.sword<6){toast('Tarvitset tuliaseen murtaaksesi vartijakristallin');return}
     g.hp--;bits(g.x,H(g.x,g.z)+2.5,g.z,'#d8b8ff',14,5);snd(900,.25,'triangle',.1,.4);cam.shake=.2;startAct(SLASH,.6,.5,'slash',null);if(g.hp<=0){g.broken=true;snd(300,.8,'sawtooth',.12,.3);const n=GUARDS.filter(q=>q.broken).length;toast(`Vartijakristalli murtui (${n}/3)`);if(n===3)setTimeout(spawnBoss6,2000)}dirty=true;return}
-  if(Math.hypot(VOIDALT.x-P.x,VOIDALT.z-P.z)<6){if(boss7&&!boss7.dead){toast('Kuilun Silmä on jo auki!');return}if(boss7Dead){toast('Pimeys on poissa. Olet läpäissyt Pohjolan polun.');return}if(!hasLight){toast('Alttari vaatii Valon sydämen. Valmista se neljästä pomon sydämestä (Tab).');return}
-    hasLight=false;voidCore.visible=true;refreshTools();toast('Asetat Valon sydämen alttarille… pimeys repeää!');[0,700,1400].forEach(d=>setTimeout(()=>{snd(60,1,'sawtooth',.12,.4);cam.shake=.5},d));setTimeout(()=>{voidCore.visible=false;spawnBoss7()},3200);return}
+  if(W6(P.x)&&alttariLahella()){if(kuiluHeraa||kuiluKiinni){toast('Kuilun Kita on jo hereillä!');return}if(boss7Dead){toast('Pimeys on poissa. Olet läpäissyt Pohjolan polun.');return}if(!hasLight){toast('Alttari vaatii Valon sydämen. Valmista se neljästä pomon sydämestä (Tab).');return}
+    hasLight=false;kuiluHeraa=true;voidCore.visible=true;refreshTools();toast('Asetat Valon sydämen alttarille… pimeys repeää!');[0,700,1400].forEach(d=>setTimeout(()=>{snd(60,1,'sawtooth',.12,.4);cam.shake=.5},d));setTimeout(()=>{voidCore.visible=false;spawnBoss7();kuiluHeraa=false},3200);return}
   for(const b of built)if(b.id==='furnace'&&Math.hypot(b.x-P.x,b.z-P.z)<2.6){openFurn(b);return}
   for(const b of built)if(b.id==='chest'&&Math.hypot(b.x-P.x,b.z-P.z)<2.2){openStore(b);return}
   for(const c of CHESTS)if(Math.hypot(c.x-P.x,c.z-P.z)<2.2){openRuinChest(c);return}

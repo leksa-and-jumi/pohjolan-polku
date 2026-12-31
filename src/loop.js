@@ -134,8 +134,8 @@ function update(dt){
   if(bellSwing>0){bellSwing-=dt;bellP.rotation.z=Math.sin(bellSwing*5)*.35*Math.min(1,bellSwing)}
   portal4a.g.visible=boss4Dead;portal4a.disc.rotation.z-=dt*1.6;portal4b.disc.rotation.z-=dt*1.6;if(!P.dead&&tpCd<=0){if(boss4Dead&&Math.hypot(P.x-PORT4a.x,P.z-PORT4a.z)<1.5)teleport(portal4b);else if(Math.hypot(P.x-PORT4b.x,P.z-PORT4b.z)<1.5)teleport(portal4a)}
   if(nestEgg&&!boss5)nestEgg.visible=!boss5Dead;
-  portal5a.g.visible=boss5Dead;portal5a.disc.rotation.z-=dt*1.6;portal5b.disc.rotation.z-=dt*1.6;portal6a.g.visible=boss6Dead;portal6a.disc.rotation.z-=dt*1.6;portal6b.disc.rotation.z-=dt*1.6;
-  if(!P.dead&&tpCd<=0){if(boss5Dead&&Math.hypot(P.x-PORT5a.x,P.z-PORT5a.z)<1.5)teleport(portal5b);else if(Math.hypot(P.x-PORT5b.x,P.z-PORT5b.z)<1.5)teleport(portal5a);else if(boss6Dead&&Math.hypot(P.x-PORT6a.x,P.z-PORT6a.z)<1.5)teleport(portal6b);else if(Math.hypot(P.x-PORT6b.x,P.z-PORT6b.z)<1.5)teleport(portal6a)}
+  portal5a.g.visible=boss5Dead;portal5a.disc.rotation.z-=dt*1.6;portal5b.disc.rotation.z-=dt*1.6;portal6a.g.visible=boss6Dead;portal6a.disc.rotation.z-=dt*1.6;portal6b.disc.rotation.z-=dt*1.6;updKuiluPortaali(dt);
+  if(!P.dead&&tpCd<=0){if(boss5Dead&&Math.hypot(P.x-PORT5a.x,P.z-PORT5a.z)<1.5)teleport(portal5b);else if(Math.hypot(P.x-PORT5b.x,P.z-PORT5b.z)<1.5)teleport(portal5a);else if(boss6Dead&&Math.hypot(P.x-PORT6a.x,P.z-PORT6a.z)<1.5)teleport(portal6b);else if(Math.hypot(P.x-PORT6b.x,P.z-PORT6b.z)<1.5){if(kuiluKiinni){tpCd=8;toast('Portaali on kiinni, kunnes taistelu päättyy')}else teleport(portal6a)}}
   for(const g of GUARDS){g.g.visible=!g.broken;if(!g.broken)g.g.rotation.y+=dt*.2}
   const dark6=W6(P.x)&&!boss7Dead;lantern.position.set(P.x,P.y+2.3,P.z);lantern.intensity=dark6?2.6+Math.sin(t0*7)*.15:0;
   if(dark6&&!P.dead&&enemies.some(e=>!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<22)){hbT-=dt;if(hbT<=0){hbT=.95;snd(48,.2,'sine',.24,.5);setTimeout(()=>snd(44,.16,'sine',.18,.5),190)}}
@@ -193,7 +193,7 @@ function hud(){
     if(!pr&&Math.hypot(ALT1.x-P.x,ALT1.z-P.z)<5)pr=boss&&!boss.dead?'Vuoripeikko on hereillä!':inv.susipaa>=2?'E — Uhraa 2 suden päätä':`Uhrialttari · suden päät ${inv.susipaa}/2`;
     if(!pr&&Math.hypot(ALT.x-P.x,ALT.z-P.z)<5&&!boss2Dead)pr=boss2&&!boss2.dead?'Varjojarl on hereillä!':inv.zombinpaa>=3&&inv.kultamiekka>=1?'E — Uhraa päät ja kultainen miekka':`Alttari · zombin päät ${inv.zombinpaa}/3 · kultainen miekka ${inv.kultamiekka}/1`;
     if(!pr)for(const g of GUARDS)if(!g.broken&&!boss6Dead&&Math.hypot(g.x-P.x,g.z-P.z)<4.5){pr=`E — Iske vartijakristallia (${5-g.hp}/5)`;break}
-    if(!pr&&Math.hypot(VOIDALT.x-P.x,VOIDALT.z-P.z)<6&&!boss7Dead)pr=boss7&&!boss7.dead?'Kuilun Silmä on auki!':hasLight?'E — Aseta Valon sydän alttarille':'Sydänten alttari · tarvitset Valon sydämen';
+    if(!pr&&!boss7Dead&&W6(P.x)&&alttariLahella())pr=kuiluKiinni?'Kuilun Kita on hereillä!':hasLight?'E — Aseta Valon sydän alttarille':'Sydänten alttari · tarvitset Valon sydämen';
     if(!pr&&Math.hypot(NEST.x-P.x,NEST.z-P.z)<6&&!boss5Dead)pr=boss5&&!boss5.dead?'Tulilintu on hereillä!':inv.tulikristalli>=3?(tod<.45?'E — Herätä Tulilintu (3 tulikristallia)':'Tulilintu herää vain päivällä, kun aurinko paistaa.'):`Pesä · tulikristallit ${inv.tulikristalli}/3`;
     if(!pr){for(const b of built)if(b.id==='furnace'&&Math.hypot(b.x-P.x,b.z-P.z)<2.6){pr='E — Avaa sulatusuuni';break}}
     if(!pr){for(const b of built)if(b.id==='chest'&&Math.hypot(b.x-P.x,b.z-P.z)<2.2){pr='E — Avaa oma arkku';break}}

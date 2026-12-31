@@ -512,7 +512,7 @@ Kristallikolossi|Crystal Colossus|Kristallkolossen|ยักษ์คริส�
 Kasvoton|The Faceless|Den ansiktslöse|ไร้หน้า
 Ryömijä|The Crawler|Krälaren|สิ่งคลาน
 Varjo|Shade|Skugga|เงา
-Kuilun Silmä|Eye of the Abyss|Avgrundens öga|ดวงตาแห่งห้วงลึก
+Kuilun Kita|Maw of the Abyss|Avgrundskäften|เขี้ยวแห่งห้วงลึก
 Kide|Crystal shard|Kristallskärva|เศษคริสตัล
 kidettä|crystal shards|kristallskärvor|เศษคริสตัล
 Kiderauta|Crystal iron|Kristalljärn|เหล็กคริสตัล
@@ -535,7 +535,7 @@ Vahinko 40|Damage 40|Skada 40|ความเสียหาย 40
 Torjuu 97 %|Blocks 97 %|Blockerar 97 %|ป้องกัน 97 %
 Vähentää vahinkoa 90 % · kristalliritarin haarniska|Reduces damage by 90 % · crystal knight armor|Minskar skadan med 90 % · kristallriddarens rustning|ลดความเสียหาย 90 % · ชุดเกราะอัศวินคริสตัล
 Valon sydän|Heart of Light|Ljusets hjärta|หัวใจแห่งแสง
-Neljä pomon sydäntä yhdessä · avaa Kuilun Silmän|Four boss hearts together · opens the Eye of the Abyss|Fyra bosshjärtan tillsammans · öppnar Avgrundens öga|หัวใจบอสสี่ดวงรวมกัน · เปิดดวงตาแห่งห้วงลึก
+Neljä pomon sydäntä yhdessä · herättää Kuilun Kidan|Four boss hearts together · wakes the Maw of the Abyss|Fyra bosshjärtan tillsammans · väcker Avgrundskäften|หัวใจบอสสี่ดวงรวมกัน · ปลุกเขี้ยวแห่งห้วงลึก
 Kiderauta on liian kovaa. Tarvitset tulikirveen.|Crystal iron is too hard. You need a fire axe.|Kristalljärn är för hårt. Du behöver en eldyxa.|เหล็กคริสตัลแข็งเกินไป คุณต้องใช้ขวานไฟ
 Tämä vartijakristalli on jo murrettu|This guardian crystal is already broken|Den här väktarkristallen är redan krossad|คริสตัลผู้พิทักษ์ก้อนนี้แตกแล้ว
 Kristallikolossi on jo kukistettu.|The Crystal Colossus has already been defeated.|Kristallkolossen är redan besegrad.|ยักษ์คริสตัลถูกปราบไปแล้ว
@@ -543,16 +543,18 @@ Tarvitset tuliaseen murtaaksesi vartijakristallin|You need a fire weapon to brea
 Vartijakristalli murtui ({0}/3)|Guardian crystal broken ({0}/3)|Väktarkristall krossad ({0}/3)|คริสตัลผู้พิทักษ์แตกแล้ว ({0}/3)
 E — Iske vartijakristallia ({0}/5)|E — Strike the guardian crystal ({0}/5)|E — Slå på väktarkristallen ({0}/5)|E — ฟาดคริสตัลผู้พิทักษ์ ({0}/5)
 Kristallikolossi herää!|The Crystal Colossus awakens!|Kristallkolossen vaknar!|ยักษ์คริสตัลตื่นแล้ว!
-Kuilun Silmä on jo auki!|The Eye of the Abyss is already open!|Avgrundens öga är redan öppet!|ดวงตาแห่งห้วงลึกเปิดอยู่แล้ว!
-Kuilun Silmä on auki!|The Eye of the Abyss is open!|Avgrundens öga är öppet!|ดวงตาแห่งห้วงลึกเปิดแล้ว!
+Kuilun Kita on jo hereillä!|The Maw of the Abyss is already awake!|Avgrundskäften är redan vaken!|เขี้ยวแห่งห้วงลึกตื่นอยู่แล้ว!
+Kuilun Kita on hereillä!|The Maw of the Abyss is awake!|Avgrundskäften är vaken!|เขี้ยวแห่งห้วงลึกตื่นแล้ว!
+Portaali on kiinni, kunnes taistelu päättyy|The portal is closed until the fight is over|Portalen är stängd tills striden är över|ประตูมิติปิดอยู่จนกว่าการต่อสู้จะจบ
+Portaali on taas auki|The portal is open again|Portalen är öppen igen|ประตูมิติเปิดอีกครั้งแล้ว
 Pimeys on poissa. Olet läpäissyt Pohjolan polun.|The darkness is gone. You have completed Pohjolan polku.|Mörkret är borta. Du har klarat Pohjolan polku.|ความมืดหายไปแล้ว คุณผ่าน Pohjolan polku แล้ว
 Alttari vaatii Valon sydämen. Valmista se neljästä pomon sydämestä (Tab).|The altar needs the Heart of Light. Craft it from four boss hearts (Tab).|Altaret kräver Ljusets hjärta. Tillverka det av fyra bosshjärtan (Tab).|แท่นบูชาต้องใช้หัวใจแห่งแสง สร้างจากหัวใจบอสสี่ดวง (Tab)
 Asetat Valon sydämen alttarille… pimeys repeää!|You place the Heart of Light on the altar… the darkness tears open!|Du lägger Ljusets hjärta på altaret… mörkret rämnar!|คุณวางหัวใจแห่งแสงบนแท่นบูชา… ความมืดฉีกขาด!
-Kuilun Silmä aukeaa!|The Eye of the Abyss opens!|Avgrundens öga öppnas!|ดวงตาแห่งห้วงลึกเปิดออก!
+Kuilun Kita herää!|The Maw of the Abyss awakens!|Avgrundskäften vaknar!|เขี้ยวแห่งห้วงลึกตื่นขึ้น!
 E — Aseta Valon sydän alttarille|E — Place the Heart of Light on the altar|E — Lägg Ljusets hjärta på altaret|E — วางหัวใจแห่งแสงบนแท่นบูชา
 Sydänten alttari · tarvitset Valon sydämen|Altar of hearts · you need the Heart of Light|Hjärtans altare · du behöver Ljusets hjärta|แท่นบูชาแห่งหัวใจ · คุณต้องมีหัวใจแห่งแสง
 Pohjolan polku on läpäisty!|You have completed Pohjolan polku!|Du har klarat Pohjolan polku!|คุณผ่าน Pohjolan polku แล้ว!
-Kuilun Silmä sulkeutui ikuisesti, ja valo palaa Pohjolaan. Kuljit koko polun saarelta pimeyden ytimeen. Kiitos, että pelasit!|The Eye of the Abyss closed forever, and light returns to Pohjola. You walked the whole path from the island to the heart of darkness. Thank you for playing!|Avgrundens öga stängdes för alltid, och ljuset återvänder till Pohjola. Du gick hela vägen från ön till mörkrets kärna. Tack för att du spelade!|ดวงตาแห่งห้วงลึกปิดลงตลอดกาล และแสงสว่างกลับคืนสู่โปห์โยลา คุณเดินมาตลอดเส้นทางจากเกาะจนถึงใจกลางความมืด ขอบคุณที่เล่น!
+Kuilun Kita on kaatunut, ja valo palaa Pohjolaan. Kuljit koko polun saarelta pimeyden ytimeen. Kiitos, että pelasit!|The Maw of the Abyss has fallen, and light returns to Pohjola. You walked the whole path from the island to the heart of darkness. Thank you for playing!|Avgrundskäften har fallit, och ljuset återvänder till Pohjola. Du gick hela vägen från ön till mörkrets kärna. Tack för att du spelade!|เขี้ยวแห่งห้วงลึกล้มลงแล้ว และแสงสว่างกลับคืนสู่โปห์โยลา คุณเดินมาตลอดเส้นทางจากเกาะจนถึงใจกลางความมืด ขอบคุณที่เล่น!
 Kristallikolossi kukistettu!|Crystal Colossus defeated!|Kristallkolossen besegrad!|ปราบยักษ์คริสตัลแล้ว!
 Kristallilaakso on vapaa. Kristallikehän lähelle aukesi musta portaali. Sen takana on Kuilu – pimein paikka, jonka olet koskaan nähnyt.|The Crystal Vale is free. A black portal opened near the crystal circle. Beyond it lies the Abyss – the darkest place you have ever seen.|Kristalldalen är fri. En svart portal öppnades nära kristallringen. Bakom den ligger Avgrunden – den mörkaste plats du någonsin sett.|หุบเขาคริสตัลเป็นอิสระแล้ว ประตูมิติสีดำเปิดขึ้นใกล้วงคริสตัล เบื้องหลังคือห้วงลึก – สถานที่ที่มืดที่สุดที่คุณเคยเห็น
 Tuhkamaa on vapaa. Pesän lähelle aukesi violetti portaali. Sen takana odottaa Kristallilaakso.|Ashland is free. A violet portal opened near the nest. Beyond it awaits the Crystal Vale.|Asklandet är fritt. En violett portal öppnades nära boet. Bakom den väntar Kristalldalen.|ดินแดนเถ้าถ่านเป็นอิสระแล้ว ประตูมิติสีม่วงเปิดขึ้นใกล้รัง เบื้องหลังคือหุบเขาคริสตัล
@@ -574,9 +576,9 @@ Selviä pimeydessä|Survive in the darkness|Överlev i mörkret|เอาชี�
 Kukista kuilun olentoja {0}/5 · pysy lyhtysi valossa|Defeat abyss creatures {0}/5 · stay in your lantern's light|Besegra avgrundens varelser {0}/5 · håll dig i lyktans ljus|ปราบสัตว์ประหลาดแห่งห้วงลึก {0}/5 · อยู่ในแสงตะเกียง
 Valmista Valon sydän|Craft the Heart of Light|Tillverka Ljusets hjärta|สร้างหัวใจแห่งแสง
 Neljä pomon sydäntä ja 5 varjokangasta (Tab)|Four boss hearts and 5 shadow cloth (Tab)|Fyra bosshjärtan och 5 skuggtyg (Tab)|หัวใจบอสสี่ดวงและผ้าเงา 5 ผืน (Tab)
-Herätä Kuilun Silmä|Wake the Eye of the Abyss|Väck Avgrundens öga|ปลุกดวงตาแห่งห้วงลึก
+Herätä Kuilun Kita|Wake the Maw of the Abyss|Väck Avgrundskäften|ปลุกเขี้ยวแห่งห้วงลึก
 Vie Valon sydän sydänten alttarille|Take the Heart of Light to the altar of hearts|Ta Ljusets hjärta till hjärtans altare|นำหัวใจแห่งแสงไปที่แท่นบูชาแห่งหัวใจ
-Kukista Kuilun Silmä|Defeat the Eye of the Abyss|Besegra Avgrundens öga|ปราบดวงตาแห่งห้วงลึก
+Kukista Kuilun Kita|Defeat the Maw of the Abyss|Besegra Avgrundskäften|ปราบเขี้ยวแห่งห้วงลึก
 Viimeinen taistelu|The final battle|Den sista striden|การต่อสู้ครั้งสุดท้าย
 Peli läpäisty!|Game completed!|Spelet klart!|ผ่านเกมแล้ว!
 Voit jatkaa seikkailua vapaasti|You can keep adventuring freely|Du kan fortsätta äventyra fritt|คุณผจญภัยต่อได้อย่างอิสระ
@@ -586,8 +588,8 @@ Kiderautaa! Siitä taotaan Pohjolan vahvimmat aseet ja haarniska.|Crystal iron! 
 Kraak! Kristallikolossi murtui! Musta portaali vie Kuiluun – viimeiseen paikkaan.|Kraak! The Crystal Colossus shattered! The black portal leads to the Abyss – the last place.|Kraak! Kristallkolossen krossades! Den svarta portalen leder till Avgrunden – den sista platsen.|กราก! ยักษ์คริสตัลแตกสลายแล้ว! ประตูมิติสีดำพาไปสู่ห้วงลึก – สถานที่สุดท้าย
 Kraak… täällä on liian pimeää. Pysy lyhtysi valossa ja liiku varovasti. Kasvottomat voivat ilmestyä selkäsi taakse. Kerää varjokangasta – tarvitset sitä Valon sydämeen.|Kraak… it is too dark here. Stay in your lantern's light and move carefully. The Faceless can appear behind your back. Collect shadow cloth – you need it for the Heart of Light.|Kraak… här är det för mörkt. Håll dig i lyktans ljus och rör dig försiktigt. De ansiktslösa kan dyka upp bakom din rygg. Samla skuggtyg – du behöver det till Ljusets hjärta.|กราก… ที่นี่มืดเกินไป อยู่ในแสงตะเกียงและเคลื่อนที่อย่างระวัง พวกไร้หน้าอาจโผล่ขึ้นด้านหลังเจ้า เก็บผ้าเงาไว้ – เจ้าต้องใช้ทำหัวใจแห่งแสง
 Kasvoton katosi pimeyteen… Ne liikkuvat silloin, kun et katso.|The Faceless vanished into the darkness… They move when you are not looking.|Den ansiktslöse försvann i mörkret… De rör sig när du inte tittar.|ไร้หน้าหายไปในความมืด… พวกมันเคลื่อนไหวตอนที่เจ้าไม่ได้มอง
-Valon sydän! Vie se Kuilun sydänten alttarille. Kun asetat sen sinne, Kuilun Silmä aukeaa.|The Heart of Light! Take it to the altar of hearts in the Abyss. When you place it there, the Eye of the Abyss opens.|Ljusets hjärta! Ta det till hjärtans altare i Avgrunden. När du lägger det där öppnas Avgrundens öga.|หัวใจแห่งแสง! นำไปที่แท่นบูชาแห่งหัวใจในห้วงลึก เมื่อวางลงไป ดวงตาแห่งห้วงลึกจะเปิดออก
-Kraak kraak kraak! Kuilun Silmä on sulkeutunut! Olet läpäissyt Pohjolan polun!|Kraak kraak kraak! The Eye of the Abyss has closed! You have completed Pohjolan polku!|Kraak kraak kraak! Avgrundens öga har stängts! Du har klarat Pohjolan polku!|กราก กราก กราก! ดวงตาแห่งห้วงลึกปิดแล้ว! เจ้าผ่าน Pohjolan polku แล้ว!
+Valon sydän! Vie se Kuilun sydänten alttarille. Kun asetat sen sinne, Kuilun Kita herää ja portaali sulkeutuu.|The Heart of Light! Take it to the altar of hearts in the Abyss. When you place it there, the Maw of the Abyss wakes and the portal closes.|Ljusets hjärta! Ta det till hjärtans altare i Avgrunden. När du lägger det där vaknar Avgrundskäften och portalen stängs.|หัวใจแห่งแสง! นำไปที่แท่นบูชาแห่งหัวใจในห้วงลึก เมื่อวางลงไป เขี้ยวแห่งห้วงลึกจะตื่นและประตูมิติจะปิด
+Kraak kraak kraak! Kuilun Kita on kaatunut! Olet läpäissyt Pohjolan polun!|Kraak kraak kraak! The Maw of the Abyss has fallen! You have completed Pohjolan polku!|Kraak kraak kraak! Avgrundskäften har fallit! Du har klarat Pohjolan polku!|กราก กราก กราก! เขี้ยวแห่งห้วงลึกล้มลงแล้ว! เจ้าผ่าน Pohjolan polku แล้ว!
 Jatka seikkailua|Continue adventure|Fortsätt äventyret|ผจญภัยต่อ
 Tekijän pikamatka|Creator's quick travel|Skaparens snabbresa|การเดินทางด่วนของผู้สร้าง
 Saari|Island|Ön|เกาะ

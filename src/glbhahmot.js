@@ -1,5 +1,5 @@
 /* GLB-viholliset ja korppi: Meshyn mallit susi.glb, peikko.glb, vuoripeikko.glb, luuranko.glb, luusoturi.glb,
- * varjojarl.glb (pomo boss2), yeti.glb, jaagolemi.glb, korppi.glb ja korppi-lento.glb.
+ * varjojarl.glb (pomo boss2), kuilupeto.glb (loppupomo boss7), yeti.glb, jaagolemi.glb, korppi.glb ja korppi-lento.glb.
  *
  * Toimii kuten viikinki.js: vanha koodilla piirretty runko (makeWolf / makeHumanoid) jää vihollisen sisään
  * näkymättömänä "varjoluurankona". Pelin muu koodi lukee ja kirjoittaa sitä kuten ennenkin (m.head, m.wrR,
@@ -44,10 +44,13 @@ const GH_TYYPIT={
   yeti:{id:'yeti',sc:.75},
   golem:{id:'jaagolemi',sc:.68},
   warden:{id:'jaagolemi',sc:.68,savy:'kide'},
-  boss6:{id:'jaagolemi',sc:.68,savy:'kide'}};
+  boss6:{id:'jaagolemi',sc:.68,savy:'kide'},
+  // Kuilun Kita: suden luustosta muotoiltu Ryömijän sukulainen (tools/putki/muotoile-kuilunpeto.py), 2,5 m * ET:n sc 2,1
+  boss7:{id:'kuilupeto',sc:1}};
+const GH_NELI=['susi','kuilupeto'];   // mallit, joilla on suden nelijalkaluusto
 // Luut: [pelin nimi]: vaihtoehtoiset nimet (vertailu ilman etuliitettä 'mixamorig', pienillä kirjaimilla, ilman pisteitä)
 const GH_LUUT={
-  susi:{lantio:['hips'],paa:['head'],kaula:['neck_01','neck1'],jalka:['frontFootL','frontfootl'],yla:['neck_01']},
+  susi:{lantio:['hips'],paa:['head'],kaula:['neck_01','neck1'],leuka:['head_06'],jalka:['frontFootL','frontfootl'],yla:['neck_01']},
   ihminen:{lantio:['Hips'],paa:['Head'],kasi:['RightHand'],jalka:['LeftFoot'],yla:['Spine1']}};
 // Iskut: pelin act.name -> vaihtoehdot [klippi, avaimet [[act.t, klipin aika s], ...], varalla]. Vaihtoehto valitaan
 // vuorotellen (ei rnd()). Varalla-merkityt käytetään vain, jos mallista puuttuvat muut (Mustan peikon smash ja sweep
@@ -71,6 +74,11 @@ const GH_ISKUT={
     swipe:[['slash',[[0,0],[.6,.52],[1,1.15]]]],leap:[['slash2',[[0,.9],[.3,1.12],[.62,1.2],[.72,1.37],[1,1.7]]]],
     roar:[['roar',[[0,0],[1,2.79]]]]}};
 GH_ISKUT.luusoturi=GH_ISKUT.luuranko;
+GH_ISKUT.kuilupeto={bite:GH_ISKUT.susi.bite,leap:GH_ISKUT.susi.pounce,stomp:[['attack2',[[0,1.05],[.7,1.4],[1,2.1]]]],
+  bolts:[['howl',[[0,0],[.6,.55],[1,1.02]]]],summon:[['howl',[[0,0],[.6,.55],[1,1.02]]]],roar:[['howl',[[0,0],[.3,.4],[.8,.65],[1,1.02]]]]};
+// Leuan lisäkierto (rad, + = auki) iskun ajan mukaan mixerin asennon päälle; mallin leuka on lepoasennossa 33° auki
+const GH_LEUKA={bite:[[0,-.3],[.35,.3],[.45,.3],[.53,-.5],[.7,-.45],[1,-.3]],leap:[[0,-.3],[.3,.3],[.68,.3],[.76,-.45],[1,-.3]],roar:[[0,-.3],[.2,.35],[.8,.35],[1,-.3]],
+  bolts:[[0,-.3],[.4,.3],[.7,.35],[1,-.3]],charge:[[0,-.3],[.25,.25],[.85,.25],[.95,-.45],[1,-.3]]};GH_LEUKA.summon=GH_LEUKA.bolts;
 // Varjojarl (ATK: combo dur 2,1 hits .28/.54/.84; spin 1,7 .35-.8; bolts 1,3 .6; summon 1,6 .6; leap 1,6 .72).
 // Mitattu varjojarl.glb:stä (käsien nopeus 60 Hz:llä): combo = Triple_Combo_Attack, oikean käden huiput 0,75 s
 // (14,8 m/s), 1,52 s (15,5) ja 2,25 s (14,6) -> kolme iskua osuvat kolmeen osumaan. spin = Axe_Spin_Attack: valmistelu
@@ -90,11 +98,11 @@ GH_ISKUT.jaagolemi={swipe:GH_ISKUT.yeti.swipe,smash:GH_ISKUT.vuoripeikko.smash,s
   throw:GH_ISKUT.vuoripeikko.throw,bolts:[['swipe',[[0,0],[.6,.53],[1,1.4]]]],summon:GH_ISKUT.peikko.roar,roar:GH_ISKUT.peikko.roar};
 // Ylävartalon reaktio aggron alkaessa: [klippi, kesto s]
 const GH_AGGRO={susi:[['howl',1],['alert',1.6]],peikko:[['roar',2.2]],luuranko:[['roar',2.4]]};
-const ghLaji=id=>id==='susi'?'susi':id==='luuranko'||id==='luusoturi'||id==='varjojarl'?'luuranko':'peikko';
+const ghLaji=id=>GH_NELI.includes(id)?'susi':id==='luuranko'||id==='luusoturi'||id==='varjojarl'?'luuranko':'peikko';
 // Muunnelmien sävyt: [värin kerroin, hehku, hehkun voimakkuus, hehkukuvio mallin omasta tekstuurista (muuten veinTex)]
 const GH_SAVYT={varjo:['#3a3a4c','#000000',0],laava:['#5a3424','#ff4a00',1.3],musta:['#3c3e46','#000000',0],kasvoton:['#1c1c22','#000000',0],kide:['#b48cff','#7a3cff',.35,1]};
 // Hehkuvat silmät tekstuurin silmien päälle (GLB:n koordinaatit lepoasennossa, +Z eteen, mitattu säteellä): [x, y, z, säde, keskilinjan x]
-const GH_SILMAT={susi:[.085,1.2,.925,.02],peikko:[.09,2.063,.285,.024],vuoripeikko:[.166,4.377,.625,.045],
+const GH_SILMAT={susi:[.085,1.2,.925,.02],kuilupeto:[.122,1.98,1.015,.03],peikko:[.09,2.063,.285,.024],vuoripeikko:[.166,4.377,.625,.045],
   luuranko:[.037,1.83,.075,.018],luusoturi:[.044,1.783,.085,.02],varjojarl:[.041,2.003,.138,.02],
   yeti:[.048,2.403,.525,.018,-.062],jaagolemi:[.058,2.505,.532,.02,.012]};
 // Aseen pistorasia käsiluussa: [etäisyys luuta pitkin, varren suunta luun koordinaatistossa]. Peikkojen nuija kulkee
@@ -122,7 +130,7 @@ const ghKuori=(t,sis,ulos)=>clamp(t/sis)*clamp((1-t)/ulos);
 function ghValmistele(id,g){
   const scene=g&&g.scene;if(!scene||!g.animations||!g.animations.length)return null;
   let mesh=null;scene.traverse(o=>{if(o.isSkinnedMesh&&!mesh)mesh=o});if(!mesh)return null;
-  const laji=id==='susi'?'susi':'ihminen',L=GH_LUUT[laji];
+  const laji=GH_NELI.includes(id)?'susi':'ihminen',L=GH_LUUT[laji];
   for(const k of ['lantio','paa','jalka'])if(!ghEtsi(scene,L[k]))throw new Error('luu puuttuu: '+k);
   scene.updateMatrixWorld(true);
   const yla=new Set(),y0=ghEtsi(scene,L.yla);if(y0)y0.traverse(o=>yla.add(o.name));
@@ -273,9 +281,11 @@ function ghAnimoi(e,dt,mv,run,eng){const m=e.m,G=m.glb;if(!G)return;ghKehys();
   if(M_.id==='varjojarl')G.juuri.rotation.y=iskuN==='spin'?-(e.spin||0)-TAU*clamp((at-.2)/.65):0;
   // 4) mixer: kaukana harvemmin, näkymän ulkopuolella ei lainkaan (aika kertyy)
   G.acc+=dt;const v=ghVali(e);
-  if(v&&(GH.ruutu+e.nid)%v===0){G.mixer.update(Math.min(G.acc,.25));G.acc=0;
+  if(v&&(GH.ruutu+e.nid)%v===0){const lk=M_.id==='kuilupeto'&&G.luu.leuka;if(lk&&G.leukaQ)lk.quaternion.copy(G.leukaQ);
+    G.mixer.update(Math.min(G.acc,.25));G.acc=0;
+    if(lk){G.leukaQ=(G.leukaQ||new T.Quaternion()).copy(lk.quaternion);const lt=a&&GH_LEUKA[a.name],t=lt?ghAika(lt,at):dead?.05:-.3+Math.sin(t0*1.7)*.07;G.leukaA=lerp(G.leukaA==null?-.3:G.leukaA,t,.45);lk.rotateX(G.leukaA)}
     // 5) proseduraalinen osumanytkähdys (susi): lantion kierto mixerin asennon päälle
-    if(M_.id==='susi'&&G.osumaT>0&&G.luu.lantio){const u=1-G.osumaT/.45,w=Math.sin(u*PI)*(1-u)*.5;G.luu.lantio.rotateZ(w*(e.nid%2?1:-1));G.luu.lantio.rotateX(-w*.5)}}
+    if(M_.laji==='susi'&&G.osumaT>0&&G.luu.lantio){const u=1-G.osumaT/.45,w=Math.sin(u*PI)*(1-u)*.5;G.luu.lantio.rotateZ(w*(e.nid%2?1:-1));G.luu.lantio.rotateX(-w*.5)}}
   // osumavälähdys GLB-materiaaleihin (vanha runko käyttää m.skin.emissive:ä; tekstuuripinnalla pienempi kerroin riittää)
   const f=dead?0:e.flash*1.4;for(const x of G.mats){const b=x.userData.e0;if(x.userData.valahdys){x.userData.valahdys.value.setRGB(f,0,0);if(dead)x.emissiveIntensity=Math.max(0,x.emissiveIntensity-dt*.5)}else x.emissive.setRGB(b.r+f,b.g,b.b)}}
 
@@ -304,7 +314,7 @@ function krAnimoi(fl,U){if(!KR.valmis)return;
   else{KR.ist.rotation.set(0,U.hd.rotation.y*.45,U.hd.rotation.z*.25);KR.ist.position.y=0}}
 
 if(typeof ladattuMalli==='function'){
-  for(const id of ['susi','peikko','vuoripeikko','luuranko','luusoturi','varjojarl','yeti','jaagolemi'])ladattuMalli(id).then(g=>{
+  for(const id of ['susi','peikko','vuoripeikko','luuranko','luusoturi','varjojarl','yeti','jaagolemi','kuilupeto'])ladattuMalli(id).then(g=>{
     if(!g){if(typeof malliPuuttuu==='function')malliPuuttuu(id);return}
     try{const M_=ghValmistele(id,g);if(M_){GH.malli[id]=M_;console.info('GLB-malli käytössä: '+id+' ('+Object.keys(M_.klipit).join(', ')+')')}}catch(e){console.info('GLB-mallia '+id+' ei voitu käyttää: '+e.message)}});
   Promise.all([ladattuMalli('korppi'),ladattuMalli('korppi-lento')]).then(([a,b])=>{if(!a||!b){if(typeof malliPuuttuu==='function')malliPuuttuu(!a?'korppi':'korppi-lento');return}krValmistele(a,b)})}

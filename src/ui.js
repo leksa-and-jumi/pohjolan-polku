@@ -71,8 +71,8 @@ const TIPS={
   kill_boss6:'Kraak! Kristallikolossi murtui! Musta portaali vie Kuiluun – viimeiseen paikkaan.',
   w6:'Kraak… täällä on liian pimeää. Pysy lyhtysi valossa ja liiku varovasti. Kasvottomat voivat ilmestyä selkäsi taakse. Kerää varjokangasta – tarvitset sitä Valon sydämeen.',
   kill_stalker:'Kasvoton katosi pimeyteen… Ne liikkuvat silloin, kun et katso.',
-  'craft_Valon sydän':'Valon sydän! Vie se Kuilun sydänten alttarille. Kun asetat sen sinne, Kuilun Silmä aukeaa.',
-  kill_boss7:'Kraak kraak kraak! Kuilun Silmä on sulkeutunut! Olet läpäissyt Pohjolan polun!',
+  'craft_Valon sydän':'Valon sydän! Vie se Kuilun sydänten alttarille. Kun asetat sen sinne, Kuilun Kita herää ja portaali sulkeutuu.',
+  kill_boss7:'Kraak kraak kraak! Kuilun Kita on kaatunut! Olet läpäissyt Pohjolan polun!',
   item_pihka:'Pihkaa! Kahdesta puusta ja pihkasta saat soihdun (Tab). Soihtu valaisee pimeässä – paina 5 sytyttääksesi sen.',
   torch:'Soihtu palaa noin neljä minuuttia. Paina 5 uudelleen sammuttaaksesi sen – jäljellä oleva aika säilyy.',
   build_chest:'Oma arkku! Paina sen vieressä E, niin voit siirtää tavaroita reppusi ja arkun välillä.',
@@ -104,7 +104,7 @@ const SAVE='pohjolan-polku-v3',WK='pp-worlds';let curW=null,DIFF='normal',worlds
 function mpEv(a){if(!mpRoom)return;evSeq++;evRing.push([evSeq,...a]);if(evRing.length>8)evRing.shift()}
 const capD=c=>DIFF==='easy'?Math.max(1,c-1):DIFF==='hard'?c+1:c;
 function saveW(){try{localStorage.setItem(WK,JSON.stringify(worlds))}catch(e){}}
-function save(){if(!curW)return;try{curW.t=Date.now();saveW();localStorage.setItem('pp-w-'+curW.id,JSON.stringify({inv,stats,tiers,qi,hasHammer,bossDead,boss2Dead,boss3Dead,bossAwake,boss2Awake,visitedW2,visitedW3,boss4Dead,hasClapper,visitedW4,boss5Dead,visitedW5,visitedW6,boss6Dead,boss7Dead,hasLight,gameWon,guards:GUARDS.map(g=>g.broken?1:0),chests:CHESTS.filter(c=>c.opened).map(c=>c.id),store:storeData,furn:FURN,ruoka:ruokaTalteen(),sivut:sivuTalteen(),respawnBed,obs:OBS.map(o=>o.active),tips:[...seenTips],gateOpen,tod,dayN,runes:runes.map(r=>r.read),built:built.map(b=>[b.id,b.x,b.z,b.base,b.L,b.rot]),p:[P.x,P.z],tool:P.tool}))}catch(e){}}
+function save(){if(!curW)return;try{curW.t=Date.now();saveW();localStorage.setItem('pp-w-'+curW.id,JSON.stringify({inv,stats,tiers,qi,hasHammer,bossDead,boss2Dead,boss3Dead,bossAwake,boss2Awake,visitedW2,visitedW3,boss4Dead,hasClapper,visitedW4,boss5Dead,visitedW5,visitedW6,boss6Dead,boss7Dead,hasLight:hasLight||kuiluHeraa||!!(boss7&&!boss7.dead),gameWon,guards:GUARDS.map(g=>g.broken?1:0),chests:CHESTS.filter(c=>c.opened).map(c=>c.id),store:storeData,furn:FURN,ruoka:ruokaTalteen(),sivut:sivuTalteen(),respawnBed,obs:OBS.map(o=>o.active),tips:[...seenTips],gateOpen,tod,dayN,runes:runes.map(r=>r.read),built:built.map(b=>[b.id,b.x,b.z,b.base,b.L,b.rot]),p:[P.x,P.z],tool:P.tool}))}catch(e){}}
 function loadWorld(id){try{const s=JSON.parse(localStorage.getItem('pp-w-'+id)||'null');return s&&s.inv?s:null}catch(e){return null}}
 function applySave(s){
   ruokaLataa(s.ruoka);sivuLataa(s.sivut);
