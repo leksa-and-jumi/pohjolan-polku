@@ -48,7 +48,7 @@ function openChat(){chatOpen=true;const ci=$('chat');ci.hidden=false;ci.value=''
 $('chat').addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter'){const t=$('chat').value.trim().slice(0,80);if(t&&mpRoom){myMsg={t,at:Date.now()};mpRoom.presence({msg:myMsg}).catch(()=>{});toast('Sinä: '+t)}closeChat()}else if(e.code==='Escape')closeChat()});
 function closeChat(){chatOpen=false;$('chat').hidden=true;$('chat').blur();lock()}
 function updMP(dt){if(!mpRoom)return;for(const[k,g]of ghosts){if(g.gone){ghosts.delete(k);continue}if(g.seen===false&&!g.dead){scene.remove(g.m.g);g.gone=true;ghosts.delete(k)}g.seen=false}
-  mpSendT-=dt;if(mpSendT<=0){mpSendT=1/15;const a=P.act;
+  mpSendT-=dt;if(mpSendT<=0){mpSendT=AVOIN_VERSIO?1/10:1/15;const a=P.act;
     mpSend({n:($('mpname').value||'Viikinki').slice(0,16),x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),ry:+P.ry.toFixed(2),sp:+(P.lastSp||0).toFixed(1),g:P.ground?1:0,
       ak:a?a.kind:'',at:a?+a.t.toFixed(2):0,blk:P.block?1:0,drw:P.drawing?1:0,dead:P.dead?1:0,tool:P.tool,arm:tiers.armor,sh:tiers.shield,ax:tiers.axe,sw:tiers.sword})}
   if(!myPeer){const me=mpRoom.peers().find(p=>p.sameTab);if(me)myPeer=me.peer}

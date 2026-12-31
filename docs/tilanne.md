@@ -29,6 +29,8 @@ Päivitetty 2026-12-31. Tämä on lähtöpiste uudelle sessiolle tai agentille.
 - Uusi malli ladataan `upload_asset`-työkalulla, ja sen avain lisätään karttaan.
 - `tools/julkaisulista-peli.mjs` kertoo, mitkä tiedostot kuuluvat julkaisuun.
 
+**Avoin versio (ei artifakti):** https://pohjolan-polku.pohjola-pelit.workers.dev, Cloudflare Workers + Durable Objects, moninpeli ilman tiliä. Ohje: `docs/avoin-versio.md`. Claude-artifaktia ei päivitetty samalla: sieltä puuttuu `src/verkko-avoin.js` ja sen script-rivi. Seuraavassa päivityksessä lähetä yhdessä `index.html`, `src/net.js`, `src/i18n.js` ja `src/verkko-avoin.js`.
+
 **Mallistudio:** slug `41b9bf50-723d-41e4-a0bf-c82a94e860f4`. Blobikartta on tiedostossa `tools/mallistudio/blobit.json`. Blobit ovat artifaktikohtaisia, eli pelillä ja studiolla on eri blob-id:t.
 
 Viimeisimmät versiot: peli `1798685570-1c6b`, studio `1797669330-b183`.
