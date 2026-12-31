@@ -36,6 +36,23 @@
       "muistiinpanot": "Yleisin vihollinen. Monikuva → Meshy 7.5 (2k) + Meshy 7 PBR, nelijalkarigi, suden kirjastoklipit."
     },
     {
+      "id": "kuilupeto",
+      "nimi": "Kuilun Kita",
+      "tyyppi": "vihollinen",
+      "tila": "hyvaksytty",
+      "tiedosto": "assets/models/kuilupeto.glb",
+      "budjetti": {
+        "kolmiot": 10000,
+        "kt": 1700,
+        "tekstuuri": 1024
+      },
+      "luukartta": "nelijalkainen",
+      "lahde": "Muotoiltu Blenderissä susi-mallista (tools/putki/muotoile-kuilunpeto.py): ei uusia Meshy-kutsuja, luusto ja klipit sudelta",
+      "lisenssi": "Meshy Premium (Jaakon tili): yksityinen, kaupallinen käyttö sallittu",
+      "pvm": "2026-12-31",
+      "muistiinpanot": "Loppupomo boss7: Ryömijän iso sukulainen, pitkät jalat, pitkä kita, selkäpiikit."
+    },
+    {
       "id": "kuusi-a",
       "nimi": "Kuusi: nuori",
       "tyyppi": "puu",

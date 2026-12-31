@@ -30,7 +30,7 @@ function taAika(dt){if(TA.seis>0){TA.seis-=dt;return dt*.05}if(TA.hidas>0){TA.hi
 function taHidasta(s,k){if(mpRoom)return;TA.hidas=s;TA.hidasK=k}
 
 /* liike: yksi askel törmäyksineen ja rajoineen (myös loop.js:n kävely) */
-function siirryP(dx,dz){const px=P.x,pz=P.z,o={x:P.x+dx,z:P.z+dz};ringBlock(o,px,pz,.35);ruinBlock(o,.35,P.y);
+function siirryP(dx,dz){const px=P.x,pz=P.z,o={x:P.x+dx,z:P.z+dz};ringBlock(o,px,pz,.35);ruinBlock(o,.35,P.y);alttariBlock(o,.35);
   if((W2(o.x)||H(o.x,o.z)>-1.5)&&(o.x>27000?Math.abs(o.x-OFF6)<W2H&&Math.abs(o.z)<W2H:o.x>21000?Math.abs(o.x-OFF5)<W2H&&Math.abs(o.z)<W2H:o.x>15000?Math.abs(o.x-OFF4)<W2H&&Math.abs(o.z)<W2H:o.x>9000?Math.abs(o.x-OFF3)<W2H&&Math.abs(o.z)<W2H:o.x>3000?Math.abs(o.x-OFF)<W2H&&Math.abs(o.z)<W2H:Math.hypot(o.x,o.z)<R*.97)&&groundAt(o.x,o.z,P.y)<=P.y+.8){P.x=o.x;P.z=o.z;return true}return false}
 // WASD-suunta maailmassa (kulma) tai null
 function taSuunta(){let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz++;if(keys.KeyS||keys.ArrowDown)iz--;if(keys.KeyA)ix--;if(keys.KeyD)ix++;

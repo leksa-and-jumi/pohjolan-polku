@@ -1,6 +1,6 @@
 # Pohjolan polku – tilanne ja jatko-ohje
 
-Päivitetty 2026-12-30. Tämä on lähtöpiste uudelle sessiolle tai agentille.
+Päivitetty 2026-12-31. Tämä on lähtöpiste uudelle sessiolle tai agentille.
 
 ## Haarat
 

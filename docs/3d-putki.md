@@ -454,6 +454,12 @@ node putki/hyvaksy.mjs --id ase-kirves-3 --kylla
 - Aja `optimoi.mjs` malleille peräkkäin: rinnakkaiset ajot kirjoittavat `manifest.json`in toistensa yli.
 - Pelissä sama jaagolemi.glb on myös Kidevartija (`warden`) ja Kristallikolossi (`boss6`) sävyllä `GH_SAVYT.kide`.
 
+### Resepti: Kuilun Kita (loppupomo boss7, ilman Meshy-kutsuja)
+
+- Pohja on `susi-siivottu.glb`. `tools/putki/muotoile-kuilunpeto.py` venyttää jalat ja kuonon, laihduttaa rungon, maalaa nahan kalpeaksi ja lisää hampaat, kidan, kynnet ja selkäpiikit. Luusto ja klipit ovat suden.
+- Ajo: `Blender -b --factory-startup --python-exit-code 1 -P tools/putki/muotoile-kuilunpeto.py -- assets/source/susi/susi-siivottu.glb assets/source/kuilupeto/kuilupeto-siivottu.glb`, sitten `node putki/optimoi.mjs --id kuilupeto --kuvamuoto jpeg --karsi-kanavat`.
+- Pelissä leuka avautuu ja sulkeutuu iskun ajan mukaan (`GH_LEUKA` tiedostossa `src/glbhahmot.js`).
+
 ### Resepti: Varjojarl (pomo boss2, kaksi Meshyn animaatiopakettia)
 
 - Siivous: `--sisaan …/meshy-animaatiot-erakaikki-1.glb --lisaklipit …/meshy-animaatiot-erakaikki-2.glb --id varjojarl --korkeus 2.2 --kolmiot 16000 --kaanna auto --paikallaan-klipit combo,hurt --alku-lepoon`.

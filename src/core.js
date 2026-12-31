@@ -64,8 +64,8 @@ const zoneD=(x,z)=>Math.hypot(x-BF.x,z-BF.z);
 const W4SP=findLand(OFF4-300,0,2,22,1.5),PORT4a=findLand(BELL.x+22,BELL.z+14,.6,10,1.5),PORT4b=findLand(W4SP.x,W4SP.z+8,2,22,1.5),NEST=findLand(OFF4+150,-10,12,60,2.4);
 addPad(PORT4a,3.2,5);addPad(PORT4b,3.2,5);addPad(NEST,6,8);
 const W5SP=findLand(OFF5-300,0,2,25,1.5),PORT5a=findLand(NEST.x+30,NEST.z+22,4,80,2.5),PORT5b=findLand(W5SP.x,W5SP.z+8,2,25,1.5),COLO=findLand(OFF5+180,120,4,30,1.2);
-const W6SP=findLand(OFF6-300,0,1,20,1.5),PORT6a=findLand(COLO.x-42,COLO.z,3,40,2),PORT6b=findLand(W6SP.x,W6SP.z+8,1,20,1.5),VOIDALT=findLand(OFF6+200,40,1,20,1.5);
-addPad(PORT5a,3.2,5);addPad(PORT5b,3.2,5);addPad(COLO,22,14);addPad(PORT6a,3.2,5);addPad(PORT6b,3.2,5);addPad(VOIDALT,9,8);
+const W6SP=findLand(OFF6-300,0,1,20,1.5),PORT6a=findLand(COLO.x-42,COLO.z,3,40,2),PORT6b=findLand(W6SP.x,W6SP.z+8,1,20,1.5),VOIDALT0=findLand(OFF6+200,40,1,20,1.5);   // VOIDALT0: alttarin vanha paikka, pidetään raunioiden sijoittelun vuoksi (arkkujen id:t tallennuksissa)
+addPad(PORT5a,3.2,5);addPad(PORT5b,3.2,5);addPad(COLO,22,14);addPad(PORT6a,3.2,5);addPad(PORT6b,3.2,5);addPad(VOIDALT0,9,8);
 const RUINS=[];{let sd=424242;const R0=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
   const site=(style,ok,cx,cz,rad,n)=>{let t=0;while(n>0&&t<900){t++;const a=R0()*TAU,d=Math.sqrt(R0())*rad,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,h=H0(x,z);if(!ok(x,z,h))continue;
     const sl=Math.abs(H0(x+3,z)-H0(x-3,z))+Math.abs(H0(x,z+3)-H0(x,z-3));if(sl>4)continue;if(PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+p.f+14))continue;if(RUINS.some(r=>Math.hypot(r.x-x,r.z-z)<70))continue;
@@ -75,8 +75,13 @@ const RUINS=[];{let sd=424242;const R0=()=>{sd=(sd*1664525+1013904223)>>>0;retur
   site('frost',(x,z,h)=>h>3&&h<40&&Math.hypot(x-TOWER.x,z-TOWER.z)>70&&Math.hypot(x-W2SP.x,z-W2SP.z)>30,OFF,0,410,6);
   site('bog',(x,z,h)=>h>.5&&h<6&&Math.hypot(x-W3SP.x,z-W3SP.z)>30,OFF3,0,410,6);
   site('crys',(x,z,h)=>h>3&&h<30&&Math.hypot(x-W5SP.x,z-W5SP.z)>30&&Math.hypot(x-COLO.x,z-COLO.z)>60,OFF5,0,410,6);
-  site('void',(x,z,h)=>h>1&&h<12&&Math.hypot(x-W6SP.x,z-W6SP.z)>30&&Math.hypot(x-VOIDALT.x,z-VOIDALT.z)>60,OFF6,0,410,6);
+  site('void',(x,z,h)=>h>1&&h<12&&Math.hypot(x-W6SP.x,z-W6SP.z)>30&&Math.hypot(x-VOIDALT0.x,z-VOIDALT0.z)>60,OFF6,0,410,6);
   site('ash',(x,z,h)=>h>2&&h<28&&Math.hypot(x-W4SP.x,z-W4SP.z)>30&&Math.hypot(x-NEST.x,z-NEST.z)>60,OFF4,0,410,6)}
+// Kuilu: sydänten alttari on heti portaalin edessä. teleport() tuo pelaajan 3,5 m portaalin eteen (W6TULO), ja alttarin
+// jalustan reuna (säde 2,6) on siitä 2 m päässä. Tasanne lisätään raunioiden jälkeen, jotta muu maailma ei muutu.
+const W6L=Math.hypot(W6SP.x-PORT6b.x,W6SP.z-PORT6b.z)||1,W6DX=(W6SP.x-PORT6b.x)/W6L,W6DZ=(W6SP.z-PORT6b.z)/W6L,
+  W6TULO={x:PORT6b.x+W6DX*3.5,z:PORT6b.z+W6DZ*3.5},VOIDALT={x:W6TULO.x+W6DX*4.6,z:W6TULO.z+W6DZ*4.6};
+addPad(VOIDALT,9,8);
 
 const inZone=(x,z)=>zoneD(x,z)<BR-1;
 const nearRing=(x,z,w)=>Math.abs(zoneD(x,z)-BR)<w||Math.hypot(x-GATE.x,z-GATE.z)<7;

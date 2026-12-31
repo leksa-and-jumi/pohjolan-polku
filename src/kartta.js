@@ -28,7 +28,7 @@ function karttaMerkit(w){
     ()=>[portti('Portaali: Huurremaa',PORT3b,true,'#9aff7a'),pomo('Kellotorni',BELL,boss4Dead),portti('Portaali: Tuhkamaa',PORT4a,boss4Dead,'#ff7a3a')],
     ()=>[portti('Portaali: Usvasuo',PORT4b,true,'#ff7a3a'),pomo('Tulilinnun pesä',NEST,boss5Dead),portti('Portaali: Kristallilaakso',PORT5a,boss5Dead,'#c08aff')],
     ()=>[portti('Portaali: Tuhkamaa',PORT5b,true,'#c08aff'),pomo('Kristallikehä',COLO,boss6Dead),portti('Portaali: Kuilu',PORT6a,boss6Dead,'#ff4a5a')],
-    ()=>[portti('Portaali: Kristallilaakso',PORT6b,true,'#ff4a5a'),pomo('Sydänten alttari',VOIDALT,boss7Dead)]][w]();
+    ()=>[portti('Portaali: Kristallilaakso',PORT6b,!kuiluKiinni,'#ff4a5a'),pomo('Sydänten alttari',VOIDALT,boss7Dead)]][w]();
   if(respawnBed&&maailmaNro(respawnBed.x)===w)m.push({k:'sanky',n:'Sänky',p:respawnBed});
   return m}
 
