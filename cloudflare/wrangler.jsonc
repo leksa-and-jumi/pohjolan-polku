@@ -1,0 +1,10 @@
+{
+  // Avoin versio: peli + moninpelihuoneet Cloudflaressa. Ohje: docs/avoin-versio.md
+  "name": "pohjolan-polku",
+  "main": "palvelin.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./julkaisu", "binding": "ASSETS", "run_worker_first": ["/huone/*"] },
+  "durable_objects": { "bindings": [{ "name": "HUONEET", "class_name": "Huone" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Huone"] }]
+}
